@@ -35,6 +35,12 @@ Mesuré avec Spring AI (`SyncModernMcpToolCallbackProvider` + `ChatModel.call`) 
 
 Ce dépôt reprend ce serveur et ajoute, exigence par exigence, le test qui aurait vu la casse.
 
+## Slides
+
+Le diaporama du talk : [`slides/index.html`](slides/index.html), un seul fichier HTML avec `slides/deck.css` et `slides/deck.js` à côté (polices chargées depuis Google Fonts). Ouvrez-le dans un navigateur ; flèches pour avancer, `N` pour les notes de l'orateur, `E` pour le mode édition.
+
+Pour le voir en ligne : dans les réglages du dépôt GitHub, **Settings > Pages**, source « Deploy from a branch », branche `main`, dossier `/ (root)` ; il sera servi à `https://<compte>.github.io/mcp-tdd-spring-ai/slides/`.
+
 ## Démarrer
 
 ```bash
