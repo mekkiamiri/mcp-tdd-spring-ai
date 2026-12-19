@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   verify:
-    name: verify sans modèle
+    name: verify without a model
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -24,29 +24,29 @@ jobs:
           java-version: '25'
           distribution: graalvm-community
           cache: maven
-      - name: verify (tests @Tag("modele") exclus)
+      - name: verify (@Tag("model") tests excluded)
         run: ./mvnw -B verify
-      - name: PIT sur choix-outil (seuil 80 %)
-        run: ./mvnw -B verify -Ppit -pl choix-outil
-      - name: contrôle AOT sur la JVM
+      - name: PIT on tool-choice (threshold 80 %)
+        run: ./mvnw -B verify -Ppit -pl tool-choice
+      - name: AOT check on the JVM
         run: |
-          ./mvnw -B -Pnative package -DskipTests -pl serveur-club
-          java -Dspring.aot.enabled=true -jar serveur-club/target/serveur-club-*-exec.jar --server.port=47690 > aot.log 2>&1 &
+          ./mvnw -B -Pnative package -DskipTests -pl club-server
+          java -Dspring.aot.enabled=true -jar club-server/target/club-server-*-exec.jar --server.port=47690 > aot.log 2>&1 &
           PID=$!
-          for _ in $(seq 1 60); do grep -q "Started ServeurMcpApplication" aot.log && break; sleep 1; done
-          grep "Started ServeurMcpApplication" aot.log
+          for _ in $(seq 1 60); do grep -q "Started McpServerApplication" aot.log && break; sleep 1; done
+          grep "Started McpServerApplication" aot.log
           kill "$PID"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rapports-verify
+          name: verify-reports
           path: |
             **/target/surefire-reports/
-            choix-outil/target/pit-reports/
+            tool-choice/target/pit-reports/
           retention-days: 7
 
-  rejeu:
-    name: rejeu des cassettes, sans clé ni réseau vers le modèle
+  replay:
+    name: cassette replay, without a key or network to the model
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -60,14 +60,14 @@ jobs:
           java-version: '25'
           distribution: graalvm-community
           cache: maven
-      - name: cassettes choix-outil, WireMock et agent
+      - name: tool-choice, WireMock and agent cassettes
         run: >
-          ./mvnw -B install -pl tests-serveur,agent -am
-          -Dtest='ChoixOutilClubTest,CassettePerimeeTest,RejeuWireMockTest,RejeuAgentTest'
+          ./mvnw -B install -pl server-tests,agent -am
+          -Dtest='ClubToolChoiceTest,StaleCassetteTest,WireMockReplayTest,AgentReplayTest'
           -Dsurefire.failIfNoSpecifiedTests=false
 
-  conformite:
-    name: conformité MCP (suite officielle par npx)
+  conformance:
+    name: MCP conformance (official suite through npx)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -80,17 +80,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: ./mvnw -B package -DskipTests -pl serveur-club
-      - run: conformite/lancer.sh
+      - run: ./mvnw -B package -DskipTests -pl club-server
+      - run: conformance/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: conformite
-          path: serveur-club/target/conformite/
+          name: conformance
+          path: club-server/target/conformance/
           retention-days: 7
 
-  natif:
-    name: image native du serveur et test de fumée
+  native:
+    name: native image of the server and smoke test
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -101,18 +101,18 @@ jobs:
           distribution: graalvm-community
           native-image-job-reports: true
           cache: maven
-      - name: tests en natif
-        run: ./mvnw -B -PnativeTest test -pl serveur-club
-      - name: image native
-        run: ./mvnw -B -Pnative native:compile -DskipTests -pl serveur-club
-      - name: test de fumée du binaire
+      - name: native tests
+        run: ./mvnw -B -PnativeTest test -pl club-server
+      - name: native image
+        run: ./mvnw -B -Pnative native:compile -DskipTests -pl club-server
+      - name: smoke test of the binary
         run: |
-          serveur-club/target/serveur-club --server.port=47693 > natif.log 2>&1 &
+          club-server/target/club-server --server.port=47693 > native.log 2>&1 &
           PID=$!
-          for _ in $(seq 1 30); do grep -q "Started ServeurMcpApplication" natif.log && break; sleep 1; done
+          for _ in $(seq 1 30); do grep -q "Started McpServerApplication" native.log && break; sleep 1; done
           curl -sf -X POST http://localhost:47693/mcp -H 'Content-Type: application/json' \
             -H 'Accept: application/json, text/event-stream' \
             -H 'Mcp-Method: tools/list' -H 'MCP-Protocol-Version: 2026-07-28' \
             -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"ci","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}}' \
-            | grep -q rembourser_billet
+            | grep -q refund_ticket
           kill "$PID"
