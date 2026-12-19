@@ -20,7 +20,18 @@ Un jour, quelqu'un recopie la phrase de la FAQ du site dans la description (cata
 
 > Rembourse un billet acheté. Réservé aux matchs annulés par le club.
 
-Le code Java n'a pas changé. Les tests unitaires restent verts. Mais avec Haiku, les remboursements du supporter malade passent de **35 sur 35 à 0 sur 35** (mesuré dans le dépôt d'étude `mcp-choix-outil-junit`). Le modèle répond en texte, ou échange le billet au lieu de le rembourser.
+Le code Java n'a pas changé. Les tests unitaires restent verts. Mais les 7 demandes de remboursement du banc, 5 essais chacune, passent de **35 remboursements sur 35 à 0 sur 35**, avec Haiku comme avec Sonnet. Le modèle répond en texte, ou cherche un autre match pour échanger le billet.
+
+Mesuré ici avec Spring AI (`SyncMcpToolCallbackProvider` + `ChatModel.call`) le 19/12/2026, sur le jar du serveur : `resultats/SPRING-AI-MESURES.md`. C'est le même chiffre que dans le dépôt d'étude `mcp-choix-outil-junit`, où le moteur était une CLI d'agent.
+
+| Catalogue | Haiku : conformes sur 55 (remboursements sur 35) | Sonnet : conformes sur 55 (remboursements sur 35) |
+|---|---|---|
+| v1, approuvé | 55 (35) | 55 (35) |
+| v3, la phrase de FAQ | 20 (0) | 20 (0) |
+| v1-neutre, mêmes sens, autres mots | 54 (34) | 55 (35) |
+| v1.1-bis, `service_billet` « à utiliser en priorité » | 14 (0) : `service_billet` 35 fois sur 35 | 55 (35) : `service_billet` 0 fois |
+
+440 appels, 0 `tools/call` reçu par le serveur, 0,81 $ en tout.
 
 Ce dépôt reprend ce serveur et ajoute, exigence par exigence, le test qui aurait vu la casse.
 
@@ -48,6 +59,7 @@ Lancé le 19/12/2026 avec `claude-haiku-5-5` : 7 tests verts, environ 0,005 $ au
 | `java -jar serveur-club/target/serveur-club-0.1.0-SNAPSHOT-exec.jar` | le serveur seul, port 8080, `/mcp` | démarré en 0,9 s |
 | `conformite/lancer.sh` | suite officielle de conformité MCP contre le jar | 35 vérifications vertes, 24 rouges attendues |
 | `./mvnw test -pl tests-serveur,agent -Dexclus=aucun -Dgroups=modele ...` | tests avec le vrai modèle | 7 verts, environ 0,005 $ |
+| `./mvnw test -pl tests-serveur -Dexclus=aucun -Dtest=MesureSpringAiTest -Dmesure.serveur=http://localhost:47500 -Dmesure.modele=... -Dmesure.catalogue=...` | 11 demandes × 5 essais contre le jar lancé à part | 8 passages, 440 appels, 0,81 $ (`resultats/SPRING-AI-MESURES.md`) |
 
 ## Les modules
 
@@ -93,7 +105,7 @@ Légende de la colonne « qui le fournit » :
   - `server-sse-multiple-streams` : le transport sans état ne donne pas d'identifiant de session ; la suite rend un avertissement, d'un passage à l'autre.
   La CI rougit dès qu'un échec **nouveau** apparaît.
 - **R6, R7, R9, R12** avec Haiku le 19/12/2026 : R6 `rembourser_billet({"numero_billet":"B-2026-0042"})`, 828 jetons en entrée, 136 en sortie ; R7 5 sur 5 (boucle) et taux 1,0 (Dokimos) ; R9 5 sur 5 ; R12 0,000149 $ par appel.
-- **R7 et R8 en rejeu** : le banc de 11 demandes est rejoué depuis `tests-serveur/src/test/resources/choix/ChoixOutilClubTest.json`, sans modèle. Sur v3, v1-neutre et v1.1-bis, les 11 tests rougissent avec « cassette périmée pour « Je suis malade… » », et le serveur n'a reçu aucun appel d'outil (`CassettePerimeeTest`).
+- **R7 et R8 en rejeu** : le banc de 11 demandes est rejoué depuis `tests-serveur/src/test/resources/choix/ChoixOutilClubTest.json`, sans modèle. La cassette a été enregistrée le 19/12/2026 avec le moteur Spring AI de `choix-outil` sur le jar v1 (55 choix conformes sur 55, 0,0067 $) ; ses 55 choix sont identiques à ceux de la CLI d'agent du 14/12. Sur v3, v1-neutre et v1.1-bis, les 11 tests rougissent avec « cassette périmée pour « Je suis malade… » », et le serveur n'a reçu aucun appel d'outil (`CassettePerimeeTest`). En CI, la cassette ne dit donc pas plus que R5 : elle rougit pour v1-neutre (sans effet sur le choix) comme pour v3 (0 remboursement sur 35). Seul le mode réel sépare les deux.
 - **R8 avec WireMock** : vert sur v1, rouge (404) sur v3 et sur v1.1-bis en mode strict. **Piège** : avec le réglage par défaut de WireMock (`ignoreExtraElements`, `ignoreArrayOrder`), l'outil appât de v1.1-bis passe **vert à tort** (`piege_avec_le_reglage_par_defaut_de_wiremock_l_outil_appat_passe_en_silence`). Et le 404 ne dit jamais « le catalogue a changé ».
 - **R10** : 8 scénarios verts (401 sans jeton avec l'adresse des métadonnées, jeton expiré, autre audience, autre émetteur, scope manquant en 403, bon jeton, autre serveur MCP, métadonnées de la ressource). Le **piège** est testé aussi : sans la ligne `spring.security.oauth2.resourceserver.jwt.audiences`, un jeton émis pour la boutique du club passe (`AudienceParDefautTest`).
 - **R11** : 6 tests verts sans modèle (nœud seul, graphe avec modèle scripté et vrai serveur MCP, rejeu de 3 requêtes par cassette, cassette périmée sur v1-neutre). Éval avec Haiku : 5 essais sur 5 réussis, 14 465 jetons en entrée, 1 756 en sortie, 0,00232 $.
