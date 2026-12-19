@@ -1,0 +1,5 @@
+# Contrôle AOT léger sur la JVM, 19/12/2026 : ./mvnw -Pnative package -pl serveur-club puis java -Dspring.aot.enabled=true -jar ...-exec.jar
+INFO --- [billetterie-mcp] [           main] exemple.club.ServeurMcpApplication       : Started ServeurMcpApplication in 0.776 seconds (process running for 0.994)
+tools/call rembourser_billet B-2026-0042 :
+{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"Billet B-2026-0042 remboursé."}],"isError":false}}
+image native : non construite sur le poste (JVM seulement), construite en CI (pr.yml, job natif)

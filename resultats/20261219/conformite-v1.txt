@@ -1,0 +1,160 @@
+Running active suite (31 scenarios) against http://localhost:47691/mcp
+
+
+=== Running scenario: server-initialize ===
+Running client scenario 'server-initialize' against server: http://localhost:47691/mcp
+
+=== Running scenario: server-session-lifecycle ===
+Running client scenario 'server-session-lifecycle' against server: http://localhost:47691/mcp
+
+=== Running scenario: logging-set-level ===
+Running client scenario 'logging-set-level' against server: http://localhost:47691/mcp
+
+=== Running scenario: ping ===
+Running client scenario 'ping' against server: http://localhost:47691/mcp
+
+=== Running scenario: completion-complete ===
+Running client scenario 'completion-complete' against server: http://localhost:47691/mcp
+
+=== Running scenario: tools-list ===
+Running client scenario 'tools-list' against server: http://localhost:47691/mcp
+
+=== Running scenario: tools-call-simple-text ===
+Running client scenario 'tools-call-simple-text' against server: http://localhost:47691/mcp
+
+=== Running scenario: tools-call-image ===
+Running client scenario 'tools-call-image' against server: http://localhost:47691/mcp
+
+=== Running scenario: tools-call-audio ===
+Running client scenario 'tools-call-audio' against server: http://localhost:47691/mcp
+
+=== Running scenario: tools-call-embedded-resource ===
+Running client scenario 'tools-call-embedded-resource' against server: http://localhost:47691/mcp
+
+=== Running scenario: tools-call-mixed-content ===
+Running client scenario 'tools-call-mixed-content' against server: http://localhost:47691/mcp
+
+=== Running scenario: tools-call-with-logging ===
+Running client scenario 'tools-call-with-logging' against server: http://localhost:47691/mcp
+
+=== Running scenario: tools-call-error ===
+Running client scenario 'tools-call-error' against server: http://localhost:47691/mcp
+
+=== Running scenario: tools-call-with-progress ===
+Running client scenario 'tools-call-with-progress' against server: http://localhost:47691/mcp
+
+=== Running scenario: tools-call-sampling ===
+Running client scenario 'tools-call-sampling' against server: http://localhost:47691/mcp
+
+=== Running scenario: tools-call-elicitation ===
+Running client scenario 'tools-call-elicitation' against server: http://localhost:47691/mcp
+
+=== Running scenario: elicitation-sep1034-defaults ===
+Running client scenario 'elicitation-sep1034-defaults' against server: http://localhost:47691/mcp
+
+=== Running scenario: server-sse-multiple-streams ===
+Running client scenario 'server-sse-multiple-streams' against server: http://localhost:47691/mcp
+
+=== Running scenario: elicitation-sep1330-enums ===
+Running client scenario 'elicitation-sep1330-enums' against server: http://localhost:47691/mcp
+
+=== Running scenario: resources-list ===
+Running client scenario 'resources-list' against server: http://localhost:47691/mcp
+
+=== Running scenario: resources-read-text ===
+Running client scenario 'resources-read-text' against server: http://localhost:47691/mcp
+
+=== Running scenario: resources-read-binary ===
+Running client scenario 'resources-read-binary' against server: http://localhost:47691/mcp
+
+=== Running scenario: resources-templates-read ===
+Running client scenario 'resources-templates-read' against server: http://localhost:47691/mcp
+
+=== Running scenario: resources-subscribe ===
+Running client scenario 'resources-subscribe' against server: http://localhost:47691/mcp
+
+=== Running scenario: resources-unsubscribe ===
+Running client scenario 'resources-unsubscribe' against server: http://localhost:47691/mcp
+
+=== Running scenario: prompts-list ===
+Running client scenario 'prompts-list' against server: http://localhost:47691/mcp
+
+=== Running scenario: prompts-get-simple ===
+Running client scenario 'prompts-get-simple' against server: http://localhost:47691/mcp
+
+=== Running scenario: prompts-get-with-args ===
+Running client scenario 'prompts-get-with-args' against server: http://localhost:47691/mcp
+
+=== Running scenario: prompts-get-embedded-resource ===
+Running client scenario 'prompts-get-embedded-resource' against server: http://localhost:47691/mcp
+
+=== Running scenario: prompts-get-with-image ===
+Running client scenario 'prompts-get-with-image' against server: http://localhost:47691/mcp
+
+=== Running scenario: dns-rebinding-protection ===
+Running client scenario 'dns-rebinding-protection' against server: http://localhost:47691/mcp
+
+
+=== SUMMARY ===
+✓ server-initialize: 2 passed, 0 failed
+✓ server-session-lifecycle: 0 passed, 0 failed
+✗ logging-set-level: 1 passed, 1 failed
+✓ ping: 2 passed, 0 failed
+✗ completion-complete: 1 passed, 1 failed
+✓ tools-list: 3 passed, 0 failed
+✗ tools-call-simple-text: 1 passed, 1 failed
+✗ tools-call-image: 1 passed, 1 failed
+✗ tools-call-audio: 1 passed, 1 failed
+✗ tools-call-embedded-resource: 1 passed, 1 failed
+✗ tools-call-mixed-content: 1 passed, 1 failed
+✗ tools-call-with-logging: 1 passed, 1 failed
+✗ tools-call-error: 1 passed, 1 failed
+✗ tools-call-with-progress: 1 passed, 1 failed
+✗ tools-call-sampling: 1 passed, 1 failed
+✗ tools-call-elicitation: 1 passed, 1 failed
+✗ elicitation-sep1034-defaults: 1 passed, 1 failed
+✓ server-sse-multiple-streams: 0 passed, 0 failed
+✗ elicitation-sep1330-enums: 1 passed, 1 failed
+✓ resources-list: 2 passed, 0 failed
+✗ resources-read-text: 1 passed, 1 failed
+✗ resources-read-binary: 1 passed, 1 failed
+✗ resources-templates-read: 1 passed, 1 failed
+✗ resources-subscribe: 1 passed, 1 failed
+✗ resources-unsubscribe: 1 passed, 1 failed
+✓ prompts-list: 2 passed, 0 failed
+✗ prompts-get-simple: 1 passed, 1 failed
+✗ prompts-get-with-args: 1 passed, 1 failed
+✗ prompts-get-embedded-resource: 1 passed, 1 failed
+✗ prompts-get-with-image: 1 passed, 1 failed
+✗ dns-rebinding-protection: 1 passed, 1 failed
+
+Total: 35 passed, 24 failed
+
+Expected failures (in baseline):
+  ~ logging-set-level
+  ~ completion-complete
+  ~ tools-call-simple-text
+  ~ tools-call-image
+  ~ tools-call-audio
+  ~ tools-call-embedded-resource
+  ~ tools-call-mixed-content
+  ~ tools-call-with-logging
+  ~ tools-call-error
+  ~ tools-call-with-progress
+  ~ tools-call-sampling
+  ~ tools-call-elicitation
+  ~ elicitation-sep1034-defaults
+  ~ server-sse-multiple-streams
+  ~ elicitation-sep1330-enums
+  ~ resources-read-text
+  ~ resources-read-binary
+  ~ resources-templates-read
+  ~ resources-subscribe
+  ~ resources-unsubscribe
+  ~ prompts-get-simple
+  ~ prompts-get-with-args
+  ~ prompts-get-embedded-resource
+  ~ prompts-get-with-image
+  ~ dns-rebinding-protection
+
+Baseline check passed: all failures are expected.
