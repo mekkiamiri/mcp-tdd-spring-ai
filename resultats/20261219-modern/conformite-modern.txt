@@ -1,0 +1,150 @@
+Running active suite (37 scenarios) against http://localhost:47691/mcp
+
+
+=== Running scenario: server-stateless ===
+
+=== Running scenario: completion-complete ===
+
+=== Running scenario: tools-list ===
+
+=== Running scenario: tools-call-simple-text ===
+
+=== Running scenario: tools-call-image ===
+
+=== Running scenario: tools-call-audio ===
+
+=== Running scenario: tools-call-embedded-resource ===
+
+=== Running scenario: tools-call-mixed-content ===
+
+=== Running scenario: tools-call-error ===
+
+=== Running scenario: tools-call-with-progress ===
+
+=== Running scenario: server-sse-multiple-streams ===
+
+=== Running scenario: resources-list ===
+
+=== Running scenario: resources-read-text ===
+
+=== Running scenario: resources-read-binary ===
+
+=== Running scenario: resources-templates-read ===
+
+=== Running scenario: sep-2164-resource-not-found ===
+
+=== Running scenario: prompts-list ===
+
+=== Running scenario: prompts-get-simple ===
+
+=== Running scenario: prompts-get-with-args ===
+
+=== Running scenario: prompts-get-embedded-resource ===
+
+=== Running scenario: prompts-get-with-image ===
+
+=== Running scenario: dns-rebinding-protection ===
+
+=== Running scenario: caching ===
+
+=== Running scenario: input-required-result-basic-elicitation ===
+
+=== Running scenario: input-required-result-basic-sampling ===
+
+=== Running scenario: input-required-result-basic-list-roots ===
+
+=== Running scenario: input-required-result-request-state ===
+
+=== Running scenario: input-required-result-multiple-input-requests ===
+
+=== Running scenario: input-required-result-multi-round ===
+
+=== Running scenario: input-required-result-missing-input-response ===
+
+=== Running scenario: input-required-result-non-tool-request ===
+
+=== Running scenario: input-required-result-result-type ===
+
+=== Running scenario: input-required-result-unsupported-methods ===
+
+=== Running scenario: input-required-result-tampered-state ===
+
+=== Running scenario: input-required-result-capability-check ===
+
+=== Running scenario: input-required-result-ignore-extra-params ===
+
+=== Running scenario: input-required-result-validate-input ===
+
+
+=== SUMMARY ===
+✗ server-stateless: 24 passed, 4 failed
+✗ completion-complete: 1 passed, 1 failed
+✓ tools-list: 4 passed, 0 failed
+✗ tools-call-simple-text: 1 passed, 1 failed
+✗ tools-call-image: 1 passed, 1 failed
+✗ tools-call-audio: 1 passed, 1 failed
+✗ tools-call-embedded-resource: 1 passed, 1 failed
+✗ tools-call-mixed-content: 1 passed, 1 failed
+✗ tools-call-error: 1 passed, 1 failed
+✗ tools-call-with-progress: 1 passed, 1 failed
+✓ server-sse-multiple-streams: 1 passed, 0 failed
+✓ resources-list: 2 passed, 0 failed
+✗ resources-read-text: 1 passed, 1 failed
+✗ resources-read-binary: 1 passed, 1 failed
+✗ resources-templates-read: 1 passed, 1 failed
+✓ sep-2164-resource-not-found: 4 passed, 0 failed
+✓ prompts-list: 2 passed, 0 failed
+✗ prompts-get-simple: 1 passed, 1 failed
+✗ prompts-get-with-args: 1 passed, 1 failed
+✗ prompts-get-embedded-resource: 1 passed, 1 failed
+✗ prompts-get-with-image: 1 passed, 1 failed
+✓ dns-rebinding-protection: 2 passed, 0 failed
+✓ caching: 7 passed, 0 failed
+✗ input-required-result-basic-elicitation: 1 passed, 1 failed
+✗ input-required-result-basic-sampling: 1 passed, 1 failed
+✗ input-required-result-basic-list-roots: 1 passed, 1 failed
+✗ input-required-result-request-state: 1 passed, 1 failed
+✗ input-required-result-multiple-input-requests: 1 passed, 1 failed
+✗ input-required-result-multi-round: 1 passed, 1 failed
+✓ input-required-result-missing-input-response: 1 passed, 0 failed
+✗ input-required-result-non-tool-request: 1 passed, 1 failed
+✗ input-required-result-result-type: 1 passed, 1 failed
+✓ input-required-result-unsupported-methods: 2 passed, 0 failed
+✗ input-required-result-tampered-state: 1 passed, 1 failed
+✗ input-required-result-capability-check: 1 passed, 1 failed
+✓ input-required-result-ignore-extra-params: 1 passed, 0 failed
+✓ input-required-result-validate-input: 3 passed, 0 failed
+
+Total: 78 passed, 29 failed
+
+Expected failures (in baseline):
+  ~ server-stateless
+  ~ completion-complete
+  ~ tools-call-simple-text
+  ~ tools-call-image
+  ~ tools-call-audio
+  ~ tools-call-embedded-resource
+  ~ tools-call-mixed-content
+  ~ tools-call-error
+  ~ tools-call-with-progress
+  ~ resources-read-text
+  ~ resources-read-binary
+  ~ resources-templates-read
+  ~ prompts-get-simple
+  ~ prompts-get-with-args
+  ~ prompts-get-embedded-resource
+  ~ prompts-get-with-image
+  ~ input-required-result-basic-elicitation
+  ~ input-required-result-basic-sampling
+  ~ input-required-result-basic-list-roots
+  ~ input-required-result-request-state
+  ~ input-required-result-multiple-input-requests
+  ~ input-required-result-multi-round
+  ~ input-required-result-missing-input-response
+  ~ input-required-result-non-tool-request
+  ~ input-required-result-result-type
+  ~ input-required-result-tampered-state
+  ~ input-required-result-capability-check
+  ~ input-required-result-ignore-extra-params
+
+Baseline check passed: all failures are expected.

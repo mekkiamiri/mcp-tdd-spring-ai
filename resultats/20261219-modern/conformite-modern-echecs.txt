@@ -1,0 +1,33 @@
+completion-complete | completion-complete | FAILURE | Failed: Unknown prompt: test_prompt_with_arguments
+input-required-result-basic-elicitation | sep-2322-elicitation-incomplete | FAILURE | JSON-RPC error: Unknown tool: test_input_required_result_elicitation
+input-required-result-basic-list-roots | sep-2322-list-roots-incomplete | FAILURE | JSON-RPC error: Unknown tool: test_input_required_result_list_roots
+input-required-result-basic-sampling | sep-2322-sampling-incomplete | FAILURE | JSON-RPC error: Unknown tool: test_input_required_result_sampling
+input-required-result-capability-check | sep-2322-respect-client-capabilities | FAILURE | JSON-RPC error: Unknown tool: test_input_required_result_capabilities
+input-required-result-ignore-extra-params | sep-2322-ignore-unexpected-params | WARNING | Server returned JSON-RPC error when extra params were included: Unknown tool: test_input_required_result_elicitation. Servers SHOULD ignore unrecognized information.
+input-required-result-missing-input-response | sep-2322-missing-response-rerequests | WARNING | Server returned JSON-RPC error instead of re-requesting via InputRequiredResult. SEP-2322 recommends servers re-request missing information.
+input-required-result-multi-round | sep-2322-multi-round-r1 | FAILURE | Expected InputRequiredResult with inputRequests and requestState
+input-required-result-multiple-input-requests | sep-2322-multiple-inputs-incomplete | FAILURE | JSON-RPC error: Unknown tool: test_input_required_result_multiple_inputs
+input-required-result-non-tool-request | sep-2322-non-tool-incomplete | FAILURE | JSON-RPC error: Unknown prompt: test_input_required_result_prompt
+input-required-result-request-state | sep-2322-request-state-incomplete | FAILURE | JSON-RPC error: Unknown tool: test_input_required_result_request_state
+input-required-result-result-type | sep-2322-result-type-included | FAILURE | JSON-RPC error: Unknown tool: test_input_required_result_elicitation
+input-required-result-tampered-state | sep-2322-reject-tampered-state | FAILURE | Prerequisite failed: could not get initial InputRequiredResult with requestState
+prompts-get-embedded-resource | prompts-get-embedded-resource | FAILURE | Failed: Unknown prompt: test_prompt_with_embedded_resource
+prompts-get-simple | prompts-get-simple | FAILURE | Failed: Unknown prompt: test_simple_prompt
+prompts-get-with-args | prompts-get-with-args | FAILURE | Failed: Unknown prompt: test_prompt_with_arguments
+prompts-get-with-image | prompts-get-with-image | FAILURE | Failed: Unknown prompt: test_prompt_with_image
+resources-read-binary | resources-read-binary | FAILURE | Failed: Unknown resource: test://static-binary
+resources-read-text | resources-read-text | FAILURE | Failed: Unknown resource: test://static-text
+resources-templates-read | resources-templates-read | FAILURE | Failed: Unknown resource: test://template/123/data
+server-stateless | sep-2575-server-rejects-undeclared-capability | FAILURE | Not testable: server does not list the diagnostic tool 'test_missing_capability' in tools/list and the probe call did not exercise it (required for the undeclared-capability rejection)
+server-stateless | sep-2575-missing-capability-http-400 | FAILURE | Not testable: server does not list the diagnostic tool 'test_missing_capability' in tools/list, so the -32021 HTTP status could not be validated
+server-stateless | sep-2575-http-server-no-independent-requests-on-stream | FAILURE | Not testable: server does not list the diagnostic tool 'test_streaming_elicitation' in tools/list, so the response stream could not be exercised
+server-stateless | sep-2575-server-no-log-without-loglevel | FAILURE | Not testable: server does not list the diagnostic tool 'test_logging_tool' in tools/list, so the no-log-without-logLevel requirement could not be exercised
+server-stateless | sep-2575-server-sends-prompts-list-changed-on-subscription | WARNING | Mutated the prompt list but no notifications/prompts/list_changed arrived on the open subscription stream. This is a SHOULD requirement.
+server-stateless | sep-2575-server-sends-tools-list-changed-on-subscription | WARNING | Mutated the tool list but no notifications/tools/list_changed arrived on the open subscription stream. This is a SHOULD requirement.
+tools-call-audio | tools-call-audio | FAILURE | Failed: Unknown tool: test_audio_content
+tools-call-embedded-resource | tools-call-embedded-resource | FAILURE | Failed: Unknown tool: test_embedded_resource
+tools-call-error | tools-call-error | FAILURE | Failed: Unknown tool: test_error_handling
+tools-call-image | tools-call-image | FAILURE | Failed: Unknown tool: test_image_content
+tools-call-mixed-content | tools-call-mixed-content | FAILURE | Failed: Unknown tool: test_multiple_content_types
+tools-call-simple-text | tools-call-simple-text | FAILURE | Failed: Unknown tool: test_simple_text
+tools-call-with-progress | tools-call-with-progress | FAILURE | Failed: Unknown tool: test_tool_with_progress

@@ -12,5 +12,5 @@ for _ in $(seq 1 60); do
   grep -q "Started ServeurMcpApplication" "$SORTIE/serveur.log" && break
   sleep 1
 done
-npx --yes @modelcontextprotocol/conformance@0.2.0 server --url "http://localhost:$PORT/mcp" --spec-version 2025-11-25 --timeout 10000 \
+npx --yes @modelcontextprotocol/conformance@0.2.0 server --url "http://localhost:$PORT/mcp" --spec-version 2026-07-28 --timeout 10000 -o "$SORTIE/details" \
   --expected-failures attendus.yml | tee "$SORTIE/conformite.txt"
