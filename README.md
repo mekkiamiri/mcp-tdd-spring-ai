@@ -6,7 +6,7 @@
 
 **Pourquoi** : un serveur MCP peut avoir tous ses tests JUnit verts et ne plus servir à rien. Le modèle ne lit pas le code : il lit les descriptions des outils. Changez une phrase, et l'agent ne choisit plus le bon outil.
 
-**Comment** : un projet Maven à quatre modules (Java 25, Spring Boot 4.1.3, Spring AI 2.1.1), un serveur sur le transport MCP MODERN (spec 2026-07-28, sans session ni `initialize`), treize exigences R1 à R13, une par paquet de test.
+**Comment** : un projet Maven à quatre modules (Java 25, Spring Boot 4.2.1, Spring AI 2.1.1), un serveur sur le transport MCP MODERN (spec 2026-07-28, sans session ni `initialize`), treize exigences R1 à R13, une par paquet de test.
 
 **Exemple concret** : « Je suis malade, je ne viendrai pas samedi. Billet B-2026-0042. » doit donner `rembourser_billet(numero_billet=B-2026-0042)`.
 

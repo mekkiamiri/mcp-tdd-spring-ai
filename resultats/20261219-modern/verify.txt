@@ -1,13 +1,14 @@
+# ./mvnw -B clean verify, 19/12/2026, Java 25 (GraalVM CE 25.0.5), Spring Boot 4.2.1, Spring AI 2.1.1, SDK MCP 2.2.1, LangGraph4j 1.9.14, serveur en MODERN
 [INFO] Reactor Build Order:
 [INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Tests run: 101, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Tests run: 58, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Reactor Summary for mcp-tdd-spring-ai : un serveur MCP Spring AI et son agent, en TDD, exigence par exigence 0.1.0-SNAPSHOT:
-[INFO] mcp-tdd-spring-ai : un serveur MCP Spring AI et son agent, en TDD, exigence par exigence SUCCESS [  0.030 s]
-[INFO] serveur-club : le serveur MCP de billetterie du club SUCCESS [  1.869 s]
-[INFO] choix-outil : extension JUnit 5 et assertions du choix d'outil MCP SUCCESS [  3.535 s]
-[INFO] tests-serveur : les tests du serveur du club, une exigence par paquet SUCCESS [01:43 min]
-[INFO] agent : l'agent LangGraph4j et Spring AI qui appelle le serveur du club SUCCESS [  9.968 s]
+[INFO] mcp-tdd-spring-ai : un serveur MCP Spring AI et son agent, en TDD, exigence par exigence SUCCESS [  0.159 s]
+[INFO] serveur-club : le serveur MCP de billetterie du club SUCCESS [  7.545 s]
+[INFO] choix-outil : extension JUnit 5 et assertions du choix d'outil MCP SUCCESS [  2.314 s]
+[INFO] tests-serveur : les tests du serveur du club, une exigence par paquet SUCCESS [ 51.234 s]
+[INFO] agent : l'agent LangGraph4j et Spring AI qui appelle le serveur du club SUCCESS [  9.468 s]
 [INFO] BUILD SUCCESS
-[INFO] Total time:  01:58 min
+[INFO] Total time:  01:14 min
