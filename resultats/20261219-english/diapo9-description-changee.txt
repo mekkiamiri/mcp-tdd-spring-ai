@@ -1,0 +1,19 @@
+# Diapo 9 : les tests de la démo 1 quand la description de refund_ticket du catalogue v1 change, 19/12/2026, catalogue anglais, serveur en MODERN
+# clone temporaire du dépôt au commit 5506f32, TicketingCatalog.REFUND_V1 remplacé ; ./mvnw -B test -pl club-server,server-tests -Dtest=TicketOfficeTest,RegistrationTest,CallTest,OAuth2SecurityTest,ToolsListApprovalTest
+
+A. Phrase de FAQ dans v1 : "Refunds a purchased ticket. Reserved for matches cancelled by the club."
+TicketOfficeTest               9 tests, 0 rouge(s), 0.046 s
+OAuth2SecurityTest             8 tests, 0 rouge(s), 5.801 s
+RegistrationTest               3 tests, 1 rouge(s), 0.114 s
+  rouge : refund_ticket_is_registered_with_a_required_ticket_number, Expecting actual:   "Refunds a purchased ticket. Reserved for matches cancelled by the club." to contain:   "can no longer come to the match"
+CallTest                       3 tests, 0 rouge(s), 6.596 s
+ToolsListApprovalTest          8 tests, 1 rouge(s), 16.871 s
+  rouge : tools_list_of_the_served_catalog_is_the_approved_catalog, [tools/list differs from the approved catalog: compare target/received-catalog.json and src/test/resources/approved-catalog.json, then copy if the cha
+
+B. Réécriture neutre dans v1 (textes de v1-neutral pour refund_ticket et exchange_ticket) :
+TicketOfficeTest               9 tests, 0 rouge(s), 0.042 s
+OAuth2SecurityTest             8 tests, 0 rouge(s), 6.537 s
+RegistrationTest               3 tests, 0 rouge(s), 0.114 s
+CallTest                       3 tests, 0 rouge(s), 6.611 s
+ToolsListApprovalTest          8 tests, 1 rouge(s), 16.904 s
+  RegistrationTest reste vert : la phrase neutre garde le fragment "can no longer come to the match" ; seul ToolsListApprovalTest rougit.

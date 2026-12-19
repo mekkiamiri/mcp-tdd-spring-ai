@@ -1,0 +1,6 @@
+jar club-server, MODERN transport, catalog v1-neutral, English, Tomcat access log (Mcp-Method header of each request)
+requests received on /mcp: 26
+of which server/discover: 0
+of which tools/list: 26
+of which tools/call: 0
+HTTP codes:   26 200 

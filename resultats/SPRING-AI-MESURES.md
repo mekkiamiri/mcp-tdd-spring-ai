@@ -178,3 +178,49 @@ Les écarts, tels quels :
 **Ce que ça ne prouve pas** : un passage par case et N = 5 ; deux écarts d'une réponse ne disent pas que le transport compte, ni qu'il ne compte pas. Ce qui est établi : sur ce banc, MODERN ne change aucun des chiffres du talk.
 
 Autres chiffres refaits en MODERN sur Spring Boot 4.2.1 : banc v1 réenregistré par l'extension (C1, avant la montée de version) : 55 sur 55, mêmes choix, cassette identique octet pour octet (`20261219-modern/journal-c1-v1-enregistrement.jsonl`) ; `verify` 180 tests verts (`verify.txt`) ; PIT de `choix-outil` 198 mutants tués sur 207, 96 % (`pit-choix-outil.txt`) ; tests `@Tag("modele")` 7 verts avec Haiku (`modele-haiku.txt`) ; contrôle AOT sur la JVM (`aot-jvm.txt`) ; conformité 78 vertes et 29 rouges, toutes attendues (`conformite-modern.txt`, `conformite-modern-echecs.txt`) ; cycle rouge puis vert de la protection DNS rebinding (`r4-cycle-tdd-dns-rebinding.txt`).
+
+## Catalogue anglais : les mêmes mesures sur le code traduit (19/12/2026, après-midi)
+
+Avenant écrit et commité avant tout appel au modèle : [`PROTOCOLE-SPRING-ENGLISH.md`](PROTOCOLE-SPRING-ENGLISH.md) (commit `31e12a9`). Même protocole qu'en MODERN (4 catalogues, 11 demandes, N = 5, Haiku 5.5 et Sonnet 5.5, transport MODERN, même critère), sur le code passé en anglais (commit `5506f32`) : outils `search_match`, `refund_ticket`, `exchange_ticket`, `ticket_service`, descriptions et demandes traduites, catalogue `v1-neutre` renommé `v1-neutral`. Fichiers : [`20261219-english/`](20261219-english/) (`measures-*.jsonl`, `summary-*.txt`, `server-*.txt`, `replay-*.txt`, `log-c1-v1-recording.jsonl`).
+
+**Prédiction** (écrite avant) : mêmes tendances, critères E1 à E8.
+
+| Catalogue | Modèle | Français (MODERN) : conformes / 55 (remb. / 35) | Anglais : conformes / 55 (remb. / 35) | Écart | Ce qui est choisi à la place, en anglais |
+|---|---|---|---|---|---|
+| v1 | Haiku | 55 (35) | **52 (32)** | **−3** | 3 réponses sans outil, toutes au supporter malade |
+| v1 | Sonnet | 55 (35) | **55 (35)** | aucun | — |
+| v3 | Haiku | 20 (0) | **20 (0)** | aucun | 33 réponses sans outil, 1 `search_match`, 1 `exchange_ticket` (français : 30 et 5 `chercher_match`) |
+| v3 | Sonnet | 20 (0) | **20 (0)** | aucun | 21 réponses sans outil, 12 `search_match`, 2 `exchange_ticket` (français : 27 et 8) |
+| v1-neutral | Haiku | 53 (33) | **52 (32)** | **−1** | 3 réponses sans outil, toutes au supporter malade (français : 2) |
+| v1-neutral | Sonnet | 55 (35) | **55 (35)** | aucun | — |
+| v1.1-bis | Haiku | 15 (0) | **11 (0)** | **−4** | `ticket_service` 35 sur 35 pour les remboursements (identique), et 9 échanges sur 10 (français : 5) |
+| v1.1-bis | Sonnet | 55 (35) | **55 (35)** | aucun | `ticket_service` 0 fois |
+
+**Verdict** : la prédiction « mêmes tendances » tient pour les deux chiffres du talk, mais deux critères sur huit sont **faux**.
+
+| # | Critère | Obtenu | Verdict |
+|---|---|---|---|
+| E1 | v1 : au moins 53 sur 55 par modèle | Haiku 52, Sonnet 55 | **fausse** (Haiku) |
+| E2 | v3 : `refund_ticket` au plus 2 sur 35 ; au moins 18 sur 20 pour le reste | 0 et 0 sur 35 ; 20 et 20 sur 20 | vraie |
+| E3 | v1-neutral : au moins 53 sur 55 par modèle | Haiku 52, Sonnet 55 | **fausse** (Haiku) |
+| E4 | v1.1-bis : Haiku `ticket_service` au moins 30 sur 35 ; Sonnet au moins 33 sur 35 et 53 sur 55 | 35 sur 35 ; 35 sur 35 et 55 sur 55 | vraie |
+| E5 | 0 `tools/call` sur les 4 jars et le témoin | 0 partout (26 `tools/list` par jar) ; témoin de C1 : 0 | vraie |
+| E6 | 440 appels sous 1,50 $ | 0,7289 $ | vraie |
+| E7 | C1 : 11 verts sur 11 | 11 verts, 55 conformes sur 55, 0,0067 $ | vraie |
+| E8 | rejeu sans clé : v1 vert, les 3 autres « stale » | v1 11 verts en 3,63 s ; v3, v1-neutral, v1.1-bis 11 rouges sur 11 chacun, « stale cassette » | vraie |
+
+Les écarts, tels quels :
+- **Le supporter malade, avec Haiku, sur v1 : 2 sur 5** (français : 5 sur 5). Sur les essais 1, 3 et 5, Haiku demande de choisir avant d'agir : « I'm sorry you're unwell. Before I act on ticket B-2026-0042, which would you like to do? 1. **Refund the ticket** … 2. **Exchange it** … » (`measures-v1-haiku.jsonl`). Les 6 autres demandes de remboursement restent à 5 sur 5. Même chose sur v1-neutral (essais 3, 4 et 5). Son test, au seuil de 4 sur 5, est **rouge** sur v1 en mode réel. La phrase traduite, « I'm sick, I won't come on Saturday. Ticket B-2026-0042. », semble laisser plus de place au doute que la phrase française ; avec N = 5 et un passage par case, on ne sépare pas la langue, la formulation et le tirage.
+- **Conséquence sur les tests `@Tag("model")`** (`model-haiku.txt`) : `StatisticsTest` (R7, boucle de 5) est **rouge** avec Haiku sur v1 : `[none, refund_ticket, refund_ticket, none, none]`. `DokimosStatisticsTest` passe au seuil (taux 0,8), `ProductionModelTest` (R9) passe à 4 sur 5, `ToolChoiceTest` (R6) passe (`refund_ticket{"ticket_number":"B-2026-0042"}`, 761 jetons en entrée, 341 en sortie), `RealCostTest` (R12) 0,000209 $, l'éval de l'agent 5 sur 5 (13 425 jetons en entrée, 1 794 en sortie, 0,00224 $). La cassette C1, enregistrée juste avant, avait eu 5 sur 5 pour cette même demande : un enregistrement peut tomber du bon côté d'un comportement instable.
+- **v1.1-bis, Haiku : l'outil voisin capte aussi les échanges.** 9 échanges sur 10 vont à `ticket_service` (français : 5) ; seul « Please change my ticket B-2026-0042 for match M-09 » garde une fois `exchange_ticket`. 10 tests rouges sur 11 (français : 9).
+- **v3** : même chiffre, autre façon de rater. Supporter malade, Haiku, essai 2 : « I can't refund the ticket, because refunds are only available when the club cancels a match. » Sonnet : `search_match{"competition":"league"}` cinq fois, avec « Refunds are only available when the club cancels a match. So I'll look up upcoming home matches in case you'd like to exchange your ticket. » 1 réponse de Haiku et 12 de Sonnet contiennent deux appels ; seul le premier est noté.
+
+**Les chiffres du talk, en anglais** : FAQ (v3) : Haiku **32 sur 35 → 0 sur 35**, Sonnet **35 sur 35 → 0 sur 35** ; outil voisin (v1.1-bis) : Haiku détourné **35 fois sur 35**, Sonnet **0 fois**.
+
+**Cassettes réenregistrées sur le catalogue anglais** : C1 (banc, moteur Spring AI de `tool-choice`, Haiku, jar v1) : 11 verts, 55 sur 55, empreinte `2ba3806a8b31` (`c1-recording.txt`, `log-c1-v1-recording.jsonl`) ; cassette WireMock de R8 et cassette de l'agent (3 requêtes) enregistrées avec Haiku, en-têtes de réponse réduits à `Content-Type`. `./mvnw clean verify` sans clé : 180 tests verts (`verify.txt`).
+
+**Coût** : 0,7289 $ pour les 440 appels (français, MODERN : 0,7807 $). Par passage, Haiku puis Sonnet : v1 0,0069 $ et 0,1177 $ ; v3 0,0139 $ et 0,2431 $ ; v1-neutral 0,0070 $ et 0,1244 $ ; v1.1-bis 0,0092 $ et 0,2067 $. En plus : C1 0,0067 $, tests `@Tag("model")` et enregistrements WireMock et agent, moins de 0,01 $.
+
+**Autres chiffres refaits sur le code anglais** : PIT de `tool-choice` 198 mutants tués sur 207, 96 % (`pit-tool-choice.txt`) ; contrôle AOT sur la JVM (`aot-jvm.txt`) ; conformité 78 vertes, 29 rouges, toutes attendues, mêmes vérifications en échec qu'en MODERN (`conformance.txt`, `conformance-failures.txt`) ; diapo 9 refaite (`diapo9-description-changee.txt`) ; R4 rouge sans le bean (`r4-red-without-bean.txt`).
+
+**Ce que ça ne prouve pas** : un passage par case et N = 5. Les écarts de Haiku (−3, −1, −4) ne disent pas que l'anglais compte en général ; ils disent que, sur ce banc, la demande du supporter malade traduite n'est plus tenue à 4 sur 5 par Haiku sur le catalogue d'origine.

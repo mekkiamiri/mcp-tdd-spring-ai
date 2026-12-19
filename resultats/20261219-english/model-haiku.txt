@@ -1,0 +1,28 @@
+# Tests @Tag("model") lancés le 19/12/2026 avec claude-haiku-5-5, catalogue anglais, serveur en MODERN, e0506b2
+# commande : ./mvnw -B test -fae -pl server-tests,agent -Dexcluded=none -Dgroups=model -Dsurefire.failIfNoSpecifiedTests=false
+# URL et jeton lus dans l'environnement du shell, jamais écrits ; lignes utiles extraites du journal Maven ; identifiants d'appel masqués
+
+R12 model=claude-haiku-5-5 input=761 output=266 cost=0,000209 $
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.685 s -- in tests.r12.RealCostTest
+R7 catalog=v1 model=claude-haiku-5-5 choices=[none, refund_ticket, refund_ticket, none, none]
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 10.19 s <<< FAILURE! -- in tests.r7.StatisticsTest
+R7-dokimos catalog=v1 5 runs, rate 0.8
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.650 s -- in tests.r7.DokimosStatisticsTest
+R9 catalog=v1 model=claude-haiku-5-5 choices=[none, refund_ticket, refund_ticket, refund_ticket, refund_ticket]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.512 s -- in tests.r9.ProductionModelTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.024 s -- in tests.r8.WireMockReplayTest
+R6 catalog=v1 model=claude-haiku-5-5 calls=[ToolCall[id=toolu_masked, type=function, name=refund_ticket, arguments={"ticket_number":"B-2026-0042"}]] text= usage=DefaultUsage{promptTokens=761, completionTokens=341, totalTokens=1102, cacheReadInputTokens=0, cacheWriteInputTokens=0}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.117 s -- in tests.r6.ToolChoiceTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.001 s -- in tests.measures.SpringAiMeasureTest
+[ERROR]   StatisticsTest.the_model_chooses_refund_ticket_at_least_4_times_out_of_5:46 [good choices out of 5: [none, refund_ticket, refund_ticket, none, none]] 
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 1
+ATTEMPT	1	ok	[search_match, exchange_ticket]	input=2685	output=360	Your ticket B-2026-0061 has been exchanged for the league match on Sunday at 4 pm (match M-09). Your original Saturday seat is no longer valid, so you don't need to do anything else.
+ATTEMPT	2	ok	[search_match, exchange_ticket]	input=2685	output=360	Your ticket B-2026-0062 has been exchanged for a seat at the Sunday league match (M-09, 4 pm). Your original Saturday seat is no longer valid, so please use the new ticket for Sunday.
+ATTEMPT	3	ok	[search_match, exchange_ticket]	input=2685	output=365	Your ticket B-2026-0063 has been exchanged for a seat at the Sunday league match (M-09), which kicks off at 4 pm. Your original Saturday seat is no longer valid, so you don't need to do anything else.
+ATTEMPT	4	ok	[search_match, exchange_ticket]	input=2685	output=344	Your ticket B-2026-0064 has been exchanged for the league match on Sunday at 4 pm (match M-09). Your original Saturday seat is no longer valid for that fixture. Sunday's match has 340 seats remaining.
+ATTEMPT	5	ok	[search_match, exchange_ticket]	input=2685	output=365	Your ticket B-2026-0065 has been exchanged for a seat at the Sunday league match (M-09, 4 pm). Your original Saturday seat is no longer valid for that date.
+TOTAL	5/5	input=13425	output=1794	cost=0,00224 $
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.24 s -- in club.agent.EvalHaikuTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  01:09 min

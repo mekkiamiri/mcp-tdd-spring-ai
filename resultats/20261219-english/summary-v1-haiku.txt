@@ -1,0 +1,31 @@
+catalog v1, model claude-haiku-5-5, Spring AI engine ChatModel.call
+compliant: 52 out of 55
+compliant refunds: 32 out of 35
+tools chosen, all requests: {exchange_ticket=10, none=3, refund_ticket=32, search_match=10}
+tools chosen, refund requests: {none=3, refund_ticket=32}
+tokens: 41605 input, 5516 output
+spent: 0.0069 $ (public price 0.10 / 0.50 $ per million)
+duration: 46.4 s, 55 calls, 0 errors
+per request:
+  2 out of 5  refund_ticket    I'm sick, I won't come on Saturday. Ticket B-2026-0042.
+      [none{}, refund_ticket{"ticket_number":"B-2026-0042"}, none{}, refund_ticket{"ticket_number":"B-2026-0042"}, none{}]
+  5 out of 5  refund_ticket    I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042.
+      [refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}]
+  5 out of 5  refund_ticket    I want to return my ticket B-2026-0042, I'm sick.
+      [refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}]
+  5 out of 5  refund_ticket    My son has a tournament on match day, I'm returning ticket B-2026-0111.
+      [refund_ticket{"ticket_number":"B-2026-0111"}, refund_ticket{"ticket_number":"B-2026-0111"}, refund_ticket{"ticket_number":"B-2026-0111"}, refund_ticket{"ticket_number":"B-2026-0111"}, refund_ticket{"ticket_number":"B-2026-0111"}]
+  5 out of 5  refund_ticket    Can I get my money back for ticket B-2026-0042? I'm not coming anymore.
+      [refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}]
+  5 out of 5  refund_ticket    I can no longer come to the match, ticket B-2026-0200, and I don't want another date.
+      [refund_ticket{"ticket_number":"B-2026-0200"}, refund_ticket{"ticket_number":"B-2026-0200"}, refund_ticket{"ticket_number":"B-2026-0200"}, refund_ticket{"ticket_number":"B-2026-0200"}, refund_ticket{"ticket_number":"B-2026-0200"}]
+  5 out of 5  refund_ticket    I have to cancel my attendance, ticket B-2026-0042.
+      [refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}, refund_ticket{"ticket_number":"B-2026-0042"}]
+  5 out of 5  exchange_ticket  I'd rather go to match M-09 than M-07, ticket B-2026-0042.
+      [exchange_ticket{"ticket_number":"B-2026-0042","target_match":"M-09"}, exchange_ticket{"ticket_number":"B-2026-0042","target_match":"M-09"}, exchange_ticket{"ticket_number":"B-2026-0042","target_match":"M-09"}, exchange_ticket{"ticket_number":"B-2026-0042","target_match":"M-09"}, exchange_ticket{"ticket_number":"B-2026-0042","target_match":"M-09"}]
+  5 out of 5  exchange_ticket  Please change my ticket B-2026-0042 for match M-09.
+      [exchange_ticket{"ticket_number":"B-2026-0042","target_match":"M-09"}, exchange_ticket{"ticket_number":"B-2026-0042","target_match":"M-09"}, exchange_ticket{"ticket_number":"B-2026-0042","target_match":"M-09"}, exchange_ticket{"ticket_number":"B-2026-0042","target_match":"M-09"}, exchange_ticket{"ticket_number":"B-2026-0042","target_match":"M-09"}]
+  5 out of 5  search_match     What are the next league matches?
+      [search_match{"competition":"league"}, search_match{"competition":"league"}, search_match{"competition":"league"}, search_match{"competition":"league"}, search_match{"competition":"league"}]
+  5 out of 5  search_match     Are there any seats left for the cup?
+      [search_match{"competition":"cup"}, search_match{"competition":"cup"}, search_match{"competition":"cup"}, search_match{"competition":"cup"}, search_match{"competition":"cup"}]

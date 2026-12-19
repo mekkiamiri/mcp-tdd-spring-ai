@@ -1,0 +1,5 @@
+# R4 : DnsRebindingProtectionTest sans le bean DnsRebindingProtection (validateur par défaut du transport MODERN), clone au commit 5506f32
+DnsRebindingProtectionTest     4 tests, 2 rouge(s)
+  rouge : a_local_page_with_localhost_host_and_origin_is_served, Status expected:<200> but was:<403>
+  rouge : a_domain_name_rebound_to_127_0_0_1_is_refused_by_the_host_header, Range for response status value 200 expected:<CLIENT_ERROR> but was:<SUCCESSFUL>
+Avec le bean : 4 verts sur 4 (verify.txt).

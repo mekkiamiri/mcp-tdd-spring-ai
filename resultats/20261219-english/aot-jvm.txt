@@ -1,0 +1,4 @@
+# contrôle AOT sur la JVM : ./mvnw -Pnative package -DskipTests -pl club-server, puis java -Dspring.aot.enabled=true -jar ..., 19/12/2026
+p] [           main] example.club.McpServerApplication        : Starting AOT-processed McpServerApplication v0.1.0-SNAPSHOT using Java 25.0.5.0.3 with PID 71685 (~/Documents/02-Personal/lab/talks/mcp-tdd-spring-ai/club-server/tar
+p] [           main] m.s.c.a.McpServerModernAutoConfiguration : Registered modern tools: 3
+p] [           main] example.club.McpServerApplication        : Started McpServerApplication in 0.726 seconds (process running for 0.92)
