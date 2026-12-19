@@ -1,16 +1,21 @@
-# Décisions
+# Decisions
 
-Format : date · décision · pourquoi · conséquence.
+The decisions now live as ADRs in [`agent-skills/decisions/`](agent-skills/decisions/):
 
-- 2026-12-19 · Le fil du dépôt est le TDD, exigence par exigence (R1 à R13) · c'est la promesse du talk : chaque exigence a un test rouge, puis vert · un paquet de test par exigence dans `tests-serveur`.
-- 2026-12-19 · Ordre de recherche : Spring (AI, Boot, Security), puis le SDK Java MCP, puis une bibliothèque open source · dire sur scène qui fournit quoi, avec la preuve · colonne « qui le fournit » du README.
-- 2026-12-19 · Les tests qui appellent un modèle portent `@Tag("modele")` et sont exclus de `verify` · une PR ne doit ni coûter ni dépendre d'un modèle · `nuit.yml` les lance avec un secret.
-- 2026-12-19 · `spring-ai-mcp` en portée `compile` dans `serveur-club` · en portée `test`, le jar ne démarrait pas (`NoClassDefFoundError`) alors que tous les tests passaient · `resultats/20261219/jar-demarrage.txt`.
-- 2026-12-19 · R10 testé avec un émetteur WireMock qui sert la découverte OpenID et la clé publique · avec `public-key-location`, Spring Boot ignore la clé dès que `issuer-uri` est posé ; le test garde la configuration de production (`issuer-uri` + `audiences`) · `tests.r10.Jetons`.
-- 2026-12-19 · Les rejeux WireMock lisent une copie de la cassette dans `target/`, l'enregistrement écrit dans `target/wiremock-enregistrement` · `resetMappings()` de WireMock efface les fichiers de la cassette quand elle est servie depuis `src/` · la cassette suivie ne bouge plus pendant les tests.
-- 2026-12-19 · Agent repris de l'étude `agent-tdd` (LangGraph4j, `ScriptedChatModel` de l'incubateur `spring-ai-agent-test` 0.8.1) plutôt qu'un agent écrit pour l'occasion · c'est le code qui a tourné en TDD, avec ses deux pièges trouvés · `agent/`.
-- 2026-12-19 · Conformité MCP par `npx @modelcontextprotocol/conformance@0.2.0` avec une liste d'échecs attendus · pas de `package.json` ni de lockfile à maintenir ; la CI rougit sur un échec nouveau · `conformite/attendus.yml`.
-- 2026-12-19 · Sur le poste : JVM seulement, contrôle AOT par `-Dspring.aot.enabled=true` ; image native en CI · alléger le poste de développement · job `natif` de `pr.yml`.
-- 2026-12-19 · Les chiffres du talk refaits avec le moteur Spring AI (`SyncMcpToolCallbackProvider` + `ChatModel.call`), contre le jar, et la cassette suivie réenregistrée avec le moteur Spring AI de `choix-outil` · le talk promet Spring AI, les chiffres venaient d'une CLI d'agent · `resultats/PROTOCOLE-SPRING.md`, `resultats/SPRING-AI-MESURES.md`.
-- 2026-12-19 · Transport MCP MODERN (spec 2026-07-28) à la place de STATELESS (spec 2025-11-25), sans garder l'ancien · la spec en cours supprime session et `initialize`, et c'est elle que le talk doit montrer ; garder deux transports doublait clients, témoin et cassettes · `spring.ai.mcp.server.protocol=MODERN`, outils en `List<McpSyncTool>`, clients `io.modelcontextprotocol.modern.client`, conformité en `--spec-version 2026-07-28`, `resultats/20261219-modern/`.
-- 2026-12-19 · Origines et hôtes locaux autorisés explicitement (`ProtectionDnsRebinding`), réglables par `MCP_ORIGINES` et `MCP_HOTES` · le validateur par défaut du transport moderne refuse toute origine, même `http://localhost` ; `NOOP` aurait rouvert la faille DNS rebinding · un déploiement derrière un nom de domaine doit poser ces deux variables.
+| ADR | Decision |
+|---|---|
+| [001](agent-skills/decisions/ADR-001-tdd-requirement-by-requirement.md) | TDD, requirement by requirement (R1 to R13) |
+| [002](agent-skills/decisions/ADR-002-research-order-spring-sdk-library.md) | Research order: Spring, MCP Java SDK, then a library |
+| [003](agent-skills/decisions/ADR-003-model-tests-tagged-and-excluded.md) | Model tests tagged `model`, excluded from `verify` |
+| [004](agent-skills/decisions/ADR-004-spring-ai-mcp-compile-scope.md) | `spring-ai-mcp` in `compile` scope |
+| [005](agent-skills/decisions/ADR-005-r10-wiremock-issuer.md) | R10 with a WireMock issuer |
+| [006](agent-skills/decisions/ADR-006-wiremock-replays-copy-cassette.md) | WireMock replays read a copy of the cassette |
+| [007](agent-skills/decisions/ADR-007-agent-from-agent-tdd-study.md) | Agent taken from the `agent-tdd` study |
+| [008](agent-skills/decisions/ADR-008-conformance-by-npx.md) | MCP conformance by `npx`, expected failures listed |
+| [009](agent-skills/decisions/ADR-009-jvm-only-on-workstation.md) | JVM only on the workstation, native in CI |
+| [010](agent-skills/decisions/ADR-010-numbers-redone-with-spring-ai.md) | Numbers redone with the Spring AI engine |
+| [011](agent-skills/decisions/ADR-011-modern-transport.md) | MODERN transport (spec 2026-07-28) |
+| [012](agent-skills/decisions/ADR-012-local-origins-and-hosts.md) | Local origins and hosts allowed explicitly |
+| [013](agent-skills/decisions/ADR-013-code-in-english.md) | Code, tools, descriptions and requests in English |
+
+Spec: [`agent-skills/SPEC.md`](agent-skills/SPEC.md).
