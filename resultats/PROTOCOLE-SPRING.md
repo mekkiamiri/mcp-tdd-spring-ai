@@ -60,7 +60,7 @@ La cassette C1 remplace la cassette suivie `tests-serveur/src/test/resources/cho
 Ce que P8 veut dire, écrit avant : en CI, sans modèle, la cassette ne dit pas plus que le test d'approbation de `tools/list` (R5). Elle rougit pour v1-neutre (sans effet sur le choix) comme pour v3 (qui casse les remboursements). Seul le mode réel sépare les deux.
 
 ## Arrêt
-- Plafond total : 3 $, tous passages confondus ; la classe de mesure s'arrête dès que sa dépense dépasse le reste du plafond (`-Dmesure.budget`).
+- Plafond total : 3 $, tous passages confondus ; la classe de mesure s'arrête dès que sa dépense dépasse le reste du plafond.
 - Arrêt de toute la mesure si une erreur de la passerelle revient 3 fois (compteur par passage, et en tout).
 - Un passage interrompu est rapporté tel quel, pas relancé en silence.
 
