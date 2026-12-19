@@ -26,10 +26,10 @@ Plan: [`english-7421-plan.md`](english-7421-plan.md). The translation tasks touc
 - [x] **T8 440 calls on the English catalog**
   - Acceptance: 8 runs, 0 `tools/call`, replays C2 to C5, section "Français contre anglais" in `SPRING-AI-MESURES.md`.
   - Verify: each number in the section is read from a file of `resultats/20261219-english/`.
-- [ ] **T9 Slides**
+- [x] **T9 Slides**
   - Acceptance: English code, names, descriptions, requests; English numbers; slide 9 wording kept honest.
   - Verify: `verif.py`: at most 40 visible words per slide, continuous markers, 40 to 43 min.
-- [ ] **T10 Slides copied to `slides/index.html`**
+- [x] **T10 Slides copied to `slides/index.html`**
   - Verify: relative paths of `deck.css` and `deck.js` resolve.
 
 ## Checkpoint after T3
@@ -39,4 +39,4 @@ Plan: [`english-7421-plan.md`](english-7421-plan.md). The translation tasks touc
 - [x] verify green, French word search empty, replay without a key green
 
 ## Checkpoint after T10
-- [ ] every success criterion of the spec met; report to the author
+- [x] every success criterion of the spec met except E1 and E3 (Haiku, sick fan); report to the author
