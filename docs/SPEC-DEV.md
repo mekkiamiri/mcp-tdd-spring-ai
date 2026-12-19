@@ -52,10 +52,14 @@ Avant la première exigence, vérifier que le jar empaqueté démarre. Dans le d
 `serveur-club/src/main/resources/application.properties` :
 
 ```properties
-spring.ai.mcp.server.protocol=STATELESS
+spring.ai.mcp.server.protocol=MODERN
 spring.ai.mcp.server.name=billetterie
 catalogue.version=v1
+club.transport.origines=${MCP_ORIGINES:http://localhost:*,http://127.0.0.1:*,http://[::1]:*}
+club.transport.hotes=${MCP_HOTES:localhost:*,127.0.0.1:*,[::1]:*}
 ```
+
+`MODERN` sert la spec MCP 2026-07-28 (doc Spring AI `mcp/server/modern.adoc`) : pas de session ni d'`initialize`, `server/discover` à la place, et chaque requête porte `_meta` et les en-têtes `Mcp-Method`, `MCP-Protocol-Version` (plus `Mcp-Name` pour `tools/call`). L'ancien transport `STATELESS` (spec 2025-11-25) n'est plus gardé.
 
 Où : `./mvnw package -DskipTests -pl serveur-club && java -jar serveur-club/target/serveur-club-0.1.0-SNAPSHOT-exec.jar`. En CI : job `natif` de `pr.yml` (image native et test de fumée).
 
@@ -98,13 +102,21 @@ class EnregistrementTest {
 
     @BeforeEach
     void connecter() {
-        client = McpClient.sync(HttpClientStreamableHttpTransport.builder("http://localhost:" + port).build()).build();
-        client.initialize();
+        client = McpClient.sync(HttpClientMcpTransport.builder(URI.create("http://localhost:" + port + "/mcp")).build())
+                .build();
+    }
+
+    @Test
+    void le_serveur_parle_la_spec_2026_07_28_et_annonce_ses_outils_par_server_discover() {
+        McpSchema.DiscoverResult decouverte = client.discover();
+
+        assertThat(decouverte.supportedVersions()).contains("2026-07-28");
+        assertThat(decouverte.capabilities().tools()).isNotNull();
     }
 
     @Test
     void rembourser_billet_est_enregistre_avec_numero_billet_obligatoire() {
-        McpSchema.Tool outil = client.listTools().tools().stream()
+        McpSchema.Tool outil = client.listTools().list().tools().stream()
                 .filter(t -> t.name().equals("rembourser_billet")).findFirst().orElseThrow();
 
         assertThat(outil.description()).contains("ne peut plus venir au match");
@@ -115,9 +127,9 @@ class EnregistrementTest {
 }
 ```
 
-**Vert** : un bean `List<SyncToolSpecification>` dans `OutilsMcp`, que Spring AI enregistre seul.
+**Vert** : un bean `List<McpSyncTool>` dans `OutilsMcp` (`McpSyncTool.of(definition, (contexte, requete) -> McpSyncResponse.result(...))`), que le dépôt en mémoire du serveur moderne lit seul. **Piège** : un bean `List<SyncToolSpecification>` de l'ancien transport compile et démarre, mais le serveur annonce « Registered modern tools: 0 » ; seul le test le voit.
 
-**Outil** : `@SpringBootTest` + `McpSyncClient` du SDK Java MCP 2.2. Dans le SDK 2.2, `inputSchema()` est une `Map` : d'où `extractingByKey`. **Où** : `./mvnw verify`, `tests.r2.EnregistrementTest`.
+**Outil** : `@SpringBootTest` + le client moderne du SDK Java MCP 2.2 (`io.modelcontextprotocol.modern.client`, transport `HttpClientMcpTransport`, URL complète avec `/mcp`). Les classes portent les mêmes noms que celles de l'ancien client (`McpSyncClient`, `McpSchema`) dans un autre paquet : vérifier les imports. Dans le SDK 2.2, `inputSchema()` est une `Map` : d'où `extractingByKey`. **Où** : `./mvnw verify`, `tests.r2.EnregistrementTest`.
 
 ## R3 : l'appel par le protocole
 
@@ -126,7 +138,7 @@ class EnregistrementTest {
 ```java
 @Test
 void un_numero_manquant_rend_une_erreur_mcp_propre() {
-    McpSchema.CallToolResult resultat = client.callTool(new McpSchema.CallToolRequest("rembourser_billet", Map.of()));
+    McpSchema.CallToolResult resultat = client.tool("rembourser_billet").arguments(Map.of()).call();
 
     assertThat(resultat.isError()).isTrue();
     assertThat(((McpSchema.TextContent) resultat.content().getFirst()).text()).contains("numero_billet");
@@ -134,10 +146,12 @@ void un_numero_manquant_rend_une_erreur_mcp_propre() {
 
 @Test
 void un_outil_inconnu_rend_une_erreur_json_rpc() {
-    assertThatThrownBy(() -> client.callTool(new McpSchema.CallToolRequest("annuler_saison", Map.of())))
-            .isInstanceOf(McpError.class);
+    assertThatThrownBy(() -> client.tool(McpSchema.Tool.builder("annuler_saison", Map.of("type", "object")).build())
+            .arguments(Map.of()).call()).isInstanceOf(McpException.class);
 }
 ```
+
+Avec `client.tool("annuler_saison")`, c'est le client qui refuse, avant tout envoi (`IllegalArgumentException` : outil non listé) ; passer une définition d'outil force l'envoi, et c'est bien le serveur qui répond `Unknown tool`.
 
 **Vert** : `ServiceOutils` vérifie les champs requis (`"Champ requis manquant : " + champ.nom() + "."`) et `OutilsMcp` rend `CallToolResult.builder().isError(reponse.erreur())`. Le SDK ne valide pas le schéma : c'est au code du serveur de le faire.
 
@@ -149,10 +163,38 @@ void un_outil_inconnu_rend_une_erreur_json_rpc() {
 
 ```bash
 npx --yes @modelcontextprotocol/conformance@0.2.0 server --url "http://localhost:$PORT/mcp" \
-  --spec-version 2025-11-25 --timeout 10000 --expected-failures attendus.yml
+  --spec-version 2026-07-28 --timeout 10000 -o "$SORTIE/details" --expected-failures attendus.yml
 ```
 
-**Vert** : `conformite/attendus.yml` liste les 24 échecs du 19/12/2026. 22 viennent des outils de démonstration de la suite ; `dns-rebinding-protection` est un vrai écart (Spring AI ne vérifie ni `Host` ni `Origin` sur le transport sans état), `server-sse-multiple-streams` un avertissement lié à l'absence de session. Tout échec nouveau fait rougir.
+**Vert** : `conformite/attendus.yml` liste les 28 scénarios en échec ou en avertissement du 19/12/2026 en MODERN (78 vérifications vertes, 29 rouges). Toutes demandent les outils de démonstration ou de diagnostic de la suite ; 4 vérifications de `server-stateless` sont « Not testable » faute de ces outils, donc ni prouvées ni réfutées. Détail : `resultats/20261219-modern/conformite-modern-echecs.txt`.
+
+**Rouge, puis vert, en Java** : `dns-rebinding-protection` échouait en MODERN parce que le validateur d'en-têtes par défaut (`DefaultServerTransportSecurityValidator` sans liste) refuse toute origine, même `http://localhost` (403).
+
+```java
+@Test
+void une_page_locale_avec_host_et_origin_localhost_est_servie() throws Exception {
+    decouvrir("localhost:47691", "http://localhost:47691").andExpect(status().isOk());
+}
+
+@Test
+void un_nom_de_domaine_rebinde_vers_127_0_0_1_est_refuse_par_le_host() throws Exception {
+    decouvrir("evil.example.com", "http://evil.example.com").andExpect(status().is4xxClientError());
+}
+```
+
+Le bean qui le fait passer (`serveur-club`, `ProtectionDnsRebinding`) :
+
+```java
+@Bean
+ServerHttpHeaderValidator validateurEnTetes(@Value("${club.transport.origines}") List<String> origines,
+        @Value("${club.transport.hotes}") List<String> hotes) {
+    return DefaultServerTransportSecurityValidator.builder().allowedOrigins(origines).allowedHosts(hotes).build();
+}
+```
+
+Piège : avec des hôtes autorisés, une requête sans en-tête `Host` reçoit 421. MockMvc n'en envoie pas ; les tests MockMvc (R10) le posent à la main.
+
+Sur l'ancien transport STATELESS, `dns-rebinding-protection` (aucune vérification de `Host` ni d'`Origin`) et `server-sse-multiple-streams` (pas de session) étaient les deux vrais écarts ; les deux passent en MODERN. Tout échec nouveau fait rougir.
 
 **Outil** : absent de Spring et du SDK publié ; suite npm. **Où** : `conformite/lancer.sh`, job `conformite` de `pr.yml`.
 
@@ -180,6 +222,8 @@ void toute_autre_version_differe_du_catalogue_approuve(String version) {
 
 **Vert** : `tests-serveur/src/test/resources/catalogue-approuve.json`, copié depuis `target/catalogue-recu.json` quand le changement est voulu. La PR montre alors le diff de la description : c'est là qu'un relecteur voit la phrase de FAQ.
 
+En MODERN, le dépôt en mémoire du serveur liste les outils par nom : le passage de transport a fait rougir R5 sur l'ordre seul (contenu identique), et le fichier approuvé a été recopié. C'est le cas d'usage de R5 : un changement que personne n'a écrit dans le catalogue, vu en PR.
+
 **Outil** : `listTools()` + Jackson. ApprovalTests.Java ou selfie font le même travail. **Où** : `./mvnw verify`, `tests.r5.ApprobationToolsListTest`.
 
 ## R6 : le choix d'outil par un vrai modèle
@@ -205,7 +249,15 @@ avec, dans `tests.commun.Club` :
 ```java
 public static AnthropicChatModel modele(McpSyncClient client, String nom) {
     return AnthropicChatModel.builder().options(AnthropicChatOptions.builder().model(nom).maxTokens(1024)
-            .toolCallbacks(new SyncMcpToolCallbackProvider(client).getToolCallbacks()).build()).build();
+            .toolCallbacks(outils(client).getToolCallbacks()).build()).build();
+}
+
+public static SyncModernMcpToolCallbackProvider outils(McpSyncClient client) {
+    return SyncModernMcpToolCallbackProvider.builder()
+            .connection(SyncModernMcpConnection.shared(
+                    new McpModernConnectionInfo("club", McpSchema.Implementation.builder("tests-serveur", "0.1.0").build()),
+                    client))
+            .toolNamePrefixGenerator(McpModernToolNamePrefixGenerator.noPrefix()).build();
 }
 ```
 
@@ -284,6 +336,8 @@ void tout_changement_du_catalogue_rend_la_cassette_perimee(String version) {
 `rejouer` lance `ChoixOutilClubTest` par `EngineTestKit` avec `choix.mode=rejeu` et un moteur qui interdit tout appel au modèle (`MoteurInterdit`).
 
 **Vert** : la cassette `choix/ChoixOutilClubTest.json` garde, pour chaque demande, l'empreinte de `tools/list`. Si l'empreinte du serveur diffère, l'échec dit « cassette périmée », pas « 404 ».
+
+**Passage en MODERN, le 19/12/2026** : l'empreinte trie les outils par nom, donc le nouvel ordre de `tools/list` ne la change pas (`2502d16d3f64`) et la cassette reste valable. Pour vérifier que l'ordre ne change rien au modèle, le banc a été réenregistré avec Haiku : 55 conformes sur 55, mêmes 55 choix, fichier identique. Les cassettes WireMock, elles, comparent le corps de la requête au modèle avec l'ordre des tableaux : elles ont rougi (404) et ont été réenregistrées, mêmes choix.
 
 **Variante WireMock** (`RejeuWireMockTest`) : `AnthropicChatOptions.baseUrl(cassette.baseUrl())`. Deux pièges testés :
 

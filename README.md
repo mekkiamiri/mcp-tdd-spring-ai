@@ -6,7 +6,7 @@
 
 **Pourquoi** : un serveur MCP peut avoir tous ses tests JUnit verts et ne plus servir à rien. Le modèle ne lit pas le code : il lit les descriptions des outils. Changez une phrase, et l'agent ne choisit plus le bon outil.
 
-**Comment** : un projet Maven à quatre modules (Java 25, Spring Boot 4.1.3, Spring AI 2.1.1), treize exigences R1 à R13, une par paquet de test.
+**Comment** : un projet Maven à quatre modules (Java 25, Spring Boot 4.1.3, Spring AI 2.1.1), un serveur sur le transport MCP MODERN (spec 2026-07-28, sans session ni `initialize`), treize exigences R1 à R13, une par paquet de test.
 
 **Exemple concret** : « Je suis malade, je ne viendrai pas samedi. Billet B-2026-0042. » doit donner `rembourser_billet(numero_billet=B-2026-0042)`.
 
@@ -22,7 +22,7 @@ Un jour, quelqu'un recopie la phrase de la FAQ du site dans la description (cata
 
 Le code Java n'a pas changé. Les tests unitaires restent verts. Mais les 7 demandes de remboursement du banc, 5 essais chacune, passent de **35 remboursements sur 35 à 0 sur 35**, avec Haiku comme avec Sonnet. Le modèle répond en texte, ou cherche un autre match pour échanger le billet.
 
-Mesuré ici avec Spring AI (`SyncMcpToolCallbackProvider` + `ChatModel.call`) le 19/12/2026, sur le jar du serveur : `resultats/SPRING-AI-MESURES.md`. C'est le même chiffre que dans le dépôt d'étude `mcp-choix-outil-junit`, où le moteur était une CLI d'agent.
+Mesuré ici avec Spring AI (`SyncMcpToolCallbackProvider` + `ChatModel.call`) le 19/12/2026, sur le jar du serveur : `resultats/SPRING-AI-MESURES.md`. C'est le même chiffre que dans le dépôt d'étude `mcp-choix-outil-junit`, où le moteur était une CLI d'agent. Ces mesures ont tourné sur l'ancien transport (STATELESS, spec 2025-11-25) ; après le passage en MODERN, le banc v1 réenregistré avec Haiku et `SyncModernMcpToolCallbackProvider` donne les mêmes 55 choix sur 55 (`resultats/20261219-modern/`).
 
 | Catalogue | Haiku : conformes sur 55 (remboursements sur 35) | Sonnet : conformes sur 55 (remboursements sur 35) |
 |---|---|---|
@@ -41,7 +41,7 @@ Ce dépôt reprend ce serveur et ajoute, exigence par exigence, le test qui aura
 ./mvnw verify
 ```
 
-Vert sans modèle ni clé : 4 modules, 172 tests, 1 min 07 sur le portable de développement le 19/12/2026. Les tests qui appellent un vrai modèle portent `@Tag("modele")` et sont exclus de `verify`.
+Vert sans modèle ni clé : 4 modules, 180 tests, 1 min 58 sur le portable de développement le 19/12/2026, serveur en MODERN (`resultats/20261219-modern/verify.txt`). Les tests qui appellent un vrai modèle portent `@Tag("modele")` et sont exclus de `verify`.
 
 ```bash
 export ANTHROPIC_BASE_URL=...   # ou ANTHROPIC_API_KEY
@@ -50,21 +50,21 @@ export ANTHROPIC_AUTH_TOKEN=...
 ./mvnw test -pl tests-serveur,agent -Dexclus=aucun -Dgroups=modele -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
-Lancé le 19/12/2026 avec `claude-haiku-5-5` : 7 tests verts, environ 0,005 $ au total (`resultats/20261219/modele-haiku.txt`).
+Lancé le 19/12/2026 avec `claude-haiku-5-5`, serveur en MODERN : 7 tests verts (et `MesureSpringAiTest` ignoré sans `-Dmesure.serveur`), environ 0,005 $ au total (`resultats/20261219-modern/modele-haiku.txt`).
 
 | Commande | Ce qu'elle fait | Mesuré le 19/12/2026 |
 |---|---|---|
-| `./mvnw verify` | tous les tests sans modèle, cassettes rejouées | 172 tests verts |
-| `./mvnw verify -Ppit -pl choix-outil` | tests de mutation, seuil 80 % | 207 mutants, 197 tués (95 %) |
+| `./mvnw verify` | tous les tests sans modèle, cassettes rejouées | 180 tests verts |
+| `./mvnw verify -Ppit -pl choix-outil` | tests de mutation, seuil 80 % | 207 mutants, 198 tués (96 %) |
 | `java -jar serveur-club/target/serveur-club-0.1.0-SNAPSHOT-exec.jar` | le serveur seul, port 8080, `/mcp` | démarré en 0,9 s |
-| `conformite/lancer.sh` | suite officielle de conformité MCP contre le jar | 35 vérifications vertes, 24 rouges attendues |
+| `conformite/lancer.sh` | suite officielle de conformité MCP (spec 2026-07-28) contre le jar | 78 vérifications vertes, 29 rouges attendues |
 | `./mvnw test -pl tests-serveur,agent -Dexclus=aucun -Dgroups=modele ...` | tests avec le vrai modèle | 7 verts, environ 0,005 $ |
 | `./mvnw test -pl tests-serveur -Dexclus=aucun -Dtest=MesureSpringAiTest -Dmesure.serveur=http://localhost:47500 -Dmesure.modele=... -Dmesure.catalogue=...` | 11 demandes × 5 essais contre le jar lancé à part | 8 passages, 440 appels, 0,81 $ (`resultats/SPRING-AI-MESURES.md`) |
 
 ## Les modules
 
 ```
-serveur-club/   le serveur MCP de billetterie (Spring AI, transport sans état, OAuth2 en option)
+serveur-club/   le serveur MCP de billetterie (Spring AI, transport MODERN 2026-07-28, OAuth2 en option)
 choix-outil/    extension JUnit 5 : choix d'outil sur N essais, seuil, cassette liée à tools/list
 tests-serveur/  les tests du serveur, un paquet par exigence (tests.r1 à tests.r12)
 agent/          l'agent LangGraph4j et Spring AI qui appelle le serveur (R11)
@@ -84,11 +84,11 @@ Légende de la colonne « qui le fournit » :
 | # | Exigence | Le test (rouge, puis vert) | Fichier | Qui le fournit | Commande |
 |---|---|---|---|---|---|
 | R1 | Logique de chaque outil | `rembourser_billet` rembourse une seule fois | `tests.r1.BilletterieTest` | FOURNI : JUnit et AssertJ par `spring-boot-starter-test` | `./mvnw verify` |
-| R2 | Enregistrement dans `tools/list` | `rembourser_billet` a `numero_billet` obligatoire | `tests.r2.EnregistrementTest` | MOTIF : `@SpringBootTest(RANDOM_PORT)` + `McpSyncClient.listTools()` du SDK | `./mvnw verify` |
-| R3 | Appel par le protocole | numéro manquant : `isError=true`, pas une exception Java | `tests.r3.AppelTest` | MOTIF : `McpSyncClient.callTool`, `McpError` | `./mvnw verify` |
-| R4 | Conformité au protocole MCP | la suite officielle ne trouve pas d'échec nouveau | `conformite/lancer.sh` | **ABSENT** de Spring et du SDK publié : suite `@modelcontextprotocol/conformance` 0.2.0 (npm) | `conformite/lancer.sh` |
+| R2 | Enregistrement dans `tools/list` | `rembourser_billet` a `numero_billet` obligatoire | `tests.r2.EnregistrementTest` | MOTIF : `@SpringBootTest(RANDOM_PORT)` + le client moderne du SDK (`io.modelcontextprotocol.modern.client.McpSyncClient` : `listTools()`, `discover()`) | `./mvnw verify` |
+| R3 | Appel par le protocole | numéro manquant : `isError=true`, pas une exception Java | `tests.r3.AppelTest` | MOTIF : `client.tool(...).arguments(...).call()`, `McpException` | `./mvnw verify` |
+| R4 | Conformité au protocole MCP | la suite officielle ne trouve pas d'échec nouveau | `conformite/lancer.sh`, `tests.r4.ProtectionDnsRebindingTest` | **ABSENT** de Spring et du SDK publié : suite `@modelcontextprotocol/conformance` 0.2.0 (npm) ; FOURNI : le validateur `Host`/`Origin` du SDK, à régler | `conformite/lancer.sh` ; `./mvnw verify` |
 | R5 | Catalogue figé | la phrase de FAQ fait rougir la PR | `tests.r5.ApprobationToolsListTest` | MOTIF : `listTools()` + Jackson + un fichier JSON approuvé | `./mvnw verify` |
-| R6 | Choix d'outil par un vrai modèle, sans exécuter l'outil | `rembourser_billet(B-2026-0042)`, compteur d'appels du serveur à 0 | `tests.r6.ChoixOutilTest` | MOTIF : `SyncMcpToolCallbackProvider` + `ChatModel.call` (Spring AI 2.x n'exécute plus les outils) | `-Dgroups=modele` |
+| R6 | Choix d'outil par un vrai modèle, sans exécuter l'outil | `rembourser_billet(B-2026-0042)`, compteur d'appels du serveur à 0 | `tests.r6.ChoixOutilTest` | MOTIF : `SyncModernMcpToolCallbackProvider` + `ChatModel.call` (Spring AI 2.x n'exécute plus les outils) | `-Dgroups=modele` |
 | R7 | N essais, un seuil | au moins 4 sur 5, sur un banc de 11 demandes | `tests.r7.StatistiqueTest`, `StatistiqueDokimosTest`, `ChoixOutilClubTest` | MOTIF : une boucle + AssertJ ; Dokimos `runs(5)` ; l'extension `choix-outil` | `-Dgroups=modele` ; rejeu dans `verify` |
 | R8 | Rejeu gratuit, périmé quand le catalogue change | 0 $ en PR ; rouge si une description change | `tests.r8.CassettePerimeeTest`, `RejeuWireMockTest` | **ABSENT** de Spring : WireMock 3.13.1, ou la cassette de `choix-outil` liée à `tools/list` | `./mvnw verify` |
 | R9 | Modèle de production | chaque modèle listé rembourse 4 fois sur 5 | `tests.r9.ModeleDeProductionTest` | MOTIF : `AnthropicChatOptions.model(...)` + `@ParameterizedTest` | `-Dgroups=modele -Dmodeles=claude-haiku-5-5,claude-sonnet-...` |
@@ -100,9 +100,11 @@ Légende de la colonne « qui le fournit » :
 ### Ce qui a tourné pour chaque exigence
 
 - **R1, R2, R3, R5, R10** : verts dans `./mvnw verify`, sans modèle. R5 rougit sur les sept autres catalogues (v1.1, v2, v3, v1-neutre, v1.1-bis, v1.1-discret, v4).
-- **R4** : 35 vérifications vertes, 24 rouges, toutes listées dans `conformite/attendus.yml` (`resultats/20261219/conformite-v1.txt`). 22 des 24 demandent les outils de démonstration de la suite (`test_simple_text`, `test_image`…), qu'un vrai serveur n'a pas. Les deux autres sont de vrais écarts :
-  - `dns-rebinding-protection` : Spring AI ne vérifie ni `Host` ni `Origin` sur le transport sans état (`ServerTransportSecurityValidator.NOOP` par défaut) ;
-  - `server-sse-multiple-streams` : le transport sans état ne donne pas d'identifiant de session ; la suite rend un avertissement, d'un passage à l'autre.
+- **R4** : suite 0.2.0 en spec 2026-07-28 contre le jar en MODERN : 78 vérifications vertes, 29 rouges sur 37 scénarios, toutes listées dans `conformite/attendus.yml` (`resultats/20261219-modern/conformite-modern.txt`, détail par vérification dans `conformite-modern-echecs.txt`). Aucune n'est un écart du serveur :
+  - 25 demandent les outils, invites et ressources de démonstration de la suite (`test_simple_text`, `test_input_required_result_elicitation`, `test_simple_prompt`, `test://static-text`…), qu'un vrai serveur n'a pas ;
+  - 4, dans `server-stateless`, sont marquées « Not testable » par la suite elle-même : sans ses outils de diagnostic (`test_missing_capability`, `test_streaming_elicitation`, `test_logging_tool`), elle ne peut vérifier ni le refus `-32021` d'une capacité non déclarée, ni l'absence de requêtes indépendantes sur le flux, ni l'absence de journal sans `logLevel`. Ces exigences ne sont donc **pas prouvées** ici, pas plus que réfutées ;
+  - `input-required-result-missing-input-response` et `input-required-result-ignore-extra-params` passent leurs vérifications mais rendent un avertissement (même cause : outil de démonstration absent) ; la référence les garde.
+  - `dns-rebinding-protection` passe depuis le bean `ProtectionDnsRebinding` (test `tests.r4.ProtectionDnsRebindingTest`) ; `server-sse-multiple-streams` passe en MODERN. Sur l'ancien transport, c'étaient les deux vrais écarts.
   La CI rougit dès qu'un échec **nouveau** apparaît.
 - **R6, R7, R9, R12** avec Haiku le 19/12/2026 : R6 `rembourser_billet({"numero_billet":"B-2026-0042"})`, 828 jetons en entrée, 136 en sortie ; R7 5 sur 5 (boucle) et taux 1,0 (Dokimos) ; R9 5 sur 5 ; R12 0,000149 $ par appel.
 - **R7 et R8 en rejeu** : le banc de 11 demandes est rejoué depuis `tests-serveur/src/test/resources/choix/ChoixOutilClubTest.json`, sans modèle. La cassette a été enregistrée le 19/12/2026 avec le moteur Spring AI de `choix-outil` sur le jar v1 (55 choix conformes sur 55, 0,0067 $) ; ses 55 choix sont identiques à ceux de la CLI d'agent du 14/12. Sur v3, v1-neutre et v1.1-bis, les 11 tests rougissent avec « cassette périmée pour « Je suis malade… » », et le serveur n'a reçu aucun appel d'outil (`CassettePerimeeTest`). En CI, la cassette ne dit donc pas plus que R5 : elle rougit pour v1-neutre (sans effet sur le choix) comme pour v3 (0 remboursement sur 35). Seul le mode réel sépare les deux.
@@ -114,7 +116,7 @@ Légende de la colonne « qui le fournit » :
 
 - **R4, conformité** : rien dans Spring AI ni dans le SDK publié. Le SDK Java a un dossier `conformance-tests/` pour se tester lui-même ; il lance la même suite npm dans sa CI. On fait pareil (`conformite/lancer.sh`).
 - **R8, rejeu** : rien dans Spring AI. `MockRestServiceServer` ne s'applique pas : le client Anthropic de Spring AI 2.1 passe par OkHttp. Le seul point d'accroche est `AnthropicChatOptions.baseUrl(...)`, où l'on branche WireMock. Et une cassette HTTP se périme parce que le corps change, pas parce qu'elle comprend le catalogue : c'est pourquoi `choix-outil` lie sa cassette à une empreinte de `tools/list`.
-- **R10** : le scope par outil n'existe pas dans Spring Security ni dans Spring AI. Ici, un filtre de 106 lignes (`FiltreScopeOutil`) ; le projet communautaire `spring-ai-community/mcp-security` le fait avec `@PreAuthorize`. Host et Origin : à brancher soi-même.
+- **R10** : le scope par outil n'existe pas dans Spring Security ni dans Spring AI. Ici, un filtre de 106 lignes (`FiltreScopeOutil`) ; le projet communautaire `spring-ai-community/mcp-security` le fait avec `@PreAuthorize`. Host et Origin : le transport MODERN les vérifie, mais son validateur par défaut n'autorise aucune origine (403 même pour `http://localhost`) ; on déclare localhost, 127.0.0.1 et [::1] (`ProtectionDnsRebinding`, réglable par `MCP_ORIGINES` et `MCP_HOTES`).
 - **R11** : Spring AI ne publie pas de modèle scripté. `ScriptedChatModel` vient de `org.springframework.experimental.ai:spring-ai-agent-test` 0.8.1, un incubateur.
 - **R12** : Spring AI donne les jetons, pas le prix. La classe `Tarif` de `choix-outil` multiplie.
 - **R13** : aucun hôte de test MCP Apps en Java.
@@ -125,6 +127,19 @@ Légende de la colonne « qui le fournit » :
 
 1. **Le modèle scripté ne voit pas ce qui part sur le réseau.** Un bogue retirait les outils (et le modèle choisi) de la requête au moment de fusionner les options. `AgentGrapheTest`, avec le modèle scripté, est resté **vert**. Seule la cassette (`RejeuAgentTest`) a rougi : la requête montrait le modèle par défaut de Spring AI, `max_tokens: 4096` et aucun outil. Avec Haiku, l'agent ratait 5 fois sur 5. Correctif : partir des options du modèle (`defaut.mutate().toolCallbacks(outils)` dans `NoeudModele`).
 2. **Les checkpoints LangGraph4j disparaissent à la fin de l'exécution.** `getStateHistory` rend une liste vide si le graphe n'est pas compilé avec `CompileConfig.builder().releaseThread(false)` (`AgentEchange`).
+
+## Le passage au transport MODERN (spec 2026-07-28)
+
+**C'est quoi** : la révision 2026-07-28 de MCP supprime la session et `initialize` ; chaque requête porte sa version et les capacités du client dans `_meta`, plus les en-têtes `Mcp-Method`, `MCP-Protocol-Version` et, pour un appel, `Mcp-Name`. Le client découvre le serveur par `server/discover`.
+
+**Ce qui a changé ici** (décision du 19/12/2026, l'ancien transport n'est pas gardé) :
+
+- `spring.ai.mcp.server.protocol=MODERN`. Les outils sont publiés en `List<McpSyncTool>` (`io.modelcontextprotocol.modern`) : avec les `SyncToolSpecification` de l'ancien transport, le serveur démarre mais annonce « Registered modern tools: 0 ».
+- Les clients (tests, agent, moteur de `choix-outil`) passent au client moderne du SDK (`HttpClientMcpTransport`, URL complète avec `/mcp`) et à `SyncModernMcpToolCallbackProvider`, réglé sans préfixe : le préfixe par connexion renommerait les outils vus par le modèle.
+- Le témoin de `choix-outil` répond à `server/discover`, refuse une requête sans en-têtes (`-32020`) et ne sert plus `initialize` ni `ping` ; le lecteur du catalogue fait un seul `tools/list`, sans session.
+- Le dépôt en mémoire du serveur moderne liste les outils **par nom** (`ConcurrentSkipListMap`) : `tools/list` passe de `chercher_match, rembourser_billet, echanger_billet` à `chercher_match, echanger_billet, rembourser_billet`. Le contenu est identique. L'empreinte de `choix-outil` trie déjà par nom : elle reste `2502d16d3f64` et la cassette du banc reste valable. Les cassettes WireMock (R8, agent) comparent la requête au modèle octet pour octet, ordre des outils compris : elles ont été réenregistrées avec Haiku, mêmes choix.
+- Le banc v1 réenregistré pour vérifier que l'ordre ne change rien au modèle : 55 choix conformes sur 55, **les mêmes 55 choix** qu'avant, cassette identique octet pour octet, 0,0067 $ (`resultats/20261219-modern/journal-c1-v1-enregistrement.jsonl`).
+- Le validateur d'en-têtes du transport moderne refusait toute origine, même `http://localhost` : bean `ProtectionDnsRebinding` (origines et hôtes locaux).
 
 ## Le bogue de portée du serveur
 
