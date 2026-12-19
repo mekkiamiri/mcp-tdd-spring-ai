@@ -314,7 +314,8 @@ class ExtensionChoixOutilTest {
         void appeler() {
             try {
                 java.net.http.HttpClient.newHttpClient().send(java.net.http.HttpRequest.newBuilder(contexte.serveurTemoin())
-                        .header("Content-Type", "application/json").POST(java.net.http.HttpRequest.BodyPublishers.ofString(
+                        .header("Content-Type", "application/json").header("Mcp-Method", "tools/call")
+                        .header("MCP-Protocol-Version", "2026-07-28").POST(java.net.http.HttpRequest.BodyPublishers.ofString(
                                 "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"rembourser_billet\"}}"))
                         .build(), java.net.http.HttpResponse.BodyHandlers.ofString());
                 APPELS_EXECUTES.incrementAndGet();

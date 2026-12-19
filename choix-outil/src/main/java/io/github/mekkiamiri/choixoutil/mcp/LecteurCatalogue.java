@@ -9,7 +9,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.TreeMap;
 
 import io.github.mekkiamiri.choixoutil.domaine.OutilDecrit;
@@ -21,7 +20,12 @@ import tools.jackson.databind.node.ObjectNode;
 public final class LecteurCatalogue {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final String SESSION = "Mcp-Session-Id";
+    private static final String VERSION = "2026-07-28";
+    private static final String LISTE = """
+            {"jsonrpc":"2.0","id":"liste","method":"tools/list","params":{"_meta":{\
+            "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+            "io.modelcontextprotocol/clientInfo":{"name":"choix-outil","version":"0.1.0"},\
+            "io.modelcontextprotocol/clientCapabilities":{}}}}""";
 
     private final URI serveur;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
@@ -31,14 +35,7 @@ public final class LecteurCatalogue {
     }
 
     public JsonNode toolsList() {
-        HttpResponse<String> initialisation = poster(Optional.empty(), """
-                {"jsonrpc":"2.0","id":"initialisation","method":"initialize","params":{"protocolVersion":"2025-06-18",\
-                "capabilities":{},"clientInfo":{"name":"choix-outil","version":"0.1.0"}}}""");
-        lire(initialisation, "initialisation");
-        Optional<String> session = initialisation.headers().firstValue(SESSION);
-        poster(session, "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}");
-        return lire(poster(session, "{\"jsonrpc\":\"2.0\",\"id\":\"liste\",\"method\":\"tools/list\"}"), "liste")
-                .path("result");
+        return lire(poster(LISTE), "liste").path("result");
     }
 
     public List<OutilDecrit> outils() {
@@ -75,11 +72,11 @@ public final class LecteurCatalogue {
         return message(reponse.headers().firstValue("Content-Type").orElse("application/json"), reponse.body(), id);
     }
 
-    private HttpResponse<String> poster(Optional<String> session, String corps) {
+    private HttpResponse<String> poster(String corps) {
         HttpRequest.Builder requete = HttpRequest.newBuilder(serveur).timeout(Duration.ofSeconds(30))
                 .header("Content-Type", "application/json").header("Accept", "application/json, text/event-stream")
+                .header("Mcp-Method", "tools/list").header("MCP-Protocol-Version", VERSION)
                 .POST(HttpRequest.BodyPublishers.ofString(corps));
-        session.ifPresent(s -> requete.header(SESSION, s));
         try {
             return http.send(requete.build(), HttpResponse.BodyHandlers.ofString());
         } catch (IOException e) {

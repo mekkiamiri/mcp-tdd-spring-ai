@@ -20,7 +20,7 @@ import tools.jackson.databind.node.ObjectNode;
 public final class ServeurTemoin implements AutoCloseable {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final String VERSION_PAR_DEFAUT = "2025-06-18";
+    static final String VERSION = "2026-07-28";
     static final String REFUS = "choix-outil : exécution refusée. Ce serveur témoin montre le catalogue au modèle "
             + "et n'exécute aucun outil.";
 
@@ -73,10 +73,17 @@ public final class ServeurTemoin implements AutoCloseable {
             }
             ObjectNode reponse = JSON.createObjectNode().put("jsonrpc", "2.0");
             reponse.set("id", requete.get("id"));
-            repondre(requete, reponse);
+            int statut = 200;
+            if (echange.getRequestHeaders().getFirst("Mcp-Method") == null
+                    || echange.getRequestHeaders().getFirst("MCP-Protocol-Version") == null) {
+                statut = 400;
+                reponse.putObject("error").put("code", -32020).put("message", "en-têtes Mcp-Method et MCP-Protocol-Version requis");
+            } else {
+                repondre(requete, reponse);
+            }
             byte[] corps = JSON.writeValueAsBytes(reponse);
             echange.getResponseHeaders().set("Content-Type", "application/json");
-            echange.sendResponseHeaders(200, corps.length);
+            echange.sendResponseHeaders(statut, corps.length);
             try (OutputStream sortie = echange.getResponseBody()) {
                 sortie.write(corps);
             }
@@ -85,21 +92,26 @@ public final class ServeurTemoin implements AutoCloseable {
 
     private void repondre(JsonNode requete, ObjectNode reponse) {
         switch (requete.path("method").asString("")) {
-            case "initialize" -> {
+            case "server/discover" -> {
                 ObjectNode resultat = reponse.putObject("result");
-                resultat.put("protocolVersion",
-                        requete.path("params").path("protocolVersion").asString(VERSION_PAR_DEFAUT));
+                resultat.putArray("supportedVersions").add(VERSION);
                 resultat.putObject("capabilities").putObject("tools").put("listChanged", false);
-                resultat.putObject("serverInfo").put("name", "choix-outil-temoin").put("version", "0.1.0");
+                resultat.put("ttlMs", 0).put("cacheScope", "private").put("resultType", "complete");
+                resultat.putObject("_meta").putObject("io.modelcontextprotocol/serverInfo")
+                        .put("name", "choix-outil-temoin").put("version", "0.1.0");
             }
-            case "tools/list" -> reponse.set("result", toolsList);
+            case "tools/list" -> {
+                ObjectNode resultat = reponse.putObject("result");
+                resultat.set("tools", toolsList.path("tools"));
+                resultat.put("ttlMs", 0).put("cacheScope", "private").put("resultType", "complete");
+            }
             case "tools/call" -> {
                 outilsAppeles.add(requete.path("params").path("name").asString(""));
                 ObjectNode resultat = reponse.putObject("result");
                 resultat.putArray("content").addObject().put("type", "text").put("text", REFUS);
                 resultat.put("isError", true);
+                resultat.put("resultType", "complete");
             }
-            case "ping" -> reponse.putObject("result");
             default -> reponse.putObject("error").put("code", -32601).put("message", "méthode non servie par le témoin");
         }
     }

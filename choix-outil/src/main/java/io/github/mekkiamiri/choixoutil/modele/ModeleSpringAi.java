@@ -11,19 +11,25 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
+import org.springframework.ai.mcp.modern.client.McpModernConnectionInfo;
+import org.springframework.ai.mcp.modern.client.McpModernToolNamePrefixGenerator;
+import org.springframework.ai.mcp.modern.client.SyncModernMcpConnection;
+import org.springframework.ai.mcp.modern.client.SyncModernMcpToolCallbackProvider;
 import org.springframework.ai.tool.ToolCallback;
 
 import io.github.mekkiamiri.choixoutil.domaine.Choix;
-import io.modelcontextprotocol.client.McpClient;
-import io.modelcontextprotocol.client.McpSyncClient;
-import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
+import io.modelcontextprotocol.modern.McpSchema;
+import io.modelcontextprotocol.modern.client.McpClient;
+import io.modelcontextprotocol.modern.client.McpSyncClient;
+import io.modelcontextprotocol.modern.client.transport.HttpClientMcpTransport;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 final class ModeleSpringAi implements Modele {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final McpModernConnectionInfo CONNEXION = new McpModernConnectionInfo("temoin",
+            McpSchema.Implementation.builder("choix-outil", "0.1.0").build());
 
     private final ChatModel chatModel;
     private final ContexteModele contexte;
@@ -40,35 +46,30 @@ final class ModeleSpringAi implements Modele {
     @Override
     public Choix choisir(String demande) {
         budget.reserver();
-        String base = contexte.serveurTemoin().resolve("/").toString();
-        McpSyncClient client = McpClient.sync(HttpClientStreamableHttpTransport.builder(base)
-                .endpoint(contexte.serveurTemoin().getPath()).build()).build();
-        try {
-            client.initialize();
-            List<String> nomsMcp = client.listTools().tools().stream().map(t -> t.name()).toList();
-            List<ToolCallback> outils = List.of(new SyncMcpToolCallbackProvider(client).getToolCallbacks());
-            ChatClient.ChatClientRequestSpec requete = ChatClient.create(chatModel).prompt()
-                    .advisors(ToolCallingAdvisor.builder().toolExecutionEligibilityChecker(reponse -> false).build())
-                    .toolCallbacks(outils).user(demande);
-            if (!contexte.systeme().isBlank()) {
-                requete = requete.system(contexte.systeme());
-            }
-            ChatResponse reponse = requete.call().chatResponse();
-            Usage usage = reponse.getMetadata().getUsage();
-            budget.ajouter(tarif.cout(jetons(usage.getPromptTokens()), jetons(usage.getCompletionTokens())));
-            AssistantMessage message = reponse.getResult().getOutput();
-            if (message.getToolCalls().isEmpty()) {
-                return Choix.aucun(message.getText());
-            }
-            AssistantMessage.ToolCall appel = message.getToolCalls().getFirst();
-            Map<String, Object> arguments = new LinkedHashMap<>();
-            for (Map.Entry<String, JsonNode> champ : JSON.readTree(appel.arguments()).properties()) {
-                arguments.put(champ.getKey(), JSON.treeToValue(champ.getValue(), Object.class));
-            }
-            return Choix.outil(nomMcp(appel.name(), nomsMcp), arguments);
-        } finally {
-            client.closeGracefully();
+        McpSyncClient client = McpClient.sync(HttpClientMcpTransport.builder(contexte.serveurTemoin()).build()).build();
+        List<String> nomsMcp = client.listTools().list().tools().stream().map(McpSchema.Tool::name).toList();
+        List<ToolCallback> outils = List.of(SyncModernMcpToolCallbackProvider.builder()
+                .connection(SyncModernMcpConnection.shared(CONNEXION, client))
+                .toolNamePrefixGenerator(McpModernToolNamePrefixGenerator.noPrefix()).build().getToolCallbacks());
+        ChatClient.ChatClientRequestSpec requete = ChatClient.create(chatModel).prompt()
+                .advisors(ToolCallingAdvisor.builder().toolExecutionEligibilityChecker(reponse -> false).build())
+                .toolCallbacks(outils).user(demande);
+        if (!contexte.systeme().isBlank()) {
+            requete = requete.system(contexte.systeme());
         }
+        ChatResponse reponse = requete.call().chatResponse();
+        Usage usage = reponse.getMetadata().getUsage();
+        budget.ajouter(tarif.cout(jetons(usage.getPromptTokens()), jetons(usage.getCompletionTokens())));
+        AssistantMessage message = reponse.getResult().getOutput();
+        if (message.getToolCalls().isEmpty()) {
+            return Choix.aucun(message.getText());
+        }
+        AssistantMessage.ToolCall appel = message.getToolCalls().getFirst();
+        Map<String, Object> arguments = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonNode> champ : JSON.readTree(appel.arguments()).properties()) {
+            arguments.put(champ.getKey(), JSON.treeToValue(champ.getValue(), Object.class));
+        }
+        return Choix.outil(nomMcp(appel.name(), nomsMcp), arguments);
     }
 
     @Override
