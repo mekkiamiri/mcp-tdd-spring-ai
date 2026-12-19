@@ -1,0 +1,12 @@
+# ./mvnw -B clean verify, 19/12/2026, sans modèle ni clé
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 98, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 53, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] mcp-tdd-spring-ai : un serveur MCP Spring AI et son agent, en TDD, exigence par exigence SUCCESS [  0.058 s]
+[INFO] serveur-club : le serveur MCP de billetterie du club SUCCESS [  5.242 s]
+[INFO] choix-outil : extension JUnit 5 et assertions du choix d'outil MCP SUCCESS [  2.455 s]
+[INFO] tests-serveur : les tests du serveur du club, une exigence par paquet SUCCESS [ 49.245 s]
+[INFO] agent : l'agent LangGraph4j et Spring AI qui appelle le serveur du club SUCCESS [  9.413 s]
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:07 min

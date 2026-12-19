@@ -30,7 +30,7 @@ Ce dépôt reprend ce serveur et ajoute, exigence par exigence, le test qui aura
 ./mvnw verify
 ```
 
-Vert sans modèle ni clé : 4 modules, 172 tests, environ 1 min 30 sur un portable. Les tests qui appellent un vrai modèle portent `@Tag("modele")` et sont exclus de `verify`.
+Vert sans modèle ni clé : 4 modules, 172 tests, 1 min 07 sur le portable de développement le 19/12/2026. Les tests qui appellent un vrai modèle portent `@Tag("modele")` et sont exclus de `verify`.
 
 ```bash
 export ANTHROPIC_BASE_URL=...   # ou ANTHROPIC_API_KEY

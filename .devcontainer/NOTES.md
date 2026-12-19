@@ -14,4 +14,4 @@
 - **Podman** au lieu de Docker : VS Code lit `"dev.containers.dockerPath": "podman"`. Démarrez la VM pour le besoin (`podman machine start`), 8 Go suffisent, et arrêtez-la après (`podman machine stop`). Pour Testcontainers avec Podman : `DOCKER_HOST=unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')` et `TESTCONTAINERS_RYUK_DISABLED=true`.
 - Image native : pas dans le devcontainer. Elle se construit en CI (`.github/workflows/pr.yml`, job `natif`).
 
-**Exemple concret** : ouvrir le dossier, attendre la fin de `postCreateCommand`, puis `./mvnw verify` : 4 modules, environ 1 min 30, sans clé.
+**Exemple concret** : ouvrir le dossier, attendre la fin de `postCreateCommand`, puis `./mvnw verify` : 4 modules, 172 tests, un peu plus d'une minute, sans clé.
