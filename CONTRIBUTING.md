@@ -1,20 +1,21 @@
-# Contribuer
+# Contributing
 
-**C'est quoi** : les règles pour proposer un changement à ce dépôt.
+**What it is**: the rules to propose a change to this repository.
 
-**Objectif** : que chaque PR garde `./mvnw verify` vert sans modèle, et que chaque exigence garde son test.
+**Goal**: every PR keeps `./mvnw verify` green without a model, and every requirement keeps its test.
 
-**Pourquoi** : le dépôt sert de support à une conférence ; un test qui ment casse la démonstration.
+**Why**: the repository backs a conference talk; a test that lies breaks the demonstration.
 
-**Comment** :
+**How**:
 
-1. Ouvrez le dépôt dans le devcontainer, ou installez GraalVM 25 et Node 24.
-2. Écrivez le test rouge d'abord, dans le paquet de l'exigence (`tests-serveur/src/test/java/tests/rN`). Lancez-le, voyez-le rougir pour la bonne raison.
-3. Écrivez le code qui le rend vert. Pas de commentaire ni de docstring : le nom du test porte l'intention.
-4. `./mvnw verify` doit passer sans clé. Si vous touchez `choix-outil` : `./mvnw verify -Ppit -pl choix-outil` (seuil 80 %).
-5. Un test qui appelle un vrai modèle porte `@Tag("modele")`. Donnez son coût mesuré dans la PR.
-6. Une cassette enregistrée se relit avant commit : en-têtes de réponse réduits à `Content-Type`, aucun jeton, aucune dépense, aucun chemin personnel.
-7. Si vous changez une description d'outil, `ApprobationToolsListTest` rougit : copiez `target/catalogue-recu.json` vers `catalogue-approuve.json` dans la même PR, et réenregistrez les cassettes la nuit.
-8. Messages de commit : `type(portée): description`, en français.
+1. Open the repository in the devcontainer, or install GraalVM 25 and Node 24.
+2. Write the red test first, in the package of the requirement (`server-tests/src/test/java/tests/rN`). Run it, see it fail for the right reason.
+3. Write the code that turns it green. No comment and no Javadoc: the test name carries the intent. Code is in English.
+4. `./mvnw verify` must pass without a key. If you touch `tool-choice`: `./mvnw verify -Ppit -pl tool-choice` (threshold 80 %).
+5. A test that calls a real model carries `@Tag("model")`. Give its measured cost in the PR.
+6. A recorded cassette is read before commit: response headers reduced to `Content-Type`, no token, no spend, no personal path.
+7. If you change a tool description, `ToolsListApprovalTest` turns red: copy `target/received-catalog.json` to `approved-catalog.json` in the same PR, and re-record the cassettes at night.
+8. Larger changes follow the agent-skills method: a spec or delta spec in `agent-skills/`, a plan, an ADR for each decision.
+9. Commit messages: `type(scope): description`.
 
-**Exemple concret** : ajouter un outil `transferer_billet` = un test R1 (logique), un test R2 (listé), le catalogue approuvé mis à jour (R5), une ligne dans `demandes.tsv` (R7) et une cassette réenregistrée (R8).
+**Concrete example**: adding a `transfer_ticket` tool = an R1 test (logic), an R2 test (listed), the approved catalog updated (R5), a line in `requests.tsv` (R7) and a re-recorded cassette (R8).

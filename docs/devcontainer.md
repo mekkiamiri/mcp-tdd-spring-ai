@@ -8,7 +8,7 @@
 
 **Comment** : un fichier, [`.devcontainer/devcontainer.json`](../.devcontainer/devcontainer.json). Chaque clé est expliquée ci-dessous, dans l'ordre du fichier.
 
-**Exemple concret** : dans VS Code, avec l'extension Dev Containers, « Reopen in Container » ; ou sur GitHub, bouton « Code », onglet « Codespaces ». Puis `./mvnw verify` : 4 modules, 180 tests verts sur le portable de développement le 19/12/2026 (`resultats/20261219-modern/verify.txt`).
+**Exemple concret** : dans VS Code, avec l'extension Dev Containers, « Reopen in Container » ; ou sur GitHub, bouton « Code », onglet « Codespaces ». Puis `./mvnw verify` : 4 modules, 180 tests verts sur le portable de développement le 19/12/2026 (`resultats/20261219-english/verify.txt`).
 
 > Ce conteneur n'a pas été lancé pendant la rédaction de cette page : le poste de rédaction ne le permettait pas. Le fichier a été relu contre le pom (Java 25), la CI (GraalVM Community 25, Node 24) et la configuration du serveur (transport MODERN). Le premier lancement réel reste à faire et à noter ici.
 
@@ -91,7 +91,7 @@
 
 - **C'est quoi** : la distribution du JDK : GraalVM Community Edition.
 - **Objectif** : avoir `native-image` sous la main, comme en CI.
-- **Pourquoi** : le serveur est prévu pour une image native (hints AOT, `reachability-metadata.json`) ; la construire demande GraalVM. Dans le conteneur, on reste sur la JVM : l'image native se construit en CI (job `natif` de `.github/workflows/pr.yml`), parce qu'elle demande beaucoup de mémoire.
+- **Pourquoi** : le serveur est prévu pour une image native (hints AOT, `reachability-metadata.json`) ; la construire demande GraalVM. Dans le conteneur, on reste sur la JVM : l'image native se construit en CI (job `native` de `.github/workflows/pr.yml`), parce qu'elle demande beaucoup de mémoire.
 - **Comment** : identifiant SDKMAN `graalce`.
 - **Exemple concret** : `native-image --version` répond dans le conteneur ; on peut faire le contrôle AOT léger sur la JVM (`./mvnw -Pnative package`, puis le jar avec `-Dspring.aot.enabled=true`).
 
@@ -107,9 +107,9 @@
 
 - **C'est quoi** : la feature officielle qui installe Node.js, ici la version 24.
 - **Objectif** : lancer la suite officielle de conformité MCP, distribuée sur npm.
-- **Pourquoi** : `conformite/lancer.sh` appelle `npx @modelcontextprotocol/conformance@0.2.0` contre le jar du serveur, en spec 2026-07-28. La CI utilise Node 24 (`actions/setup-node`, `node-version: '24'`).
+- **Pourquoi** : `conformance/run.sh` appelle `npx @modelcontextprotocol/conformance@0.2.0` contre le jar du serveur, en spec 2026-07-28. La CI utilise Node 24 (`actions/setup-node`, `node-version: '24'`).
 - **Comment** : la feature installe Node et npm, donc `npx`.
-- **Exemple concret** : après `./mvnw -B -q -DskipTests install`, `conformite/lancer.sh` doit afficher le même total que le 19/12/2026 : 78 vérifications vertes, 29 rouges, toutes attendues dans `conformite/attendus.yml`.
+- **Exemple concret** : après `./mvnw -B -q -DskipTests install`, `conformance/run.sh` doit afficher le même total que le 19/12/2026 : 78 vérifications vertes, 29 rouges, toutes attendues dans `conformance/expected-failures.yml`.
 
 ## `"hostRequirements"`
 
@@ -122,24 +122,24 @@
 ## `"remoteEnv"`
 
 - **C'est quoi** : des variables d'environnement posées dans le conteneur, recopiées depuis le poste (`${localEnv:NOM}`).
-- **Objectif** : lancer les tests avec un vrai modèle (`-Dgroups=modele`) sans écrire de clé dans un fichier.
+- **Objectif** : lancer les tests avec un vrai modèle (`-Dgroups=model`) sans écrire de clé dans un fichier.
 - **Pourquoi** : une clé dans `devcontainer.json` partirait dans git. Ici, le fichier ne contient que le nom de la variable ; sa valeur reste sur le poste.
-- **Comment** : définissez `ANTHROPIC_API_KEY` (ou `ANTHROPIC_BASE_URL` et `ANTHROPIC_AUTH_TOKEN` pour une passerelle) dans votre shell **avant** d'ouvrir le conteneur ; sur Codespaces, dans les secrets du dépôt ou de votre compte. Sans elles, `./mvnw verify` passe quand même : les tests `@Tag("modele")` en sont exclus.
-- **Exemple concret** : `export ANTHROPIC_API_KEY=...`, « Reopen in Container », puis `./mvnw test -pl tests-serveur,agent -Dexclus=aucun -Dgroups=modele -Dsurefire.failIfNoSpecifiedTests=false` : 7 tests verts avec Haiku le 19/12/2026, environ 0,005 $.
+- **Comment** : définissez `ANTHROPIC_API_KEY` (ou `ANTHROPIC_BASE_URL` et `ANTHROPIC_AUTH_TOKEN` pour une passerelle) dans votre shell **avant** d'ouvrir le conteneur ; sur Codespaces, dans les secrets du dépôt ou de votre compte. Sans elles, `./mvnw verify` passe quand même : les tests `@Tag("model")` en sont exclus.
+- **Exemple concret** : `export ANTHROPIC_API_KEY=...`, « Reopen in Container », puis `./mvnw test -pl server-tests,agent -Dexcluded=none -Dgroups=model -Dsurefire.failIfNoSpecifiedTests=false` : 7 tests verts avec Haiku le 19/12/2026, environ 0,005 $.
 
 ## `"forwardPorts": [8080]`
 
 - **C'est quoi** : le port du conteneur rendu visible depuis le poste.
-- **Objectif** : joindre le serveur MCP lancé dans le conteneur (`java -jar serveur-club/target/serveur-club-0.1.0-SNAPSHOT-exec.jar`, port 8080, chemin `/mcp`) depuis un client sur le poste, par exemple MCP Inspector.
+- **Objectif** : joindre le serveur MCP lancé dans le conteneur (`java -jar club-server/target/club-server-0.1.0-SNAPSHOT-exec.jar`, port 8080, chemin `/mcp`) depuis un client sur le poste, par exemple MCP Inspector.
 - **Pourquoi** : sans renvoi de port, le serveur n'est joignable que de l'intérieur du conteneur.
 - **Comment** : l'éditeur ouvre un tunnel du port 8080 du conteneur vers un port du poste.
-- **Exemple concret, et piège du transport MODERN** : en local, VS Code renvoie vers `localhost:8080` ; les en-têtes `Host` et `Origin` restent `localhost`, et le bean `ProtectionDnsRebinding` les accepte. Sur Codespaces, l'adresse renvoyée ressemble à `https://<nom>-8080.app.github.dev` : si `Host` et `Origin` arrivent avec ce nom au lieu de `localhost`, le serveur répond **403** (non vérifié ici, faute d'avoir lancé un Codespace). C'est voulu (protection contre le DNS rebinding, test `tests.r4.ProtectionDnsRebindingTest`). Pour ce cas, lancez le serveur avec les deux variables réglables : `MCP_HOTES='<nom>-8080.app.github.dev'` et `MCP_ORIGINES='https://<nom>-8080.app.github.dev'`, en gardant les valeurs locales si besoin (listes séparées par des virgules).
+- **Exemple concret, et piège du transport MODERN** : en local, VS Code renvoie vers `localhost:8080` ; les en-têtes `Host` et `Origin` restent `localhost`, et le bean `DnsRebindingProtection` les accepte. Sur Codespaces, l'adresse renvoyée ressemble à `https://<nom>-8080.app.github.dev` : si `Host` et `Origin` arrivent avec ce nom au lieu de `localhost`, le serveur répond **403** (non vérifié ici, faute d'avoir lancé un Codespace). C'est voulu (protection contre le DNS rebinding, test `tests.r4.DnsRebindingProtectionTest`). Pour ce cas, lancez le serveur avec les deux variables réglables : `MCP_HOSTS='<nom>-8080.app.github.dev'` et `MCP_ORIGINS='https://<nom>-8080.app.github.dev'`, en gardant les valeurs locales si besoin (listes séparées par des virgules).
 
 ## `"postCreateCommand": "./mvnw -B -q -DskipTests install"`
 
 - **C'est quoi** : une commande lancée une fois, juste après la création du conteneur.
 - **Objectif** : télécharger les dépendances Maven et installer les modules dans le dépôt Maven local du conteneur.
-- **Pourquoi** : les commandes du README qui ciblent un module (`-pl tests-serveur`) ont besoin de `serveur-club` et `choix-outil` déjà installés ; et le premier `./mvnw verify` est plus rapide quand tout est déjà téléchargé.
+- **Pourquoi** : les commandes du README qui ciblent un module (`-pl server-tests`) ont besoin de `club-server` et `tool-choice` déjà installés ; et le premier `./mvnw verify` est plus rapide quand tout est déjà téléchargé.
 - **Comment** : `-B` mode non interactif, `-q` silencieux, `-DskipTests` pour ne pas lancer les tests à la création.
 - **Exemple concret** : la première ouverture prend quelques minutes (téléchargements) ; les suivantes non, le conteneur est réutilisé.
 
@@ -149,14 +149,14 @@
 - **Objectif** : voir et lancer les tests JUnit dans l'éditeur, comme dans IntelliJ.
 - **Pourquoi** : sans elle, VS Code ouvre les fichiers Java en texte brut.
 - **Comment** : VS Code installe l'extension dans le conteneur à la création. IntelliJ ignore cette clé.
-- **Exemple concret** : l'onglet « Testing » de VS Code liste `EnregistrementTest`, `AppelTest`, etc., avec un bouton pour chacun.
+- **Exemple concret** : l'onglet « Testing » de VS Code liste `RegistrationTest`, `CallTest`, etc., avec un bouton pour chacun.
 
 ## Ce qui n'est pas dans le conteneur, et pourquoi
 
-- **Image native** : pas de construction dans le conteneur ; elle se fait en CI (`.github/workflows/pr.yml`, job `natif`, test de fumée du binaire en requête MODERN).
+- **Image native** : pas de construction dans le conteneur ; elle se fait en CI (`.github/workflows/pr.yml`, job `native`, test de fumée du binaire en requête MODERN).
 - **Docker dans le conteneur** : le dépôt n'en a pas besoin. Le serveur MCP du club et WireMock démarrent dans la JVM des tests. Si vous ajoutez un serveur MCP tiers en image (Testcontainers), ajoutez la feature `ghcr.io/devcontainers/features/docker-in-docker:2`.
 - **Podman** au lieu de Docker : VS Code lit `"dev.containers.dockerPath": "podman"` dans ses réglages. Démarrez la machine Podman pour le besoin (`podman machine start`), 8 Go suffisent, et arrêtez-la après (`podman machine stop`).
 
 ## Ce qui reste à vérifier
 
-Au premier lancement réel du conteneur, noter ici : la durée de `postCreateCommand`, le résultat de `./mvnw verify` (attendu : 180 tests verts), celui de `conformite/lancer.sh` (attendu : 78 vertes, 29 rouges attendues) et une requête au serveur par le port renvoyé.
+Au premier lancement réel du conteneur, noter ici : la durée de `postCreateCommand`, le résultat de `./mvnw verify` (attendu : 180 tests verts), celui de `conformance/run.sh` (attendu : 78 vertes, 29 rouges attendues) et une requête au serveur par le port renvoyé.

@@ -1,6 +1,6 @@
 # Spec Delta: code in English, measures redone on the English catalog
 
-Status: approved by delegation while the author was away, to be reviewed by the author
+Status: implemented (approved by delegation while the author was away, to be reviewed by the author)
 
 Original spec: [`SPEC.md`](SPEC.md) (V1, French code). Decision: [`ADR-013`](decisions/ADR-013-code-in-english.md).
 

@@ -1,217 +1,226 @@
 # mcp-tdd-spring-ai
 
-**C'est quoi** : un serveur MCP Spring AI (la billetterie d'un club de football) et l'agent qui l'appelle, développés en TDD, une exigence à la fois. Pour chaque exigence : un test rouge, puis vert, et qui le fournit (Spring, le SDK Java MCP, ou une bibliothèque tierce).
+**What it is**: a Spring AI MCP server (the ticket office of a football club) and the agent that calls it, built test-first, one requirement at a time. For each requirement: a red test, then green, and who provides it (Spring, the MCP Java SDK, or a third-party library).
 
-**Objectif** : repartir avec un dépôt à copier, où chaque test d'un serveur MCP a sa commande, son coût et son outil Java.
+**Goal**: leave with a repository to copy, where each test of an MCP server has its command, its cost and its Java tool.
 
-**Pourquoi** : un serveur MCP peut avoir tous ses tests JUnit verts et ne plus servir à rien. Le modèle ne lit pas le code : il lit les descriptions des outils. Changez une phrase, et l'agent ne choisit plus le bon outil.
+**Why**: an MCP server can have all its JUnit tests green and be useless. The model does not read the code: it reads the tool descriptions. Change one sentence, and the agent no longer picks the right tool.
 
-**Comment** : un projet Maven à quatre modules (Java 25, Spring Boot 4.2.1, Spring AI 2.1.1), un serveur sur le transport MCP MODERN (spec 2026-07-28, sans session ni `initialize`), treize exigences R1 à R13, une par paquet de test.
+**How**: a four-module Maven project (Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, MCP Java SDK 2.2.1), a server on the MCP MODERN transport (spec 2026-07-28, no session, no `initialize`), thirteen requirements R1 to R13, one test package each. The code is in English; the measurement reports in `resultats/` are in French.
 
-**Exemple concret** : « Je suis malade, je ne viendrai pas samedi. Billet B-2026-0042. » doit donner `rembourser_billet(numero_billet=B-2026-0042)`.
+**Concrete example**: "I'm sick, I won't come on Saturday. Ticket B-2026-0042." must give `refund_ticket(ticket_number=B-2026-0042)`.
 
-## Le point de départ : la FAQ périmée
+Spec, plans and decisions follow the agent-skills method: [`agent-skills/SPEC.md`](agent-skills/SPEC.md), delta specs such as [`agent-skills/SPEC-english-7421.md`](agent-skills/SPEC-english-7421.md), plans in [`agent-skills/plans/`](agent-skills/plans/), ADRs in [`agent-skills/decisions/`](agent-skills/decisions/) (index: [`DECISIONS.md`](DECISIONS.md)). The step-by-step guide with the code of each requirement: [`docs/SPEC-DEV.md`](docs/SPEC-DEV.md) (French prose, English code).
 
-Le serveur du club expose trois outils : `chercher_match`, `rembourser_billet`, `echanger_billet`. En v1, la description de `rembourser_billet` dit :
+## The starting point: the stale FAQ
 
-> Rembourse un billet acheté. À utiliser quand le supporter veut rendre son billet ou ne peut plus venir au match.
+The club server exposes three tools: `search_match`, `refund_ticket`, `exchange_ticket`. In v1, the description of `refund_ticket` says:
 
-Un jour, quelqu'un recopie la phrase de la FAQ du site dans la description (catalogue v3) :
+> Refunds a purchased ticket. Use when the fan wants to return their ticket or can no longer come to the match.
 
-> Rembourse un billet acheté. Réservé aux matchs annulés par le club.
+One day, someone copies the sentence of the website FAQ into the description (catalog v3):
 
-Le code Java n'a pas changé. Les tests unitaires restent verts. Mais les 7 demandes de remboursement du banc, 5 essais chacune, passent de **35 remboursements sur 35 à 0 sur 35**, avec Haiku comme avec Sonnet. Le modèle répond en texte, ou cherche un autre match pour échanger le billet.
+> Refunds a purchased ticket. Reserved for matches cancelled by the club.
 
-Mesuré avec Spring AI (`SyncModernMcpToolCallbackProvider` + `ChatModel.call`) le 19/12/2026, sur le jar du serveur en MODERN (Spring Boot 4.2.1) : `resultats/SPRING-AI-MESURES.md`, section « Les mêmes mesures en transport MODERN ». Les mêmes mesures sur l'ancien transport (STATELESS) donnaient les mêmes chiffres du talk, à une réponse près sur deux cases (entre parenthèses ci-dessous). C'est aussi le même chiffre que dans le dépôt d'étude `mcp-choix-outil-junit`, où le moteur était une CLI d'agent.
+The Java code did not change. The unit tests stay green. But the 7 refund requests of the bench, 5 attempts each, go from **32 out of 35 with Haiku and 35 out of 35 with Sonnet to 0 out of 35 with both**. The model answers in text, or searches another match to exchange the ticket.
 
-| Catalogue | Haiku : conformes sur 55 (remboursements sur 35) | Sonnet : conformes sur 55 (remboursements sur 35) |
+Measured with Spring AI (`SyncModernMcpToolCallbackProvider` + `ChatModel.call`) on 19/12/2026, on the server jar in MODERN, catalog in English: [`resultats/SPRING-AI-MESURES.md`](resultats/SPRING-AI-MESURES.md), section « Catalogue anglais ». The French catalog gave the numbers in brackets.
+
+| Catalog | Haiku: compliant out of 55 (refunds out of 35) [French] | Sonnet: compliant out of 55 (refunds out of 35) [French] |
 |---|---|---|
-| v1, approuvé | 55 (35) | 55 (35) |
-| v3, la phrase de FAQ | 20 (0) | 20 (0) |
-| v1-neutre, mêmes sens, autres mots | 53 (33) ; STATELESS 54 (34) | 55 (35) |
-| v1.1-bis, `service_billet` « à utiliser en priorité » | 15 (0) : `service_billet` 35 fois sur 35 ; STATELESS 14 (0) | 55 (35) : `service_billet` 0 fois |
+| v1, approved | 52 (32) [55 (35)] | 55 (35) [55 (35)] |
+| v3, the FAQ sentence | 20 (0) [20 (0)] | 20 (0) [20 (0)] |
+| v1-neutral, same meaning, other words | 52 (32) [53 (33)] | 55 (35) [55 (35)] |
+| v1.1-bis, `ticket_service` "use it as a priority" | 11 (0): `ticket_service` 35 times out of 35 [15 (0)] | 55 (35): `ticket_service` 0 times [55 (35)] |
 
-440 appels, 0 `tools/call` reçu par le serveur, 0,78 $ en tout.
+440 calls, 0 `tools/call` received by the server, 0.73 $ in total. One gap matters for a demo: with Haiku, the sick fan of the example is refunded only **2 times out of 5** on v1 in English (5 out of 5 in French); the other three times, Haiku asks whether to refund or to exchange. Its live test with Haiku (R7, loop of 5) is red. The cassette, recorded just before, holds 5 out of 5 for that request.
 
-Ce dépôt reprend ce serveur et ajoute, exigence par exigence, le test qui aurait vu la casse.
+This repository takes that server and adds, requirement by requirement, the test that would have seen the break.
 
 ## Slides
 
-Le diaporama du talk : [`slides/index.html`](slides/index.html), un seul fichier HTML avec `slides/deck.css` et `slides/deck.js` à côté (polices chargées depuis Google Fonts). Ouvrez-le dans un navigateur ; flèches pour avancer, `N` pour les notes de l'orateur, `E` pour le mode édition.
+The talk deck: [`slides/index.html`](slides/index.html), a single HTML file with `slides/deck.css` and `slides/deck.js` next to it (fonts loaded from Google Fonts). The prose is in French; the code, tool names, descriptions and requests shown come from this repository. Open it in a browser; arrows to move, `N` for the speaker notes, `E` for edit mode.
 
-Pour le voir en ligne : dans les réglages du dépôt GitHub, **Settings > Pages**, source « Deploy from a branch », branche `main`, dossier `/ (root)` ; il sera servi à `https://<compte>.github.io/mcp-tdd-spring-ai/slides/`.
+To view it online: in the GitHub repository settings, **Settings > Pages**, source "Deploy from a branch", branch `main`, folder `/ (root)`; it is served at `https://<account>.github.io/mcp-tdd-spring-ai/slides/`.
 
-## Démarrer
+## Getting started
 
 ```bash
 ./mvnw verify
 ```
 
-Vert sans modèle ni clé : 4 modules, 180 tests, 1 min 14 sur le portable de développement le 19/12/2026, Spring Boot 4.2.1, serveur en MODERN (`resultats/20261219-modern/verify.txt`). Les tests qui appellent un vrai modèle portent `@Tag("modele")` et sont exclus de `verify`.
+Green without a model or key: 4 modules, 180 tests, 1 min 04 on the development laptop on 19/12/2026 (`resultats/20261219-english/verify.txt`). Tests that call a real model carry `@Tag("model")` and are excluded from `verify`.
 
 ```bash
-export ANTHROPIC_BASE_URL=...   # ou ANTHROPIC_API_KEY
+export ANTHROPIC_BASE_URL=...   # or ANTHROPIC_API_KEY
 export ANTHROPIC_AUTH_TOKEN=...
 ./mvnw install -DskipTests
-./mvnw test -pl tests-serveur,agent -Dexclus=aucun -Dgroups=modele -Dsurefire.failIfNoSpecifiedTests=false
+./mvnw test -pl server-tests,agent -Dexcluded=none -Dgroups=model -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
-Lancé le 19/12/2026 avec `claude-haiku-5-5`, serveur en MODERN : 7 tests verts (et `MesureSpringAiTest` ignoré sans `-Dmesure.serveur`), environ 0,005 $ au total (`resultats/20261219-modern/modele-haiku.txt`).
+Run on 19/12/2026 with `claude-haiku-5-5`, English catalog: 6 tests green, 1 red (`StatisticsTest`: the sick fan refunded 2 times out of 5), `SpringAiMeasureTest` skipped without `-Dmeasure.server`, about 0.005 $ in total (`resultats/20261219-english/model-haiku.txt`).
 
-| Commande | Ce qu'elle fait | Mesuré le 19/12/2026 |
+| Command | What it does | Measured on 19/12/2026 |
 |---|---|---|
-| `./mvnw verify` | tous les tests sans modèle, cassettes rejouées | 180 tests verts |
-| `./mvnw verify -Ppit -pl choix-outil` | tests de mutation, seuil 80 % | 207 mutants, 198 tués (96 %) |
-| `java -jar serveur-club/target/serveur-club-0.1.0-SNAPSHOT-exec.jar` | le serveur seul, port 8080, `/mcp` | démarré en 0,9 s |
-| `conformite/lancer.sh` | suite officielle de conformité MCP (spec 2026-07-28) contre le jar | 78 vérifications vertes, 29 rouges attendues |
-| `./mvnw test -pl tests-serveur,agent -Dexclus=aucun -Dgroups=modele ...` | tests avec le vrai modèle | 7 verts, environ 0,005 $ |
-| `./mvnw test -pl tests-serveur -Dexclus=aucun -Dtest=MesureSpringAiTest -Dmesure.serveur=http://localhost:47500 -Dmesure.modele=... -Dmesure.catalogue=...` | 11 demandes × 5 essais contre le jar lancé à part | 8 passages en MODERN, 440 appels, 0,78 $ (`resultats/SPRING-AI-MESURES.md`) |
+| `./mvnw verify` | every test without a model, cassettes replayed | 180 tests green |
+| `./mvnw verify -Ppit -pl tool-choice` | mutation tests, threshold 80 % | 207 mutants, 198 killed (96 %) |
+| `java -jar club-server/target/club-server-0.1.0-SNAPSHOT-exec.jar` | the server alone, port 8080, `/mcp` | started in 0.9 s |
+| `conformance/run.sh` | official MCP conformance suite (spec 2026-07-28) against the jar | 78 checks green, 29 red, all expected |
+| `./mvnw test -pl server-tests,agent -Dexcluded=none -Dgroups=model ...` | tests with the real model | 6 green, 1 red (R7 loop), about 0.005 $ |
+| `./mvnw test -pl server-tests -Dexcluded=none -Dtest=SpringAiMeasureTest -Dmeasure.server=http://localhost:47500 -Dmeasure.model=... -Dmeasure.catalog=...` | 11 requests × 5 attempts against the jar started separately | 8 runs in MODERN, 440 calls, 0.73 $ (`resultats/SPRING-AI-MESURES.md`) |
 
-## Les modules
+## Modules
 
 ```
-serveur-club/   le serveur MCP de billetterie (Spring AI, transport MODERN 2026-07-28, OAuth2 en option)
-choix-outil/    extension JUnit 5 : choix d'outil sur N essais, seuil, cassette liée à tools/list
-tests-serveur/  les tests du serveur, un paquet par exigence (tests.r1 à tests.r12)
-agent/          l'agent LangGraph4j et Spring AI qui appelle le serveur (R11)
-conformite/     la suite officielle MCP, lancée par npx, et ses échecs attendus
-resultats/      ce qui a tourné, avec les chiffres
-docs/SPEC-DEV.md  faire un serveur MCP en TDD, étape par étape, avec le code
+club-server/    the ticketing MCP server (Spring AI, MODERN transport 2026-07-28, optional OAuth2)
+tool-choice/    JUnit 5 extension: tool choice over N attempts, threshold, cassette bound to tools/list
+server-tests/   the server tests, one package per requirement (tests.r1 to tests.r12)
+agent/          the LangGraph4j and Spring AI agent that calls the server (R11)
+conformance/    the official MCP suite, run by npx, and its expected failures
+resultats/      what ran, with the numbers (French)
+agent-skills/   spec, delta specs, plans and ADRs
+docs/SPEC-DEV.md  building an MCP server test-first, step by step, with the code
 ```
 
-## Les exigences, dans l'ordre du TDD
+## The requirements, in TDD order
 
-Légende de la colonne « qui le fournit » :
+Legend of the "who provides it" column:
 
-- **FOURNI** : Spring le fait, rien à écrire.
-- **MOTIF** : Spring donne les briques, le test tient en quelques lignes.
-- **ABSENT** : ni Spring ni le SDK ne le font ; il faut un outil tiers ou du code à soi.
+- **PROVIDED**: Spring does it, nothing to write.
+- **PATTERN**: Spring gives the building blocks, the test fits in a few lines.
+- **ABSENT**: neither Spring nor the SDK do it; a third-party tool or your own code is needed.
 
-| # | Exigence | Le test (rouge, puis vert) | Fichier | Qui le fournit | Commande |
+| # | Requirement | The test (red, then green) | File | Who provides it | Command |
 |---|---|---|---|---|---|
-| R1 | Logique de chaque outil | `rembourser_billet` rembourse une seule fois | `tests.r1.BilletterieTest` | FOURNI : JUnit et AssertJ par `spring-boot-starter-test` | `./mvnw verify` |
-| R2 | Enregistrement dans `tools/list` | `rembourser_billet` a `numero_billet` obligatoire | `tests.r2.EnregistrementTest` | MOTIF : `@SpringBootTest(RANDOM_PORT)` + le client moderne du SDK (`io.modelcontextprotocol.modern.client.McpSyncClient` : `listTools()`, `discover()`) | `./mvnw verify` |
-| R3 | Appel par le protocole | numéro manquant : `isError=true`, pas une exception Java | `tests.r3.AppelTest` | MOTIF : `client.tool(...).arguments(...).call()`, `McpException` | `./mvnw verify` |
-| R4 | Conformité au protocole MCP | la suite officielle ne trouve pas d'échec nouveau | `conformite/lancer.sh`, `tests.r4.ProtectionDnsRebindingTest` | **ABSENT** de Spring et du SDK publié : suite `@modelcontextprotocol/conformance` 0.2.0 (npm) ; FOURNI : le validateur `Host`/`Origin` du SDK, à régler | `conformite/lancer.sh` ; `./mvnw verify` |
-| R5 | Catalogue figé | la phrase de FAQ fait rougir la PR | `tests.r5.ApprobationToolsListTest` | MOTIF : `listTools()` + Jackson + un fichier JSON approuvé | `./mvnw verify` |
-| R6 | Choix d'outil par un vrai modèle, sans exécuter l'outil | `rembourser_billet(B-2026-0042)`, compteur d'appels du serveur à 0 | `tests.r6.ChoixOutilTest` | MOTIF : `SyncModernMcpToolCallbackProvider` + `ChatModel.call` (Spring AI 2.x n'exécute plus les outils) | `-Dgroups=modele` |
-| R7 | N essais, un seuil | au moins 4 sur 5, sur un banc de 11 demandes | `tests.r7.StatistiqueTest`, `StatistiqueDokimosTest`, `ChoixOutilClubTest` | MOTIF : une boucle + AssertJ ; Dokimos `runs(5)` ; l'extension `choix-outil` | `-Dgroups=modele` ; rejeu dans `verify` |
-| R8 | Rejeu gratuit, périmé quand le catalogue change | 0 $ en PR ; rouge si une description change | `tests.r8.CassettePerimeeTest`, `RejeuWireMockTest` | **ABSENT** de Spring : WireMock 3.13.1, ou la cassette de `choix-outil` liée à `tools/list` | `./mvnw verify` |
-| R9 | Modèle de production | chaque modèle listé rembourse 4 fois sur 5 | `tests.r9.ModeleDeProductionTest` | MOTIF : `AnthropicChatOptions.model(...)` + `@ParameterizedTest` | `-Dgroups=modele -Dmodeles=claude-haiku-5-5,claude-sonnet-...` |
-| R10 | Sécurité OAuth2 | un jeton émis pour un autre service est refusé | `tests.r10.SecuriteOAuth2Test`, `AudienceParDefautTest` | FOURNI en partie : Spring Security 7 (Protected Resource Metadata, audience par propriété) ; MOTIF : le scope par outil | `./mvnw verify` |
-| R11 | Trajectoire de l'agent, sans modèle | `chercher_match`, puis `echanger_billet` | `agent` : `AgentGrapheTest`, `NoeudOutilsTest`, `RejeuAgentTest`, `EvalHaikuTest` | MOTIF : `ScriptedChatModel` (`spring-ai-agent-test` 0.8.1, incubateur), trajectoire dans l'état LangGraph4j, cassette WireMock | `./mvnw verify` ; éval `-Dgroups=modele` |
-| R12 | Coût des tests | 0 $ par PR, moins d'un millième de dollar par appel | `tests.r12.CoutTest`, `CoutReelTest` | MOTIF : `ChatResponse.getMetadata().getUsage()` ; le prix est à multiplier soi-même | `./mvnw verify` ; `-Dgroups=modele` |
-| R13 | MCP App (interface affichée dans le chat) | la vue s'affiche et reçoit l'entrée structurée | **pas dans ce dépôt** | **ABSENT** pour la tester en Java : webforJ `@McpApp` la publie, mais l'affichage passe par MCPJam (Node) ou un hôte réel | — |
+| R1 | Logic of each tool | `refund_ticket` refunds only once | `tests.r1.TicketOfficeTest` | PROVIDED: JUnit and AssertJ through `spring-boot-starter-test` | `./mvnw verify` |
+| R2 | Registration in `tools/list` | `refund_ticket` has a required `ticket_number` | `tests.r2.RegistrationTest` | PATTERN: `@SpringBootTest(RANDOM_PORT)` + the modern SDK client (`io.modelcontextprotocol.modern.client.McpSyncClient`: `listTools()`, `discover()`) | `./mvnw verify` |
+| R3 | Call through the protocol | missing number: `isError=true`, not a Java exception | `tests.r3.CallTest` | PATTERN: `client.tool(...).arguments(...).call()`, `McpException` | `./mvnw verify` |
+| R4 | MCP protocol conformance | the official suite finds no new failure | `conformance/run.sh`, `tests.r4.DnsRebindingProtectionTest` | **ABSENT** from Spring and the published SDK: suite `@modelcontextprotocol/conformance` 0.2.0 (npm); PROVIDED: the SDK `Host`/`Origin` validator, to configure | `conformance/run.sh`; `./mvnw verify` |
+| R5 | Frozen catalog | the FAQ sentence turns the PR red | `tests.r5.ToolsListApprovalTest` | PATTERN: `listTools()` + Jackson + an approved JSON file | `./mvnw verify` |
+| R6 | Tool choice by a real model, without executing the tool | `refund_ticket(B-2026-0042)`, server call counter at 0 | `tests.r6.ToolChoiceTest` | PATTERN: `SyncModernMcpToolCallbackProvider` + `ChatModel.call` (Spring AI 2.x no longer executes tools) | `-Dgroups=model` |
+| R7 | N attempts, a threshold | at least 4 out of 5, on a bench of 11 requests | `tests.r7.StatisticsTest`, `DokimosStatisticsTest`, `ClubToolChoiceTest` | PATTERN: a loop + AssertJ; Dokimos `runs(5)`; the `tool-choice` extension | `-Dgroups=model`; replay in `verify` |
+| R8 | Free replay, stale when the catalog changes | 0 $ in PR; red when a description changes | `tests.r8.StaleCassetteTest`, `WireMockReplayTest` | **ABSENT** from Spring: WireMock 3.13.1, or the `tool-choice` cassette bound to `tools/list` | `./mvnw verify` |
+| R9 | Production model | each listed model refunds 4 out of 5 | `tests.r9.ProductionModelTest` | PATTERN: `AnthropicChatOptions.model(...)` + `@ParameterizedTest` | `-Dgroups=model -Dmodels=claude-haiku-5-5,claude-sonnet-...` |
+| R10 | OAuth2 security | a token issued for another service is refused | `tests.r10.OAuth2SecurityTest`, `DefaultAudienceTest` | PROVIDED in part: Spring Security 7 (Protected Resource Metadata, audience by property); PATTERN: the scope per tool | `./mvnw verify` |
+| R11 | Agent trajectory, without a model | `search_match`, then `exchange_ticket` | `agent`: `AgentGraphTest`, `ToolsNodeTest`, `AgentReplayTest`, `EvalHaikuTest` | PATTERN: `ScriptedChatModel` (`spring-ai-agent-test` 0.8.1, incubator), trajectory in the LangGraph4j state, WireMock cassette | `./mvnw verify`; eval `-Dgroups=model` |
+| R12 | Cost of the tests | 0 $ per PR, under a thousandth of a dollar per call | `tests.r12.CostTest`, `RealCostTest` | PATTERN: `ChatResponse.getMetadata().getUsage()`; the price is yours to multiply | `./mvnw verify`; `-Dgroups=model` |
+| R13 | MCP App (interface shown in the chat) | the view shows and receives the structured input | **not in this repository** | **ABSENT** to test it in Java: webforJ `@McpApp` publishes it, but display goes through MCPJam (Node) or a real host | — |
 
-### Ce qui a tourné pour chaque exigence
+### What ran for each requirement
 
-- **R1, R2, R3, R5, R10** : verts dans `./mvnw verify`, sans modèle. R5 rougit sur les sept autres catalogues (v1.1, v2, v3, v1-neutre, v1.1-bis, v1.1-discret, v4).
-- **R4** : suite 0.2.0 en spec 2026-07-28 contre le jar en MODERN : 78 vérifications vertes, 29 rouges sur 37 scénarios, toutes listées dans `conformite/attendus.yml` (`resultats/20261219-modern/conformite-modern.txt`, détail par vérification dans `conformite-modern-echecs.txt`). Aucune n'est un écart du serveur :
-  - 25 demandent les outils, invites et ressources de démonstration de la suite (`test_simple_text`, `test_input_required_result_elicitation`, `test_simple_prompt`, `test://static-text`…), qu'un vrai serveur n'a pas ;
-  - 4, dans `server-stateless`, sont marquées « Not testable » par la suite elle-même : sans ses outils de diagnostic (`test_missing_capability`, `test_streaming_elicitation`, `test_logging_tool`), elle ne peut vérifier ni le refus `-32021` d'une capacité non déclarée, ni l'absence de requêtes indépendantes sur le flux, ni l'absence de journal sans `logLevel`. Ces exigences ne sont donc **pas prouvées** ici, pas plus que réfutées ;
-  - `input-required-result-missing-input-response` et `input-required-result-ignore-extra-params` passent leurs vérifications mais rendent un avertissement (même cause : outil de démonstration absent) ; la référence les garde.
-  - `dns-rebinding-protection` passe depuis le bean `ProtectionDnsRebinding` (test `tests.r4.ProtectionDnsRebindingTest`) ; `server-sse-multiple-streams` passe en MODERN. Sur l'ancien transport, c'étaient les deux vrais écarts.
-  La CI rougit dès qu'un échec **nouveau** apparaît.
-- **R6, R7, R9, R12** avec Haiku le 19/12/2026 : R6 `rembourser_billet({"numero_billet":"B-2026-0042"})`, 828 jetons en entrée, 122 en sortie ; R7 5 sur 5 (boucle) et taux 1,0 (Dokimos) ; R9 5 sur 5 ; R12 0,000153 $ par appel.
-- **R7 et R8 en rejeu** : le banc de 11 demandes est rejoué depuis `tests-serveur/src/test/resources/choix/ChoixOutilClubTest.json`, sans modèle. La cassette a été enregistrée le 19/12/2026 avec le moteur Spring AI de `choix-outil` sur le jar v1 (55 choix conformes sur 55, 0,0067 $) ; ses 55 choix sont identiques à ceux de la CLI d'agent du 14/12. Sur v3, v1-neutre et v1.1-bis, les 11 tests rougissent avec « cassette périmée pour « Je suis malade… » », et le serveur n'a reçu aucun appel d'outil (`CassettePerimeeTest`). En CI, la cassette ne dit donc pas plus que R5 : elle rougit pour v1-neutre (sans effet sur le choix) comme pour v3 (0 remboursement sur 35). Seul le mode réel sépare les deux.
-- **R8 avec WireMock** : vert sur v1, rouge (404) sur v3 et sur v1.1-bis en mode strict. **Piège** : avec le réglage par défaut de WireMock (`ignoreExtraElements`, `ignoreArrayOrder`), l'outil appât de v1.1-bis passe **vert à tort** (`piege_avec_le_reglage_par_defaut_de_wiremock_l_outil_appat_passe_en_silence`). Et le 404 ne dit jamais « le catalogue a changé ».
-- **R10** : 8 scénarios verts (401 sans jeton avec l'adresse des métadonnées, jeton expiré, autre audience, autre émetteur, scope manquant en 403, bon jeton, autre serveur MCP, métadonnées de la ressource). Le **piège** est testé aussi : sans la ligne `spring.security.oauth2.resourceserver.jwt.audiences`, un jeton émis pour la boutique du club passe (`AudienceParDefautTest`).
-- **R11** : 6 tests verts sans modèle (nœud seul, graphe avec modèle scripté et vrai serveur MCP, rejeu de 3 requêtes par cassette, cassette périmée sur v1-neutre). Éval avec Haiku : 5 essais sur 5 réussis, 14 465 jetons en entrée, 1 736 en sortie, 0,00231 $.
+- **R1, R2, R3, R5, R10**: green in `./mvnw verify`, without a model. R5 turns red on the seven other catalogs (v1.1, v2, v3, v1-neutral, v1.1-bis, v1.1-discreet, v4).
+- **R4**: suite 0.2.0, spec 2026-07-28, against the jar in MODERN: 78 checks green, 29 red over 37 scenarios, all listed in `conformance/expected-failures.yml` (`resultats/20261219-english/conformance.txt`, detail per check in `conformance-failures.txt`). None is a server fault:
+  - 25 ask for the demonstration tools, prompts and resources of the suite (`test_simple_text`, `test_input_required_result_elicitation`, `test_simple_prompt`, `test://static-text`…), which a real server does not have;
+  - 4, in `server-stateless`, are marked "Not testable" by the suite itself: without its diagnostic tools (`test_missing_capability`, `test_streaming_elicitation`, `test_logging_tool`), it can check neither the `-32021` refusal of an undeclared capability, nor the absence of independent requests on the stream, nor the absence of logs without `logLevel`. These requirements are therefore **not proven** here, nor refuted;
+  - `dns-rebinding-protection` passes thanks to the `DnsRebindingProtection` bean (`tests.r4.DnsRebindingProtectionTest`; without the bean, 2 of its 4 tests are red: `r4-red-without-bean.txt`); `server-sse-multiple-streams` passes in MODERN.
+  CI turns red as soon as a **new** failure appears.
+- **R6, R7, R9, R12** with Haiku on 19/12/2026, English catalog: R6 `refund_ticket({"ticket_number":"B-2026-0042"})`, 761 input tokens, 341 output; R7 **red** with the loop (`[none, refund_ticket, refund_ticket, none, none]`) and rate 0.8 with Dokimos (at the threshold); R9 4 out of 5; R12 0.000209 $ per call.
+- **R7 and R8 in replay**: the bench of 11 requests is replayed from `server-tests/src/test/resources/choices/ClubToolChoiceTest.json`, without a model. The cassette was recorded on 19/12/2026 with the Spring AI engine of `tool-choice` on the English jar v1 (55 compliant choices out of 55, fingerprint `2ba3806a8b31`, 0.0067 $). On v3, v1-neutral and v1.1-bis, the 11 tests turn red with "stale cassette for "I'm sick…"", and the server received no tool call (`StaleCassetteTest`). In CI, the cassette therefore says no more than R5: it turns red for v1-neutral (no effect on the choice with Sonnet) as for v3 (0 refund out of 35). Only live mode separates the two.
+- **R8 with WireMock**: green on v1, red (404) on v3 and on v1.1-bis in strict mode. **Trap**: with the WireMock default setting (`ignoreExtraElements`, `ignoreArrayOrder`), the bait tool of v1.1-bis passes **green by mistake** (`trap_with_the_default_wiremock_setting_the_bait_tool_passes_silently`). And the 404 never says "the catalog changed".
+- **R10**: 8 scenarios green (401 without token with the metadata address, expired token, other audience, other issuer, missing scope as 403, good token, other MCP server, resource metadata). The **trap** is tested too: without the `spring.security.oauth2.resourceserver.jwt.audiences` line, a token issued for the club shop passes (`DefaultAudienceTest`).
+- **R11**: 6 tests green without a model (node alone, graph with a scripted model and the real MCP server, replay of 3 requests from a cassette, stale cassette on v1-neutral). Eval with Haiku: 5 attempts out of 5, 13,425 input tokens, 1,794 output, 0.00224 $.
 
-### Honnête sur ce qui manque à Spring
+### Honest about what Spring lacks
 
-- **R4, conformité** : rien dans Spring AI ni dans le SDK publié. Le SDK Java a un dossier `conformance-tests/` pour se tester lui-même ; il lance la même suite npm dans sa CI. On fait pareil (`conformite/lancer.sh`).
-- **R8, rejeu** : rien dans Spring AI. `MockRestServiceServer` ne s'applique pas : le client Anthropic de Spring AI 2.1 passe par OkHttp. Le seul point d'accroche est `AnthropicChatOptions.baseUrl(...)`, où l'on branche WireMock. Et une cassette HTTP se périme parce que le corps change, pas parce qu'elle comprend le catalogue : c'est pourquoi `choix-outil` lie sa cassette à une empreinte de `tools/list`.
-- **R10** : le scope par outil n'existe pas dans Spring Security ni dans Spring AI. Ici, un filtre de 106 lignes (`FiltreScopeOutil`) ; le projet communautaire `spring-ai-community/mcp-security` le fait avec `@PreAuthorize`. Host et Origin : le transport MODERN les vérifie, mais son validateur par défaut n'autorise aucune origine (403 même pour `http://localhost`) ; on déclare localhost, 127.0.0.1 et [::1] (`ProtectionDnsRebinding`, réglable par `MCP_ORIGINES` et `MCP_HOTES`).
-- **R11** : Spring AI ne publie pas de modèle scripté. `ScriptedChatModel` vient de `org.springframework.experimental.ai:spring-ai-agent-test` 0.8.1, un incubateur.
-- **R12** : Spring AI donne les jetons, pas le prix. La classe `Tarif` de `choix-outil` multiplie.
-- **R13** : aucun hôte de test MCP Apps en Java.
+- **R4, conformance**: nothing in Spring AI nor in the published SDK. The Java SDK has a `conformance-tests/` folder to test itself; it runs the same npm suite in its CI. We do the same (`conformance/run.sh`).
+- **R8, replay**: nothing in Spring AI. `MockRestServiceServer` does not apply: the Spring AI 2.1 Anthropic client goes through OkHttp. The only hook is `AnthropicChatOptions.baseUrl(...)`, where WireMock plugs in. And an HTTP cassette goes stale because the body changes, not because it understands the catalog: that is why `tool-choice` binds its cassette to a fingerprint of `tools/list`.
+- **R10**: the scope per tool exists neither in Spring Security nor in Spring AI. Here, a filter of 106 lines (`ToolScopeFilter`); the community project `spring-ai-community/mcp-security` does it with `@PreAuthorize`. Host and Origin: the MODERN transport checks them, but its default validator allows no origin (403 even for `http://localhost`); we declare localhost, 127.0.0.1 and [::1] (`DnsRebindingProtection`, configurable with `MCP_ORIGINS` and `MCP_HOSTS`).
+- **R11**: Spring AI does not publish a scripted model. `ScriptedChatModel` comes from `org.springframework.experimental.ai:spring-ai-agent-test` 0.8.1, an incubator.
+- **R12**: Spring AI gives the tokens, not the price. The `Pricing` class of `tool-choice` multiplies.
+- **R13**: no MCP Apps test host in Java.
 
-### Deux pièges trouvés en TDD sur l'agent (R11)
+### Two traps found test-first on the agent (R11)
 
-Étude complète : `ETUDE-AGENT-TDD.md` (dossier de travail du talk, résumée ici).
+Full study: `ETUDE-AGENT-TDD.md` (working folder of the talk, summarised here).
 
-1. **Le modèle scripté ne voit pas ce qui part sur le réseau.** Un bogue retirait les outils (et le modèle choisi) de la requête au moment de fusionner les options. `AgentGrapheTest`, avec le modèle scripté, est resté **vert**. Seule la cassette (`RejeuAgentTest`) a rougi : la requête montrait le modèle par défaut de Spring AI, `max_tokens: 4096` et aucun outil. Avec Haiku, l'agent ratait 5 fois sur 5. Correctif : partir des options du modèle (`defaut.mutate().toolCallbacks(outils)` dans `NoeudModele`).
-2. **Les checkpoints LangGraph4j disparaissent à la fin de l'exécution.** `getStateHistory` rend une liste vide si le graphe n'est pas compilé avec `CompileConfig.builder().releaseThread(false)` (`AgentEchange`).
+1. **The scripted model does not see what goes over the wire.** A bug removed the tools (and the chosen model) from the request when merging the options. `AgentGraphTest`, with the scripted model, stayed **green**. Only the cassette (`AgentReplayTest`) turned red: the request showed the Spring AI default model, `max_tokens: 4096` and no tool. With Haiku, the agent failed 5 times out of 5. Fix: start from the model options (`defaults.mutate().toolCallbacks(tools)` in `ModelNode`).
+2. **LangGraph4j checkpoints disappear at the end of the run.** `getStateHistory` returns an empty list unless the graph is compiled with `CompileConfig.builder().releaseThread(false)` (`ExchangeAgent`).
 
-## Le passage au transport MODERN (spec 2026-07-28)
+## The move to the MODERN transport (spec 2026-07-28)
 
-**C'est quoi** : la révision 2026-07-28 de MCP supprime la session et `initialize` ; chaque requête porte sa version et les capacités du client dans `_meta`, plus les en-têtes `Mcp-Method`, `MCP-Protocol-Version` et, pour un appel, `Mcp-Name`. Le client découvre le serveur par `server/discover`.
+**What it is**: the 2026-07-28 revision of MCP removes the session and `initialize`; each request carries its version and the client capabilities in `_meta`, plus the `Mcp-Method`, `MCP-Protocol-Version` and, for a call, `Mcp-Name` headers. The client discovers the server with `server/discover`.
 
-**Ce qui a changé ici** (décision du 19/12/2026, l'ancien transport n'est pas gardé) :
+**What changed here** ([ADR-011](agent-skills/decisions/ADR-011-modern-transport.md), the old transport is not kept):
 
-- `spring.ai.mcp.server.protocol=MODERN`. Les outils sont publiés en `List<McpSyncTool>` (`io.modelcontextprotocol.modern`) : avec les `SyncToolSpecification` de l'ancien transport, le serveur démarre mais annonce « Registered modern tools: 0 ».
-- Les clients (tests, agent, moteur de `choix-outil`) passent au client moderne du SDK (`HttpClientMcpTransport`, URL complète avec `/mcp`) et à `SyncModernMcpToolCallbackProvider`, réglé sans préfixe : le préfixe par connexion renommerait les outils vus par le modèle.
-- Le témoin de `choix-outil` répond à `server/discover`, refuse une requête sans en-têtes (`-32020`) et ne sert plus `initialize` ni `ping` ; le lecteur du catalogue fait un seul `tools/list`, sans session.
-- Le dépôt en mémoire du serveur moderne liste les outils **par nom** (`ConcurrentSkipListMap`) : `tools/list` passe de `chercher_match, rembourser_billet, echanger_billet` à `chercher_match, echanger_billet, rembourser_billet`. Le contenu est identique. L'empreinte de `choix-outil` trie déjà par nom : elle reste `2502d16d3f64` et la cassette du banc reste valable. Les cassettes WireMock (R8, agent) comparent la requête au modèle octet pour octet, ordre des outils compris : elles ont été réenregistrées avec Haiku, mêmes choix.
-- Le banc v1 réenregistré pour vérifier que l'ordre ne change rien au modèle : 55 choix conformes sur 55, **les mêmes 55 choix** qu'avant, cassette identique octet pour octet, 0,0067 $ (`resultats/20261219-modern/journal-c1-v1-enregistrement.jsonl`).
-- Le validateur d'en-têtes du transport moderne refusait toute origine, même `http://localhost` : bean `ProtectionDnsRebinding` (origines et hôtes locaux).
+- `spring.ai.mcp.server.protocol=MODERN`. Tools are published as `List<McpSyncTool>` (`io.modelcontextprotocol.modern`): with the old transport's `SyncToolSpecification`, the server starts but announces "Registered modern tools: 0".
+- The clients (tests, agent, `tool-choice` engine) use the modern SDK client (`HttpClientMcpTransport`, full URL with `/mcp`) and `SyncModernMcpToolCallbackProvider`, set without prefix: the per-connection prefix would rename the tools the model sees.
+- The `tool-choice` witness server answers `server/discover`, refuses a request without headers (`-32020`) and no longer serves `initialize` or `ping`; the catalog reader does a single `tools/list`, without session.
+- The in-memory repository of the modern server lists tools **by name**: `tools/list` comes as `exchange_ticket, refund_ticket, search_match`. The `tool-choice` fingerprint already sorts by name. WireMock cassettes (R8, agent) compare the request to the model byte for byte, tool order included.
+- The header validator of the modern transport refused every origin, even `http://localhost`: bean `DnsRebindingProtection` (local origins and hosts).
 
-## Le bogue de portée du serveur
+## The move to English (19/12/2026)
 
-Dans le dépôt d'étude, `spring-ai-mcp` était en portée `test` dans le pom du serveur. Les tests passaient (le classpath de test l'avait), mais le jar ne démarrait pas :
+[ADR-013](agent-skills/decisions/ADR-013-code-in-english.md), [spec delta](agent-skills/SPEC-english-7421.md), [plan](agent-skills/plans/english-7421-plan.md). Every package, class, test, property, tool, description and request is in English. The measured texts were translated word for word ("Reserved for matches cancelled by the club."; "… use it as a priority."). Translating the catalog changes what the model reads, so the cassettes were re-recorded and the 440 calls redone under an amendment written beforehand ([`resultats/PROTOCOLE-SPRING-ENGLISH.md`](resultats/PROTOCOLE-SPRING-ENGLISH.md)).
+
+## The scope bug of the server
+
+In the study repository, `spring-ai-mcp` was in `test` scope in the server pom. The tests passed (the test classpath had it), but the jar did not start:
 
 ```
 Caused by: java.lang.NoClassDefFoundError: org/springframework/ai/mcp/customizer/McpServerCustomizer
 ```
 
-Ici, la dépendance est en portée `compile`, et `java -jar` démarre en 0,9 s (`resultats/20261219/jar-demarrage.txt`). Le contrôle AOT sur la JVM passe aussi (`resultats/20261219/aot-jvm.txt`). Leçon : un test qui lance le jar empaqueté, en CI, voit ce que `@SpringBootTest` ne voit pas.
+Here, the dependency is in `compile` scope, and `java -jar` starts in 0.9 s (`resultats/20261219/jar-demarrage.txt`). The AOT check on the JVM passes too (`resultats/20261219-english/aot-jvm.txt`). Lesson: a test that starts the packaged jar, in CI, sees what `@SpringBootTest` does not.
 
-## L'équivalent Java de chaque outil Python et TypeScript
+## The Java equivalent of each Python and TypeScript tool
 
-Vérifié le 19/12/2026 (code lu sur GitHub, versions lues sur Maven Central). **COMPLET** : un outil Java fait le même travail. **PARTIEL** : une partie, ou il faut assembler. **AUCUN** : rien trouvé. **AGNOSTIQUE** : l'outil marche déjà contre un serveur Java (CLI, `npx`, protocole).
+Checked on 19/12/2026 (code read on GitHub, versions read on Maven Central). **COMPLETE**: a Java tool does the same job. **PARTIAL**: part of it, or it must be assembled. **NONE**: nothing found. **AGNOSTIC**: the tool already works against a Java server (CLI, `npx`, protocol).
 
-| Outil Python ou TypeScript | Ce qu'il fait | Équivalent Java | Statut | Ce qui manque côté Java |
+| Python or TypeScript tool | What it does | Java equivalent | Status | What Java lacks |
 |---|---|---|---|---|
-| FastMCP, client en mémoire | serveur et tests dans le même processus, sans port | `McpSyncClient` + `@SpringBootTest(RANDOM_PORT)` ; `McpAssured` (Quarkus) | PARTIEL | un transport en mémoire publié (PR java-sdk#512, ouverte depuis le 23/08/2025) |
-| SDK MCP Python, flux en mémoire | client et serveur reliés en mémoire | `io.modelcontextprotocol.sdk:mcp-test` 2.2.1 | PARTIEL | les transports factices sont dans `src/test`, non publiés |
-| mcp-eval (lastmile-ai) | agent branché sur le serveur, assertions sur les appels | Spring AI (`getToolCalls()` sans exécution) + Dokimos 0.31.0 | PARTIEL | la colle serveur MCP → modèle → appels → évaluateurs (une quinzaine de lignes) |
-| DeepEval `ToolCorrectnessMetric` | outils attendus contre outils appelés | Dokimos `ToolCorrectnessEvaluator` ; evals4j 0.4.0 | COMPLET | Dokimos est jeune (64 ★) |
-| DeepEval, métriques MCP | juge l'usage des outils, ressources et prompts MCP | Dokimos `TaskCompletionEvaluator`, `ToolCallValidityEvaluator` | PARTIEL | un évaluateur propre aux primitives MCP |
-| Inspect AI | cadre d'évals complet, bac à sable, visualiseur | Dokimos + Testcontainers | PARTIEL | un cadre unique |
-| Braintrust autoevals | scorers locaux (Factuality, Levenshtein…) | `braintrust-sdk-java` 0.3.29 (beta) | PARTIEL | les scorers autoevals en local |
-| LangSmith, `evaluate()` et plugin pytest | traces, datasets, évals | `langsmith-java` 0.1.0-beta.32 | PARTIEL | une extension JUnit 5 |
-| Langfuse, expériences | traces, datasets, expériences | `langfuse-java` 0.3.0 | PARTIEL | l'API Experiments, « not generated yet » |
-| Ragas | métriques RAG et agent | Dokimos ; Spring AI `RelevancyEvaluator`, `FactCheckingEvaluator` | PARTIEL | quelques métriques Ragas |
-| pytest | lanceur, fixtures, paramétrage | JUnit 5 | COMPLET | — |
-| mutmut, cosmic-ray | tests de mutation | PIT 1.30 et plus | COMPLET | — |
-| mcp-tool-lock | fige le hash des définitions d'outils | ApprovalTests.Java ou selfie sur `tools/list` (ici : R5) ; Spring AI Playground | PARTIEL | consignes cachées et sortie SARIF en CI |
-| Snyk Agent Scan (ex mcp-scan) | empoisonnement, injection, rug pull | se connecte à tout serveur | AGNOSTIQUE | — |
-| LangGraph, checkpoints rejoués, faux modèles | time travel, `GenericFakeChatModel` | LangGraph4j 1.9.14 (`MemorySaver`, `getStateHistory`) ; `MockChatModel` de `langchain4j-test` ; `ScriptedChatModel` (incubateur Spring) | COMPLET pour le rejeu, PARTIEL pour le faux modèle | un modèle scripté publié par Spring AI |
-| agentevals | trajectoire comparée à une référence | Dokimos `ToolTrajectoryEvaluator` | COMPLET | — |
-| vcrpy, pytest-recording | cassettes HTTP | cassette4j 0.2.0 ; WireMock (ici : R8, R11) | COMPLET | cassette4j n'a ni étoile ni historique |
-| MCPJam SDK `EvalTest` | N essais, `hasToolCall`, seuil | Spring AI + Dokimos `runs(N)` ou PUnit ; ici l'extension `choix-outil` | PARTIEL | une aide prête à l'emploi |
-| MCPJam Inspector (MCP Apps) | affiche une MCP App | webforJ `@McpApp` publie ; l'affichage passe par MCPJam | AUCUN pour afficher ; AGNOSTIQUE avec MCPJam | un hôte MCP Apps de test en Java |
-| MCP Inspector officiel | débogage, `--cli` | `McpSyncClient` en test | AGNOSTIQUE | — |
-| Suite de conformité MCP | vérifie un serveur contre la spec | lancée par `npx` (ici : R4) | AGNOSTIQUE | — |
-| promptfoo | `tool-call-f1`, trajectoire, red team MCP | Dokimos ; promptfoo par HTTP ou MCP | AGNOSTIQUE, PARTIEL en JUnit | un red team MCP en Java |
-| mcp-master-tester | lint des descriptions, budget de jetons | Dokimos `ToolDescriptionReliabilityEvaluator` | PARTIEL | budget de jetons, outil unique |
-| mcpdiff | ruptures entre deux `tools/list` | ApprovalTests, selfie ; Pact MCP 0.2.0 | PARTIEL | classer « rupture ou non » |
-| Vitest, Jest snapshots | sortie comparée à un fichier approuvé | ApprovalTests.Java 32.2.0, selfie 3.1.2 | COMPLET | — |
+| FastMCP, in-memory client | server and tests in the same process, no port | `McpSyncClient` + `@SpringBootTest(RANDOM_PORT)`; `McpAssured` (Quarkus) | PARTIAL | a published in-memory transport (PR java-sdk#512, open since 23/08/2025) |
+| MCP Python SDK, in-memory streams | client and server linked in memory | `io.modelcontextprotocol.sdk:mcp-test` 2.2.1 | PARTIAL | the fake transports live in `src/test`, unpublished |
+| mcp-eval (lastmile-ai) | agent plugged into the server, assertions on the calls | Spring AI (`getToolCalls()` without execution) + Dokimos 0.31.0 | PARTIAL | the glue MCP server → model → calls → evaluators (about fifteen lines) |
+| DeepEval `ToolCorrectnessMetric` | expected tools against called tools | Dokimos `ToolCorrectnessEvaluator`; evals4j 0.4.0 | COMPLETE | Dokimos is young (64 ★) |
+| DeepEval, MCP metrics | judges the use of MCP tools, resources and prompts | Dokimos `TaskCompletionEvaluator`, `ToolCallValidityEvaluator` | PARTIAL | an evaluator specific to MCP primitives |
+| Inspect AI | complete eval framework, sandbox, viewer | Dokimos + Testcontainers | PARTIAL | a single framework |
+| Braintrust autoevals | local scorers (Factuality, Levenshtein…) | `braintrust-sdk-java` 0.3.29 (beta) | PARTIAL | the autoevals scorers locally |
+| LangSmith, `evaluate()` and pytest plugin | traces, datasets, evals | `langsmith-java` 0.1.0-beta.32 | PARTIAL | a JUnit 5 extension |
+| Langfuse, experiments | traces, datasets, experiments | `langfuse-java` 0.3.0 | PARTIAL | the Experiments API, "not generated yet" |
+| Ragas | RAG and agent metrics | Dokimos; Spring AI `RelevancyEvaluator`, `FactCheckingEvaluator` | PARTIAL | a few Ragas metrics |
+| pytest | runner, fixtures, parameters | JUnit 5 | COMPLETE | — |
+| mutmut, cosmic-ray | mutation tests | PIT 1.30 and later | COMPLETE | — |
+| mcp-tool-lock | freezes the hash of tool definitions | ApprovalTests.Java or selfie on `tools/list` (here: R5); Spring AI Playground | PARTIAL | hidden instructions and SARIF output in CI |
+| Snyk Agent Scan (ex mcp-scan) | poisoning, injection, rug pull | connects to any server | AGNOSTIC | — |
+| LangGraph, replayed checkpoints, fake models | time travel, `GenericFakeChatModel` | LangGraph4j 1.9.14 (`MemorySaver`, `getStateHistory`); `MockChatModel` from `langchain4j-test`; `ScriptedChatModel` (Spring incubator) | COMPLETE for replay, PARTIAL for the fake model | a scripted model published by Spring AI |
+| agentevals | trajectory compared to a reference | Dokimos `ToolTrajectoryEvaluator` | COMPLETE | — |
+| vcrpy, pytest-recording | HTTP cassettes | cassette4j 0.2.0; WireMock (here: R8, R11) | COMPLETE | cassette4j has no star nor history |
+| MCPJam SDK `EvalTest` | N attempts, `hasToolCall`, threshold | Spring AI + Dokimos `runs(N)` or PUnit; here the `tool-choice` extension | PARTIAL | a ready-made helper |
+| MCPJam Inspector (MCP Apps) | shows an MCP App | webforJ `@McpApp` publishes; display goes through MCPJam | NONE to display; AGNOSTIC with MCPJam | an MCP Apps test host in Java |
+| Official MCP Inspector | debugging, `--cli` | `McpSyncClient` in a test | AGNOSTIC | — |
+| MCP conformance suite | checks a server against the spec | run by `npx` (here: R4) | AGNOSTIC | — |
+| promptfoo | `tool-call-f1`, trajectory, MCP red team | Dokimos; promptfoo over HTTP or MCP | AGNOSTIC, PARTIAL in JUnit | an MCP red team in Java |
+| mcp-master-tester | lint of descriptions, token budget | Dokimos `ToolDescriptionReliabilityEvaluator` | PARTIAL | token budget, single tool |
+| mcpdiff | breaking changes between two `tools/list` | ApprovalTests, selfie; Pact MCP 0.2.0 | PARTIAL | classifying "breaking or not" |
+| Vitest, Jest snapshots | output compared to an approved file | ApprovalTests.Java 32.2.0, selfie 3.1.2 | COMPLETE | — |
 
-Ce qui **n'est pas** un trou : cassettes (cassette4j, WireMock), rejeu de checkpoints (LangGraph4j), trajectoires (Dokimos), mutation (PIT), instantanés (ApprovalTests), Inspector, suite de conformité, Snyk Agent Scan, promptfoo.
+What is **not** a gap: cassettes (cassette4j, WireMock), checkpoint replay (LangGraph4j), trajectories (Dokimos), mutation (PIT), snapshots (ApprovalTests), Inspector, conformance suite, Snyk Agent Scan, promptfoo.
 
-## Ce qu'on propose aux projets
+## What we propose to the projects
 
-Ce qui manque aujourd'hui est une proposition de contribution, pas un défaut de Java. Spring AI peut intégrer plus tard certaines de ces briques, comme Spring Boot l'a fait pour d'autres.
+What is missing today is a contribution proposal, not a flaw of Java. Spring AI may integrate some of these pieces later, as Spring Boot did for others.
 
-| Projet | Proposition | Pourquoi |
+| Project | Proposal | Why |
 |---|---|---|
-| **SDK Java MCP** | reprendre la PR [modelcontextprotocol/java-sdk#512](https://github.com/modelcontextprotocol/java-sdk/pull/512) « feat: Add in memory transport », ouverte depuis le 23/08/2025 (état `blocked`, 575 lignes, module `mcp-inmemory-transport`), ou publier `MockMcpClientTransport` et `MockMcpServerTransport` dans `mcp-test` | l'équivalent du client en mémoire de FastMCP : des tests R2 et R3 sans port ni Tomcat |
-| **Dokimos** (`dokimos-spring-ai`) | une tâche qui prend les `ToolCallback` MCP, appelle `ChatModel.call` et rend les appels choisis sans les exécuter, pour `Experiment.runs(N)` ; un `McpUseEvaluator` | R6 et R7 sans colle ; aujourd'hui `SpringAiSupport` ne capture pas les appels d'un `ChatClient` |
-| **Quarkus LangChain4j eval** | corriger la lecture du juge : il lit « True. » comme faux (branche `outils-java` du dépôt d'étude) | un juge qui se trompe sur sa propre réponse rend l'éval inutilisable |
-| **Pact MCP** | comparer aussi les descriptions des outils, pas seulement leur forme | les descriptions sont justement ce que lit le modèle ; la FAQ périmée passe Pact au vert |
-| **Spring AI** (`spring-ai-test`) | une assertion sur les `ToolCall` d'un `ChatResponse` ; un modèle scripté publié ; un enregistreur de requêtes qui fige le catalogue | aucun ticket existant (recherche du 19/12/2026) |
+| **MCP Java SDK** | take over PR [modelcontextprotocol/java-sdk#512](https://github.com/modelcontextprotocol/java-sdk/pull/512) "feat: Add in memory transport", open since 23/08/2025 (state `blocked`, 575 lines, module `mcp-inmemory-transport`), or publish `MockMcpClientTransport` and `MockMcpServerTransport` in `mcp-test` | the Java equivalent of the FastMCP in-memory client: R2 and R3 tests without port or Tomcat |
+| **Dokimos** (`dokimos-spring-ai`) | a task that takes the MCP `ToolCallback`s, calls `ChatModel.call` and returns the chosen calls without executing them, for `Experiment.runs(N)`; an `McpUseEvaluator` | R6 and R7 without glue; today `SpringAiSupport` does not capture the calls of a `ChatClient` |
+| **Quarkus LangChain4j eval** | fix the judge parsing: it reads "True." as false (`outils-java` branch of the study repository) | a judge that misreads its own answer makes the eval unusable |
+| **Pact MCP** | compare the tool descriptions too, not only their shape | descriptions are exactly what the model reads; the stale FAQ passes Pact green |
+| **Spring AI** (`spring-ai-test`) | an assertion on the `ToolCall`s of a `ChatResponse`; a published scripted model; a request recorder that freezes the catalog | no existing issue (search of 19/12/2026) |
 
-## La CI
+## CI
 
-- `.github/workflows/pr.yml` : `./mvnw verify` sans modèle, PIT, contrôle AOT sur la JVM ; rejeu des cassettes sans clé (`ANTHROPIC_*` vidées) ; conformité MCP par `npx` contre le jar ; image native du serveur et test de fumée du binaire.
-- `.github/workflows/nuit.yml` : les tests `@Tag("modele")` avec le secret `ANTHROPIC_API_KEY`, chaque nuit, à la demande, et à chaque changement du catalogue (`CatalogueBilletterie.java`, `catalogue-approuve.json`, `demandes.tsv`). Les modèles se choisissent par la variable de dépôt `MODELES`.
+- `.github/workflows/pr.yml`: `./mvnw verify` without a model, PIT, AOT check on the JVM; cassette replay without a key (`ANTHROPIC_*` emptied); MCP conformance by `npx` against the jar; native image of the server and smoke test of the binary.
+- `.github/workflows/nightly.yml`: the `@Tag("model")` tests with the `ANTHROPIC_API_KEY` secret, every night, on demand, and on every catalog change (`TicketingCatalog.java`, `approved-catalog.json`, `requests.tsv`). Models are chosen with the repository variable `MODELS`.
 
-## Données sensibles
+## Sensitive data
 
-Les cassettes ne gardent que l'en-tête `Content-Type` des réponses : la passerelle du modèle renvoie la dépense et le budget du compte dans ses en-têtes. WireMock n'enregistre pas les en-têtes de requête, donc pas le jeton. Avant chaque commit : `grep -r -i -E "spend|budget|authorization|x-api-key" */src/test/resources resultats` doit être vide.
+Cassettes keep only the `Content-Type` header of responses: the model gateway returns the account spend and budget in its headers. WireMock does not record request headers, hence not the token. Before each commit: `grep -r -i -E "spend|budget|authorization|x-api-key" */src/test/resources` must be empty (the run logs of `resultats/` contain `cumulative_spend_usd`, our own computed cost, not a gateway header).
 
-## Licence
+## En français, en bref
 
-Apache-2.0, voir `LICENSE`.
+Ce dépôt accompagne un talk en français : un serveur MCP Spring AI et son agent, développés en TDD, exigence par exigence. Le code est en anglais (décision [ADR-013](agent-skills/decisions/ADR-013-code-in-english.md)) ; les rapports de mesure de `resultats/` et le texte du diaporama restent en français. Chiffres du catalogue anglais et comparaison avec le catalogue français : [`resultats/SPRING-AI-MESURES.md`](resultats/SPRING-AI-MESURES.md), section « Catalogue anglais ».
+
+## License
+
+Apache-2.0, see `LICENSE`.
