@@ -1,0 +1,116 @@
+name: pr
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify sans modèle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          cache: maven
+      - name: verify (tests @Tag("modele") exclus)
+        run: ./mvnw -B verify
+      - name: PIT sur choix-outil (seuil 80 %)
+        run: ./mvnw -B verify -Ppit -pl choix-outil
+      - name: contrôle AOT sur la JVM
+        run: |
+          ./mvnw -B -Pnative package -DskipTests -pl serveur-club
+          java -Dspring.aot.enabled=true -jar serveur-club/target/serveur-club-*-exec.jar --server.port=47690 > aot.log 2>&1 &
+          PID=$!
+          for _ in $(seq 1 60); do grep -q "Started ServeurMcpApplication" aot.log && break; sleep 1; done
+          grep "Started ServeurMcpApplication" aot.log
+          kill "$PID"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapports-verify
+          path: |
+            **/target/surefire-reports/
+            choix-outil/target/pit-reports/
+          retention-days: 7
+
+  rejeu:
+    name: rejeu des cassettes, sans clé ni réseau vers le modèle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ANTHROPIC_API_KEY: ''
+      ANTHROPIC_AUTH_TOKEN: ''
+      ANTHROPIC_BASE_URL: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          cache: maven
+      - name: cassettes choix-outil, WireMock et agent
+        run: >
+          ./mvnw -B install -pl tests-serveur,agent -am
+          -Dtest='ChoixOutilClubTest,CassettePerimeeTest,RejeuWireMockTest,RejeuAgentTest'
+          -Dsurefire.failIfNoSpecifiedTests=false
+
+  conformite:
+    name: conformité MCP (suite officielle par npx)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: ./mvnw -B package -DskipTests -pl serveur-club
+      - run: conformite/lancer.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conformite
+          path: serveur-club/target/conformite/
+          retention-days: 7
+
+  natif:
+    name: image native du serveur et test de fumée
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          native-image-job-reports: true
+          cache: maven
+      - name: tests en natif
+        run: ./mvnw -B -PnativeTest test -pl serveur-club
+      - name: image native
+        run: ./mvnw -B -Pnative native:compile -DskipTests -pl serveur-club
+      - name: test de fumée du binaire
+        run: |
+          serveur-club/target/serveur-club --server.port=47693 > natif.log 2>&1 &
+          PID=$!
+          for _ in $(seq 1 30); do grep -q "Started ServeurMcpApplication" natif.log && break; sleep 1; done
+          curl -sf -X POST http://localhost:47693/mcp -H 'Content-Type: application/json' \
+            -H 'Accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | grep -q rembourser_billet
+          kill "$PID"

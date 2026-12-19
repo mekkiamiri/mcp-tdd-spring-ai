@@ -1,0 +1,55 @@
+name: nuit
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'serveur-club/src/main/java/exemple/club/domaine/CatalogueBilletterie.java'
+      - 'tests-serveur/src/test/resources/catalogue-approuve.json'
+      - 'tests-serveur/src/test/resources/demandes.tsv'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nuit
+  cancel-in-progress: false
+
+jobs:
+  modele:
+    name: tests @Tag("modele") avec le vrai modèle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: secret présent
+        run: test -n "$ANTHROPIC_API_KEY" || { echo "secret ANTHROPIC_API_KEY absent"; exit 1; }
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          cache: maven
+      - name: tests modele (Haiku par défaut, -Dmodeles pour en ajouter)
+        shell: bash
+        run: >
+          ./mvnw -B install -fae -pl tests-serveur,agent -am
+          -Dexclus=aucun -Dgroups=modele -Dsurefire.failIfNoSpecifiedTests=false
+          -Dmodeles=${{ vars.MODELES || 'claude-haiku-5-5' }}
+          | tee modele.log
+      - name: extrait des résultats
+        if: always()
+        run: grep -E "Tests run:|^R[0-9]|ESSAI|BILAN|R7-|BUILD" modele.log > resultats-modele.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-modele
+          path: |
+            resultats-modele.txt
+            **/target/surefire-reports/
+            tests-serveur/target/wiremock-enregistrement/
+          retention-days: 14
