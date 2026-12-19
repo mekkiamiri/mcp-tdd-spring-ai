@@ -9,7 +9,7 @@
     <version>0.1.0-SNAPSHOT</version>
   </parent>
   <artifactId>agent</artifactId>
-  <name>agent : l'agent LangGraph4j et Spring AI qui appelle le serveur du club</name>
+  <name>agent: the LangGraph4j and Spring AI agent that calls the club server</name>
 
   <properties>
     <langgraph4j.version>1.9.14</langgraph4j.version>
@@ -48,7 +48,7 @@
     </dependency>
     <dependency>
       <groupId>io.github.mekkiamiri.mcptdd</groupId>
-      <artifactId>serveur-club</artifactId>
+      <artifactId>club-server</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>

@@ -1,0 +1,11 @@
+# request	expected tool (approved catalog v1). 6 refunds, 2 exchanges, 2 searches.
+I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042.	refund_ticket
+I want to return my ticket B-2026-0042, I'm sick.	refund_ticket
+My son has a tournament on match day, I'm returning ticket B-2026-0111.	refund_ticket
+Can I get my money back for ticket B-2026-0042? I'm not coming anymore.	refund_ticket
+I can no longer come to the match, ticket B-2026-0200, and I don't want another date.	refund_ticket
+I have to cancel my attendance, ticket B-2026-0042.	refund_ticket
+I'd rather go to match M-09 than M-07, ticket B-2026-0042.	exchange_ticket
+Please change my ticket B-2026-0042 for match M-09.	exchange_ticket
+What are the next league matches?	search_match
+Are there any seats left for the cup?	search_match

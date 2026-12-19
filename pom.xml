@@ -15,12 +15,12 @@
   <artifactId>mcp-tdd-spring-ai</artifactId>
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
-  <name>mcp-tdd-spring-ai : un serveur MCP Spring AI et son agent, en TDD, exigence par exigence</name>
+  <name>mcp-tdd-spring-ai: a Spring AI MCP server and its agent, test-first, requirement by requirement</name>
 
   <modules>
-    <module>serveur-club</module>
+    <module>club-server</module>
     <module>tool-choice</module>
-    <module>tests-serveur</module>
+    <module>server-tests</module>
     <module>agent</module>
   </modules>
 
@@ -28,7 +28,7 @@
     <java.version>25</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <spring-ai.version>2.1.1</spring-ai.version>
-    <exclus>modele</exclus>
+    <excluded>model</excluded>
     <wiremock.version>3.13.1</wiremock.version>
     <pitest.version>1.30.0</pitest.version>
     <pitest-junit5.version>1.2.3</pitest-junit5.version>
@@ -45,7 +45,7 @@
       </dependency>
       <dependency>
         <groupId>io.github.mekkiamiri.mcptdd</groupId>
-        <artifactId>serveur-club</artifactId>
+        <artifactId>club-server</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
@@ -63,7 +63,7 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-plugin</artifactId>
           <configuration>
-            <excludedGroups>${exclus}</excludedGroups>
+            <excludedGroups>${excluded}</excludedGroups>
             <trimStackTrace>false</trimStackTrace>
           </configuration>
         </plugin>
