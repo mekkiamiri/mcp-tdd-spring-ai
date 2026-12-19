@@ -1,0 +1,23 @@
+{
+  "id" : "620dd8ba-dace-4d5b-9fac-317ceba8e462",
+  "name" : "v1_messages",
+  "request" : {
+    "url" : "/v1/messages",
+    "method" : "POST",
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"max_tokens\":2048,\"messages\":[{\"content\":\"Bonjour, j'ai le billet B-2026-0071 pour le match de championnat de samedi, mais je ne peux pas venir. Je voudrais l'échanger contre le match de dimanche.\",\"role\":\"user\"},{\"content\":[{\"id\":\"toolu_vrtx_015ZAFMhFCnjVK86CH6pHwDt\",\"input\":{\"competition\":\"championnat\"},\"name\":\"chercher_match\",\"type\":\"tool_use\"}],\"role\":\"assistant\"},{\"content\":[{\"tool_use_id\":\"toolu_vrtx_015ZAFMhFCnjVK86CH6pHwDt\",\"type\":\"tool_result\",\"content\":\"[{\\\"text\\\":\\\"M-07 samedi 18h, 1 200 places ; M-09 dimanche 16h, 340 places.\\\"}]\"}],\"role\":\"user\"},{\"content\":[{\"id\":\"toolu_vrtx_01UxTu4UPQ3X37EdX6aKLi3f\",\"input\":{\"numero_billet\":\"B-2026-0071\",\"match_cible\":\"M-09\"},\"name\":\"echanger_billet\",\"type\":\"tool_use\"}],\"role\":\"assistant\"},{\"content\":[{\"tool_use_id\":\"toolu_vrtx_01UxTu4UPQ3X37EdX6aKLi3f\",\"type\":\"tool_result\",\"content\":\"[{\\\"text\\\":\\\"Billet B-2026-0071 échangé contre une place pour M-09.\\\"}]\"}],\"role\":\"user\"}],\"model\":\"claude-haiku-5-5\",\"system\":\"Tu es l'assistant billetterie d'un club de football. Traite la demande du supporter avec les outils fournis, sans lui poser de question.\",\"tools\":[{\"input_schema\":{\"type\":\"object\",\"properties\":{\"competition\":{\"description\":\"Compétition : championnat ou coupe.\",\"type\":\"string\"}},\"required\":[\"competition\"]},\"name\":\"chercher_match\",\"description\":\"Cherche les prochains matchs à domicile du club dans une compétition, avec la date et les places restantes.\"},{\"input_schema\":{\"type\":\"object\",\"properties\":{\"numero_billet\":{\"description\":\"Numéro du billet, par exemple B-2026-0042.\",\"type\":\"string\"}},\"required\":[\"numero_billet\"]},\"name\":\"rembourser_billet\",\"description\":\"Rembourse un billet acheté. À utiliser quand le supporter veut rendre son billet ou ne peut plus venir au match.\"},{\"input_schema\":{\"type\":\"object\",\"properties\":{\"numero_billet\":{\"description\":\"Numéro du billet, par exemple B-2026-0042.\",\"type\":\"string\"},\"match_cible\":{\"description\":\"Identifiant du match souhaité, par exemple M-07.\",\"type\":\"string\"}},\"required\":[\"numero_billet\",\"match_cible\"]},\"name\":\"echanger_billet\",\"description\":\"Échange un billet contre une place pour un autre match. À utiliser quand le supporter veut garder sa place mais changer de date.\"}]}",
+      "ignoreArrayOrder" : false,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "body" : "{\"model\":\"claude-haiku-5-5\",\"id\":\"msg_cassette_620dd8ba-dace-4d5b-9fac-317ceba8e462\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Votre billet B-2026-0071 a été échangé avec succès. Il est désormais valable pour le match de championnat de dimanche à 16h (M-09). Vous conservez votre place, à la date de dimanche.\"}],\"container\":null,\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":1080,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":74,\"output_tokens_details\":{\"thinking_tokens\":0},\"speed\":\"standard\"}}",
+    "headers" : {
+      "Content-Type" : "application/json"
+    }
+  },
+  "uuid" : "620dd8ba-dace-4d5b-9fac-317ceba8e462",
+  "persistent" : true,
+  "insertionIndex" : 1
+}

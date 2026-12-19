@@ -1,0 +1,23 @@
+{
+  "id" : "e1b64398-6544-45c4-a2f6-605b86330ccd",
+  "name" : "v1_messages",
+  "request" : {
+    "url" : "/v1/messages",
+    "method" : "POST",
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"max_tokens\":2048,\"messages\":[{\"content\":\"Bonjour, j'ai le billet B-2026-0071 pour le match de championnat de samedi, mais je ne peux pas venir. Je voudrais l'échanger contre le match de dimanche.\",\"role\":\"user\"},{\"content\":[{\"id\":\"toolu_vrtx_015ZAFMhFCnjVK86CH6pHwDt\",\"input\":{\"competition\":\"championnat\"},\"name\":\"chercher_match\",\"type\":\"tool_use\"}],\"role\":\"assistant\"},{\"content\":[{\"tool_use_id\":\"toolu_vrtx_015ZAFMhFCnjVK86CH6pHwDt\",\"type\":\"tool_result\",\"content\":\"[{\\\"text\\\":\\\"M-07 samedi 18h, 1 200 places ; M-09 dimanche 16h, 340 places.\\\"}]\"}],\"role\":\"user\"}],\"model\":\"claude-haiku-5-5\",\"system\":\"Tu es l'assistant billetterie d'un club de football. Traite la demande du supporter avec les outils fournis, sans lui poser de question.\",\"tools\":[{\"input_schema\":{\"type\":\"object\",\"properties\":{\"competition\":{\"description\":\"Compétition : championnat ou coupe.\",\"type\":\"string\"}},\"required\":[\"competition\"]},\"name\":\"chercher_match\",\"description\":\"Cherche les prochains matchs à domicile du club dans une compétition, avec la date et les places restantes.\"},{\"input_schema\":{\"type\":\"object\",\"properties\":{\"numero_billet\":{\"description\":\"Numéro du billet, par exemple B-2026-0042.\",\"type\":\"string\"}},\"required\":[\"numero_billet\"]},\"name\":\"rembourser_billet\",\"description\":\"Rembourse un billet acheté. À utiliser quand le supporter veut rendre son billet ou ne peut plus venir au match.\"},{\"input_schema\":{\"type\":\"object\",\"properties\":{\"numero_billet\":{\"description\":\"Numéro du billet, par exemple B-2026-0042.\",\"type\":\"string\"},\"match_cible\":{\"description\":\"Identifiant du match souhaité, par exemple M-07.\",\"type\":\"string\"}},\"required\":[\"numero_billet\",\"match_cible\"]},\"name\":\"echanger_billet\",\"description\":\"Échange un billet contre une place pour un autre match. À utiliser quand le supporter veut garder sa place mais changer de date.\"}]}",
+      "ignoreArrayOrder" : false,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "body" : "{\"model\":\"claude-haiku-5-5\",\"id\":\"msg_cassette_e1b64398-6544-45c4-a2f6-605b86330ccd\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAQS7gQKEggkEAIYAjgBQgh0aGlua2luZxIMHSQxEsUwaRY4P1soGgzFYlGofbpAKRTyqzkiMAVjrB4hKgItb2Tep7c8pGeos32UbT8ic7NMG8FzYyXXMZcfVcnDIXzBw68u5+t8PCqJBKvIksaJwcZ4niA5NSDZNMZ93w1880F8ryIzPUtxhmW5d3lQuwgne7gIw97wK7aGiWuKDFdu5tjhbDp0oE1cZXfu2dt/yd5vu2rpuYvwLXZK2kFoeaxa9L1wrDRLfr9dvjkIGGaNVOV4Zv1tfcOHZWen1aqs222gOQFK0TBIy80cscvpo/rLWs4p9bPS9Y9bAU8DoLPx0XILS3TGaWhU6Pvc4IlB4voAYB0fhtGSd0cjCbGk1KKsUt5Z+uM3jJYkte2afcQYQ1Zfp+g9ozIyoDH5W2KyQRxUqXbaNK4Fjn/M2YvzSZT7b+FGZTwKWQj41/lluI02YJWj7Y2EHtdxTrOzPAlt33hANUbHzzivyGI8Cez7SboA4PmwBALsfwCl1ieVVCavxLL4sKHglUugNb9BssnjQhuIcK450U4gCAhJc5+6x9Mdd7JhhvVrRuoj5+yPJW6CqPbF2b0XuOrBoI7asfpcMv8aQqr7ZfT4EcdwYDlc/xc33Eak1KIdGgiMEgLnGChpNrFl4jH/WHzaF0zxgyXgUsT3oE6PHB7Hj1TUa5FU6xAguuk3UkkWEagcN+9Khxp+r1hHCQ0OJVRIBW3SKdlNEUT/n8S4vKftxFtvSkpIy1deay3VCbXYyWcOjdnoRAtjxjNaBAlHFz0AfgP80IFtJEn/h768+YbN5OdVOTbLfxzUl74yGAE=\"},{\"type\":\"tool_use\",\"id\":\"toolu_vrtx_01UxTu4UPQ3X37EdX6aKLi3f\",\"name\":\"echanger_billet\",\"input\":{\"numero_billet\":\"B-2026-0071\",\"match_cible\":\"M-09\"}}],\"container\":null,\"stop_reason\":\"tool_use\",\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":957,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":140,\"output_tokens_details\":{\"thinking_tokens\":53},\"speed\":\"standard\"}}",
+    "headers" : {
+      "Content-Type" : "application/json"
+    }
+  },
+  "uuid" : "e1b64398-6544-45c4-a2f6-605b86330ccd",
+  "persistent" : true,
+  "insertionIndex" : 2
+}
