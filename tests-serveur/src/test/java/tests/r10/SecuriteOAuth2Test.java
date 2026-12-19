@@ -37,7 +37,7 @@ class SecuriteOAuth2Test {
     static MockHttpServletRequestBuilder rembourser() {
         return post("/mcp").contentType(MediaType.APPLICATION_JSON).header("Accept", "application/json, text/event-stream")
                 .header("Mcp-Method", "tools/call").header("Mcp-Name", "rembourser_billet")
-                .header("MCP-Protocol-Version", "2026-07-28").content(REMBOURSER);
+                .header("MCP-Protocol-Version", "2026-07-28").header("Host", "localhost").content(REMBOURSER);
     }
 
     @Autowired
