@@ -23,7 +23,6 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
 import org.springframework.context.ConfigurableApplicationContext;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
@@ -31,7 +30,7 @@ import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 import com.github.tomakehurst.wiremock.matching.EqualToJsonPattern;
 import com.github.tomakehurst.wiremock.stubbing.StubMapping;
 
-import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.modern.client.McpSyncClient;
 import tests.commun.Club;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -118,15 +117,11 @@ class RejeuWireMockTest {
 
     static List<AssistantMessage.ToolCall> choisir(ConfigurableApplicationContext serveur, String baseUrl, String cle) {
         McpSyncClient client = Club.client(Club.url(serveur));
-        try {
-            AnthropicChatModel modele = AnthropicChatModel.builder().options(AnthropicChatOptions.builder()
-                    .model("claude-haiku-5-5").maxTokens(1024).baseUrl(baseUrl).apiKey(cle)
-                    .toolCallbacks(new SyncMcpToolCallbackProvider(client).getToolCallbacks()).build()).build();
-            return modele.call(new Prompt(List.of(new SystemMessage(Club.SYSTEME), new UserMessage(Club.DEMANDE))))
-                    .getResult().getOutput().getToolCalls();
-        } finally {
-            client.closeGracefully();
-        }
+        AnthropicChatModel modele = AnthropicChatModel.builder().options(AnthropicChatOptions.builder()
+                .model("claude-haiku-5-5").maxTokens(1024).baseUrl(baseUrl).apiKey(cle)
+                .toolCallbacks(Club.outils(client).getToolCallbacks()).build()).build();
+        return modele.call(new Prompt(List.of(new SystemMessage(Club.SYSTEME), new UserMessage(Club.DEMANDE))))
+                .getResult().getOutput().getToolCalls();
     }
 
     static void nettoyer(Path dossier) throws IOException {

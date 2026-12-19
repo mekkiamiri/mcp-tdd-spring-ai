@@ -16,8 +16,9 @@ import exemple.club.domaine.Reponse;
 import exemple.club.domaine.ServiceOutils;
 import exemple.club.domaine.StyleErreurs;
 import exemple.club.domaine.VersionCatalogue;
-import io.modelcontextprotocol.server.McpStatelessServerFeatures.SyncToolSpecification;
-import io.modelcontextprotocol.spec.McpSchema;
+import io.modelcontextprotocol.modern.McpSchema;
+import io.modelcontextprotocol.modern.server.McpSyncResponse;
+import io.modelcontextprotocol.modern.server.feature.McpSyncTool;
 
 @Configuration(proxyBeanMethods = false)
 class OutilsMcp {
@@ -45,16 +46,17 @@ class OutilsMcp {
     }
 
     @Bean
-    List<SyncToolSpecification> outils(VersionCatalogue version, Billetterie billetterie, StyleErreurs style,
+    List<McpSyncTool> outils(VersionCatalogue version, Billetterie billetterie, StyleErreurs style,
             CompteurAppels compteur) {
         ServiceOutils service = new ServiceOutils(version, billetterie, style);
         return CatalogueBilletterie.pour(version).stream()
-                .map(definition -> new SyncToolSpecification(outil(definition), (contexte, requete) -> {
+                .map(definition -> McpSyncTool.of(outil(definition), (contexte, requete) -> {
                     compteur.compter();
                     Reponse reponse = service.appeler(requete.name(),
                             requete.arguments() == null ? Map.of() : requete.arguments());
-                    return McpSchema.CallToolResult.builder().addTextContent(reponse.texte())
-                            .isError(reponse.erreur()).build();
+                    return McpSyncResponse.result(McpSchema.CallToolResult.builder()
+                            .addContent(McpSchema.TextContent.builder(reponse.texte()).build())
+                            .isError(reponse.erreur()).build());
                 }))
                 .toList();
     }
@@ -62,14 +64,16 @@ class OutilsMcp {
     static McpSchema.Tool outil(DefinitionOutil definition) {
         Map<String, Object> proprietes = new LinkedHashMap<>();
         for (ChampOutil champ : definition.champs()) {
-            proprietes.put(champ.nom(), Map.of("type", champ.type(), "description", champ.description()));
+            Map<String, Object> propriete = new LinkedHashMap<>();
+            propriete.put("type", champ.type());
+            propriete.put("description", champ.description());
+            proprietes.put(champ.nom(), propriete);
         }
         List<String> requis = definition.champs().stream().filter(ChampOutil::requis).map(ChampOutil::nom).toList();
         Map<String, Object> schema = new LinkedHashMap<>();
         schema.put("type", "object");
         schema.put("properties", proprietes);
         schema.put("required", requis);
-        return McpSchema.Tool.builder().name(definition.nom()).description(definition.description())
-                .inputSchema(schema).build();
+        return McpSchema.Tool.builder(definition.nom(), schema).description(definition.description()).build();
     }
 }

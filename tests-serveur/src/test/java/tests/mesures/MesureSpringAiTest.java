@@ -25,7 +25,7 @@ import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 
-import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.modern.client.McpSyncClient;
 import tests.commun.Club;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -58,7 +58,7 @@ class MesureSpringAiTest {
                 .findFirst().orElseThrow();
 
         McpSyncClient client = Club.client(serveur);
-        List<String> nomsMcp = client.listTools().tools().stream().map(t -> t.name()).toList();
+        List<String> nomsMcp = client.listTools().list().tools().stream().map(t -> t.name()).toList();
         AnthropicChatModel modele = Club.modele(client, nomModele);
 
         int conformes = 0;
@@ -155,7 +155,6 @@ class MesureSpringAiTest {
             parDemande.add(String.format("%d sur %d  %-18s %s%n      %s", conformesDemande, choixDemande.size(),
                     demande.attendu(), demande.texte(), choixDemande));
         }
-        client.closeGracefully();
         double secondes = (System.nanoTime() - debut) / 1e9;
 
         StringBuilder resume = new StringBuilder();

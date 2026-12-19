@@ -17,7 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import exemple.club.ServeurMcpApplication;
-import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.modern.client.McpSyncClient;
 import tests.commun.Club;
 
 @Tag("modele")
@@ -43,7 +43,6 @@ class ModeleDeProductionTest {
                 .getToolCalls().stream().map(AssistantMessage.ToolCall::name).findFirst().orElse("aucun")).toList();
 
         System.out.println("R9 catalogue=" + Club.catalogue() + " modele=" + nomModele + " choix=" + choix);
-        client.closeGracefully();
         assertThat(choix.stream().filter("rembourser_billet"::equals).count()).as("%s : %s", nomModele, choix)
                 .isGreaterThanOrEqualTo(4);
     }

@@ -16,7 +16,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import exemple.club.ServeurMcpApplication;
 import io.github.mekkiamiri.choixoutil.modele.Tarif;
-import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.modern.client.McpSyncClient;
 import tests.commun.Club;
 
 @Tag("modele")
@@ -40,7 +40,6 @@ class CoutReelTest {
         double cout = Tarif.pour(Club.modele()).cout(usage.getPromptTokens(), usage.getCompletionTokens());
         System.out.printf("R12 modele=%s entree=%d sortie=%d cout=%.6f $%n", Club.modele(), usage.getPromptTokens(),
                 usage.getCompletionTokens(), cout);
-        client.closeGracefully();
         assertThat(cout).isPositive().isLessThan(PLAFOND_PAR_APPEL);
     }
 }

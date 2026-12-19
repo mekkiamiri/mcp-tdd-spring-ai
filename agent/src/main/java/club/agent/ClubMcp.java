@@ -3,37 +3,39 @@ package club.agent;
 import java.net.URI;
 import java.util.List;
 
-import org.springframework.ai.mcp.McpToolNamePrefixGenerator;
-import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
+import org.springframework.ai.mcp.modern.client.McpModernConnectionInfo;
+import org.springframework.ai.mcp.modern.client.McpModernToolNamePrefixGenerator;
+import org.springframework.ai.mcp.modern.client.SyncModernMcpConnection;
+import org.springframework.ai.mcp.modern.client.SyncModernMcpToolCallbackProvider;
 import org.springframework.ai.tool.ToolCallback;
 
-import io.modelcontextprotocol.client.McpClient;
-import io.modelcontextprotocol.client.McpSyncClient;
-import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
+import io.modelcontextprotocol.modern.McpSchema;
+import io.modelcontextprotocol.modern.client.McpClient;
+import io.modelcontextprotocol.modern.client.McpSyncClient;
+import io.modelcontextprotocol.modern.client.transport.HttpClientMcpTransport;
 
 public final class ClubMcp implements AutoCloseable {
 
-    private final McpSyncClient client;
+    private final SyncModernMcpToolCallbackProvider outils;
 
-    private ClubMcp(McpSyncClient client) {
-        this.client = client;
+    private ClubMcp(SyncModernMcpToolCallbackProvider outils) {
+        this.outils = outils;
     }
 
     public static ClubMcp connecter(String url) {
-        URI adresse = URI.create(url);
-        McpSyncClient client = McpClient.sync(HttpClientStreamableHttpTransport.builder(adresse.resolve("/").toString())
-                .endpoint(adresse.getPath()).build()).build();
-        client.initialize();
-        return new ClubMcp(client);
+        McpSyncClient client = McpClient.sync(HttpClientMcpTransport.builder(URI.create(url)).build()).build();
+        McpModernConnectionInfo connexion = new McpModernConnectionInfo("club",
+                McpSchema.Implementation.builder("agent-club", "0.1.0").build());
+        return new ClubMcp(SyncModernMcpToolCallbackProvider.builder()
+                .connection(SyncModernMcpConnection.shared(connexion, client))
+                .toolNamePrefixGenerator(McpModernToolNamePrefixGenerator.noPrefix()).build());
     }
 
     public List<ToolCallback> outils() {
-        return List.of(SyncMcpToolCallbackProvider.builder().mcpClients(client)
-                .toolNamePrefixGenerator(McpToolNamePrefixGenerator.noPrefix()).build().getToolCallbacks());
+        return List.of(outils.getToolCallbacks());
     }
 
     @Override
     public void close() {
-        client.closeGracefully();
     }
 }

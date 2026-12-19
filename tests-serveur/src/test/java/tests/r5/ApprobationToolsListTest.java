@@ -10,7 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.ConfigurableApplicationContext;
 
-import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.modern.client.McpSyncClient;
 import tests.commun.Club;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -40,8 +40,7 @@ class ApprobationToolsListTest {
     static JsonNode toolsList(String version) {
         try (ConfigurableApplicationContext serveur = Club.demarrer(version)) {
             McpSyncClient client = Club.client(Club.url(serveur));
-            JsonNode outils = JSON.valueToTree(client.listTools().tools());
-            client.closeGracefully();
+            JsonNode outils = JSON.valueToTree(client.listTools().list().tools());
             return outils;
         }
     }

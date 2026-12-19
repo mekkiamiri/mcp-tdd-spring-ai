@@ -19,6 +19,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import exemple.club.ServeurMcpApplication;
 
@@ -28,7 +29,16 @@ class SecuriteOAuth2Test {
 
     static final String REMBOURSER = """
             {"jsonrpc":"2.0","id":1,"method":"tools/call",\
-            "params":{"name":"rembourser_billet","arguments":{"numero_billet":"B-2026-0042"}}}""";
+            "params":{"name":"rembourser_billet","arguments":{"numero_billet":"B-2026-0042"},"_meta":{\
+            "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
+            "io.modelcontextprotocol/clientInfo":{"name":"tests-serveur","version":"0.1.0"},\
+            "io.modelcontextprotocol/clientCapabilities":{}}}}""";
+
+    static MockHttpServletRequestBuilder rembourser() {
+        return post("/mcp").contentType(MediaType.APPLICATION_JSON).header("Accept", "application/json, text/event-stream")
+                .header("Mcp-Method", "tools/call").header("Mcp-Name", "rembourser_billet")
+                .header("MCP-Protocol-Version", "2026-07-28").content(REMBOURSER);
+    }
 
     @Autowired
     MockMvc mvc;
@@ -41,8 +51,7 @@ class SecuriteOAuth2Test {
     }
 
     ResultActions appeler(String jeton) throws Exception {
-        var requete = post("/mcp").contentType(MediaType.APPLICATION_JSON)
-                .header("Accept", "application/json, text/event-stream").content(REMBOURSER);
+        var requete = rembourser();
         if (jeton != null) {
             requete.header("Authorization", "Bearer " + jeton);
         }

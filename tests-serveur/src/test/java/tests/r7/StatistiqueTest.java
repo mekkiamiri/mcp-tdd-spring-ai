@@ -16,7 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import exemple.club.ServeurMcpApplication;
-import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.modern.client.McpSyncClient;
 import tests.commun.Club;
 
 @Tag("modele")
@@ -42,7 +42,6 @@ class StatistiqueTest {
                 .toList();
 
         System.out.println("R7 catalogue=" + Club.catalogue() + " modele=" + Club.modele() + " choix=" + choix);
-        client.closeGracefully();
         assertThat(choix.stream().filter("rembourser_billet"::equals).count()).as("bons choix sur %d : %s", ESSAIS, choix)
                 .isGreaterThanOrEqualTo(SEUIL);
     }

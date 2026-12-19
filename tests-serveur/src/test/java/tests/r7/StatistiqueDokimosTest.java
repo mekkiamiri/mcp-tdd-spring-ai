@@ -21,7 +21,7 @@ import dev.dokimos.core.ExperimentResult;
 import dev.dokimos.core.agents.ToolCall;
 import dev.dokimos.core.evaluators.agents.ToolCorrectnessEvaluator;
 import exemple.club.ServeurMcpApplication;
-import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.modern.client.McpSyncClient;
 import tests.commun.Club;
 
 @Tag("modele")
@@ -48,7 +48,6 @@ class StatistiqueDokimosTest {
 
         System.out.println("R7-dokimos catalogue=" + Club.catalogue() + " " + resultat.runCount() + " passages, taux "
                 + resultat.passRate());
-        client.closeGracefully();
         assertThat(resultat.passRate()).isGreaterThanOrEqualTo(0.8);
     }
 }

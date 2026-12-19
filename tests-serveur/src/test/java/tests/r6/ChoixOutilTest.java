@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -19,7 +18,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import exemple.club.CompteurAppels;
 import exemple.club.ServeurMcpApplication;
-import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.modern.client.McpSyncClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import tests.commun.Club;
 
@@ -40,11 +39,6 @@ class ChoixOutilTest {
     void connecter() {
         client = Club.client("http://localhost:" + port);
         compteur.remettreAZero();
-    }
-
-    @AfterEach
-    void fermer() {
-        client.closeGracefully();
     }
 
     @Test
