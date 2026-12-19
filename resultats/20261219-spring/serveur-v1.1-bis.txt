@@ -1,0 +1,5 @@
+jar serveur-club, catalogue v1.1-bis, journal DEBUG de io.modelcontextprotocol.spec.McpSchema
+messages JSON-RPC reçus : 75
+dont initialize : 24
+dont tools/list : 26
+dont tools/call : 0
