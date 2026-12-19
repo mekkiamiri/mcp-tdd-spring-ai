@@ -39,6 +39,7 @@ import tools.jackson.databind.node.ObjectNode;
 class RejeuWireMockTest {
 
     static final Path CASSETTE = Path.of("src/test/resources/wiremock");
+    static final Path ENREGISTREMENT = Path.of("target/wiremock-enregistrement");
     static final JsonMapper JSON = JsonMapper.builder().build();
 
     @Test
@@ -65,7 +66,8 @@ class RejeuWireMockTest {
     @Test
     @Tag("modele")
     void enregistrer_la_cassette_sur_v1_avec_le_vrai_modele() throws IOException {
-        WireMockServer cassette = new WireMockServer(options().dynamicPort().usingFilesUnderDirectory(CASSETTE.toString()));
+        Files.createDirectories(ENREGISTREMENT.resolve("mappings"));
+        WireMockServer cassette = new WireMockServer(options().dynamicPort().usingFilesUnderDirectory(ENREGISTREMENT.toString()));
         cassette.start();
         cassette.startRecording(recordSpec().forTarget(System.getenv("ANTHROPIC_BASE_URL")).extractTextBodiesOver(1_000_000)
                 .matchRequestBodyWithEqualToJson(false, false));
@@ -76,7 +78,7 @@ class RejeuWireMockTest {
             cassette.stopRecording();
             cassette.stop();
         }
-        nettoyer();
+        nettoyer(ENREGISTREMENT);
     }
 
     static List<AssistantMessage.ToolCall> rejouer(String version, boolean reglageParDefaut) {
@@ -127,8 +129,8 @@ class RejeuWireMockTest {
         }
     }
 
-    static void nettoyer() throws IOException {
-        try (Stream<Path> fichiers = Files.list(CASSETTE.resolve("mappings"))) {
+    static void nettoyer(Path dossier) throws IOException {
+        try (Stream<Path> fichiers = Files.list(dossier.resolve("mappings"))) {
             for (Path fichier : fichiers.toList()) {
                 ObjectNode stub = (ObjectNode) JSON.readTree(fichier.toFile());
                 ObjectNode reponse = (ObjectNode) stub.path("response");

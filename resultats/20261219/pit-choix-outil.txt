@@ -1,0 +1,7 @@
+# PIT sur choix-outil, ./mvnw -Ppit verify -pl choix-outil, 19/12/2026
+>> Line Coverage (for mutated classes only): 456/480 (95%)
+>> 54 tests examined
+>> Generated 207 mutations Killed 197 (95%)
+>> Mutations with no coverage 4. Test strength 97%
+>> Ran 302 tests (1.46 tests per mutation)
+seuil mutationThreshold=80 : BUILD SUCCESS

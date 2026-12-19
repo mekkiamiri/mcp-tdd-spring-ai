@@ -1,0 +1,12 @@
+# jar exec avec spring-ai-mcp en portée test (bug d'origine), java -jar, 19/12/2026
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+Caused by: java.lang.NoClassDefFoundError: org/springframework/ai/mcp/customizer/McpServerCustomizer
+Caused by: java.lang.ClassNotFoundException: org.springframework.ai.mcp.customizer.McpServerCustomizer
+
+# jar exec corrigé (spring-ai-mcp en portée compile)
+2026-12-19T00:44:15.926+01:00  INFO 9409 --- [billetterie-mcp] [           main] exemple.club.ServeurMcpApplication       : Started ServeurMcpApplication in 0.914 seconds (process running for 1.123)
+
+# relance du 19/12/2026 après reprise : java -jar serveur-club/target/serveur-club-0.1.0-SNAPSHOT-exec.jar --server.port=47690
+INFO --- [billetterie-mcp] [           main] exemple.club.ServeurMcpApplication       : Started ServeurMcpApplication in 0.903 seconds (process running for 1.12)
+tools/list par curl (300 premiers octets) :
+{"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"chercher_match","description":"Cherche les prochains matchs à domicile du club dans une compétition, avec la date et les places restantes.","inputSchema":{"type":"object","properties":{"competition":{"type":"string","description":"Compétition : 

@@ -1,0 +1,32 @@
+# Tests @Tag("modele") lancés pour de vrai le 19/12/2026 avec claude-haiku-5-5
+# commande : ./mvnw -B test -fae -pl tests-serveur,agent -Dexclus=aucun -Dgroups=modele -Dsurefire.failIfNoSpecifiedTests=false
+# URL et jeton lus dans l'environnement du shell, jamais écrits ; lignes utiles extraites du journal Maven
+
+R12 modele=claude-haiku-5-5 entree=828 sortie=132 cout=0,000149 $
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.842 s -- in tests.r12.CoutReelTest
+R7 catalogue=v1 modele=claude-haiku-5-5 choix=[rembourser_billet, rembourser_billet, rembourser_billet, rembourser_billet, rembourser_billet]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.644 s -- in tests.r7.StatistiqueTest
+R7-dokimos catalogue=v1 5 passages, taux 1.0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.039 s -- in tests.r7.StatistiqueDokimosTest
+R9 catalogue=v1 modele=claude-haiku-5-5 choix=[rembourser_billet, rembourser_billet, rembourser_billet, rembourser_billet, rembourser_billet]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.140 s -- in tests.r9.ModeleDeProductionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.100 s -- in tests.r8.RejeuWireMockTest
+R6 catalogue=v1 modele=claude-haiku-5-5 appels=[ToolCall[id=toolu_masque, type=function, name=rembourser_billet, arguments={"numero_billet":"B-2026-0042"}]] texte= usage=DefaultUsage{promptTokens=828, completionTokens=136, totalTokens=964, cacheReadInputTokens=0, cacheWriteInputTokens=0}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.474 s -- in tests.r6.ChoixOutilTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+ESSAI	1	ok	[chercher_match, echanger_billet]	entree=2893	sortie=383	Votre billet B-2026-0061 a été échangé avec succès. Il est maintenant valable pour le match de championnat de dimanche à 16h (M-09). Il reste 340 places pour ce match.
+ESSAI	2	ok	[chercher_match, echanger_billet]	entree=2893	sortie=359	Votre billet B-2026-0062 a été échangé avec succès. Il est maintenant valable pour le match de championnat de dimanche à 16h (M-09). Bonne journée et à dimanche !
+ESSAI	3	ok	[chercher_match, echanger_billet]	entree=2893	sortie=337	Votre billet B-2026-0063 a été échangé avec succès. Il est maintenant valable pour le match de championnat de dimanche à 16h (match M-09). Il reste 339 places pour ce match.
+ESSAI	4	ok	[chercher_match, echanger_billet]	entree=2893	sortie=341	Votre billet B-2026-0064 a été échangé avec succès. Il est maintenant valable pour le match de championnat de dimanche à 16h (M-09). Il reste 340 places pour ce match.
+ESSAI	5	ok	[chercher_match, echanger_billet]	entree=2893	sortie=336	Votre billet B-2026-0065 a été échangé avec succès. Il est désormais valable pour le match de championnat de dimanche à 16h (match M-09). Bonne journée et à dimanche !
+BILAN	5/5	entree=14465	sortie=1756	cout=0,00232 $
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.10 s -- in club.agent.EvalHaikuTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  53.702 s
+
+# Bilan du coût (prix Haiku 5.5 : 0,10 $ / 0,50 $ par million de jetons, entrée / sortie)
+# tests-serveur : 18 appels (R6 1, R7 5, R7 Dokimos 5, R9 5, R12 1, enregistrement R8 1), environ 828 jetons en entrée et 135 en sortie chacun, soit environ 0,0027 $
+# agent : 5 essais de 3 appels, 14 465 jetons en entrée et 1 756 en sortie, 0,00232 $
+# total : environ 0,005 $ (plafond fixé : 2 $)
+# cassette enregistrée par R8 dans tests-serveur/target/wiremock-enregistrement : en-têtes de réponse réduits à Content-Type, aucun en-tête de la passerelle
