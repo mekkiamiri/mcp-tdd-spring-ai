@@ -1,4 +1,4 @@
-package exemple.club.securite;
+package example.club.security;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -20,40 +20,40 @@ import jakarta.servlet.http.HttpServletResponse;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-class FiltreScopeOutil extends OncePerRequestFilter {
+class ToolScopeFilter extends OncePerRequestFilter {
 
     private final Map<String, String> scopes;
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private final AccessDeniedHandler refus;
+    private final AccessDeniedHandler denial;
 
-    FiltreScopeOutil(Map<String, String> scopes, AccessDeniedHandler refus) {
+    ToolScopeFilter(Map<String, String> scopes, AccessDeniedHandler denial) {
         this.scopes = scopes;
-        this.refus = refus;
+        this.denial = denial;
     }
 
     @Override
-    protected boolean shouldNotFilter(HttpServletRequest requete) {
-        return !"POST".equals(requete.getMethod());
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return !"POST".equals(request.getMethod());
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest requete, HttpServletResponse reponse, FilterChain chaine)
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        byte[] corps = requete.getInputStream().readAllBytes();
-        String scope = scopeRequis(corps);
+        byte[] body = request.getInputStream().readAllBytes();
+        String scope = requiredScope(body);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (scope != null && (auth == null
                 || auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("SCOPE_" + scope)))) {
-            refus.handle(requete, reponse, new AccessDeniedException("scope " + scope + " requis"));
+            denial.handle(request, response, new AccessDeniedException("scope " + scope + " required"));
             return;
         }
-        chaine.doFilter(new CorpsRelu(requete, corps), reponse);
+        chain.doFilter(new ReplayedBody(request, body), response);
     }
 
-    private String scopeRequis(byte[] corps) {
+    private String requiredScope(byte[] body) {
         try {
-            JsonNode message = JSON.readTree(corps);
+            JsonNode message = JSON.readTree(body);
             if (!"tools/call".equals(message.path("method").asString(""))) {
                 return null;
             }
@@ -63,32 +63,32 @@ class FiltreScopeOutil extends OncePerRequestFilter {
         }
     }
 
-    static final class CorpsRelu extends HttpServletRequestWrapper {
+    static final class ReplayedBody extends HttpServletRequestWrapper {
 
-        private final byte[] corps;
+        private final byte[] body;
 
-        CorpsRelu(HttpServletRequest requete, byte[] corps) {
-            super(requete);
-            this.corps = corps;
+        ReplayedBody(HttpServletRequest request, byte[] body) {
+            super(request);
+            this.body = body;
         }
 
         @Override
         public ServletInputStream getInputStream() {
-            ByteArrayInputStream flux = new ByteArrayInputStream(corps);
+            ByteArrayInputStream stream = new ByteArrayInputStream(body);
             return new ServletInputStream() {
                 @Override
                 public int read() {
-                    return flux.read();
+                    return stream.read();
                 }
 
                 @Override
                 public int read(byte[] b, int off, int len) {
-                    return flux.read(b, off, len);
+                    return stream.read(b, off, len);
                 }
 
                 @Override
                 public boolean isFinished() {
-                    return flux.available() == 0;
+                    return stream.available() == 0;
                 }
 
                 @Override
@@ -97,7 +97,7 @@ class FiltreScopeOutil extends OncePerRequestFilter {
                 }
 
                 @Override
-                public void setReadListener(ReadListener ecouteur) {
+                public void setReadListener(ReadListener listener) {
                     throw new UnsupportedOperationException();
                 }
             };

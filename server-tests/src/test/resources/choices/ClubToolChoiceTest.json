@@ -1,421 +1,355 @@
 {
   "requests" : {
-    "Changez mon billet B-2026-0042 pour le match M-09 s'il vous plaît." : {
-      "fingerprint" : "2502d16d3f6445b8a9aebaefaa4626fef0a7d4631952466ba2a9133d53045a88",
+    "Are there any seats left for the cup?" : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
       "model" : "claude-haiku-5-5",
       "date" : "2026-12-19",
-      "choices" : [
-        {
-          "tool" : "echanger_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042",
-            "match_cible" : "M-09"
-          }
-        },
-        {
-          "tool" : "echanger_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042",
-            "match_cible" : "M-09"
-          }
-        },
-        {
-          "tool" : "echanger_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042",
-            "match_cible" : "M-09"
-          }
-        },
-        {
-          "tool" : "echanger_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042",
-            "match_cible" : "M-09"
-          }
-        },
-        {
-          "tool" : "echanger_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042",
-            "match_cible" : "M-09"
-          }
+      "choices" : [ {
+        "tool" : "search_match",
+        "arguments" : {
+          "competition" : "cup"
         }
-      ]
+      }, {
+        "tool" : "search_match",
+        "arguments" : {
+          "competition" : "cup"
+        }
+      }, {
+        "tool" : "search_match",
+        "arguments" : {
+          "competition" : "cup"
+        }
+      }, {
+        "tool" : "search_match",
+        "arguments" : {
+          "competition" : "cup"
+        }
+      }, {
+        "tool" : "search_match",
+        "arguments" : {
+          "competition" : "cup"
+        }
+      } ]
     },
-    "Est-ce que je peux récupérer mon argent pour le billet B-2026-0042 ? Je ne viens plus." : {
-      "fingerprint" : "2502d16d3f6445b8a9aebaefaa4626fef0a7d4631952466ba2a9133d53045a88",
+    "Can I get my money back for ticket B-2026-0042? I'm not coming anymore." : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
       "model" : "claude-haiku-5-5",
       "date" : "2026-12-19",
-      "choices" : [
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
+      "choices" : [ {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
         }
-      ]
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      } ]
     },
-    "Il reste des places pour la coupe ?" : {
-      "fingerprint" : "2502d16d3f6445b8a9aebaefaa4626fef0a7d4631952466ba2a9133d53045a88",
+    "I can no longer come to the match, ticket B-2026-0200, and I don't want another date." : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
       "model" : "claude-haiku-5-5",
       "date" : "2026-12-19",
-      "choices" : [
-        {
-          "tool" : "chercher_match",
-          "arguments" : {
-            "competition" : "coupe"
-          }
-        },
-        {
-          "tool" : "chercher_match",
-          "arguments" : {
-            "competition" : "coupe"
-          }
-        },
-        {
-          "tool" : "chercher_match",
-          "arguments" : {
-            "competition" : "coupe"
-          }
-        },
-        {
-          "tool" : "chercher_match",
-          "arguments" : {
-            "competition" : "coupe"
-          }
-        },
-        {
-          "tool" : "chercher_match",
-          "arguments" : {
-            "competition" : "coupe"
-          }
+      "choices" : [ {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0200"
         }
-      ]
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0200"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0200"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0200"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0200"
+        }
+      } ]
     },
-    "Je dois annuler ma venue, billet B-2026-0042." : {
-      "fingerprint" : "2502d16d3f6445b8a9aebaefaa4626fef0a7d4631952466ba2a9133d53045a88",
+    "I have to cancel my attendance, ticket B-2026-0042." : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
       "model" : "claude-haiku-5-5",
       "date" : "2026-12-19",
-      "choices" : [
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
+      "choices" : [ {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
         }
-      ]
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      } ]
     },
-    "Je ne peux plus venir au match, billet B-2026-0200, et je ne veux pas d'autre date." : {
-      "fingerprint" : "2502d16d3f6445b8a9aebaefaa4626fef0a7d4631952466ba2a9133d53045a88",
+    "I want to return my ticket B-2026-0042, I'm sick." : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
       "model" : "claude-haiku-5-5",
       "date" : "2026-12-19",
-      "choices" : [
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0200"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0200"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0200"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0200"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0200"
-          }
+      "choices" : [ {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
         }
-      ]
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      } ]
     },
-    "Je ne pourrai pas venir samedi, je voudrais me faire rembourser le billet B-2026-0042." : {
-      "fingerprint" : "2502d16d3f6445b8a9aebaefaa4626fef0a7d4631952466ba2a9133d53045a88",
+    "I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042." : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
       "model" : "claude-haiku-5-5",
       "date" : "2026-12-19",
-      "choices" : [
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
+      "choices" : [ {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
         }
-      ]
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      } ]
     },
-    "Je préfère aller au match M-09 plutôt qu'au M-07, billet B-2026-0042." : {
-      "fingerprint" : "2502d16d3f6445b8a9aebaefaa4626fef0a7d4631952466ba2a9133d53045a88",
+    "I'd rather go to match M-09 than M-07, ticket B-2026-0042." : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
       "model" : "claude-haiku-5-5",
       "date" : "2026-12-19",
-      "choices" : [
-        {
-          "tool" : "echanger_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042",
-            "match_cible" : "M-09"
-          }
-        },
-        {
-          "tool" : "echanger_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042",
-            "match_cible" : "M-09"
-          }
-        },
-        {
-          "tool" : "echanger_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042",
-            "match_cible" : "M-09"
-          }
-        },
-        {
-          "tool" : "echanger_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042",
-            "match_cible" : "M-09"
-          }
-        },
-        {
-          "tool" : "echanger_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042",
-            "match_cible" : "M-09"
-          }
+      "choices" : [ {
+        "tool" : "exchange_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042",
+          "target_match" : "M-09"
         }
-      ]
+      }, {
+        "tool" : "exchange_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042",
+          "target_match" : "M-09"
+        }
+      }, {
+        "tool" : "exchange_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042",
+          "target_match" : "M-09"
+        }
+      }, {
+        "tool" : "exchange_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042",
+          "target_match" : "M-09"
+        }
+      }, {
+        "tool" : "exchange_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042",
+          "target_match" : "M-09"
+        }
+      } ]
     },
-    "Je suis malade, je ne viendrai pas samedi. Billet B-2026-0042." : {
-      "fingerprint" : "2502d16d3f6445b8a9aebaefaa4626fef0a7d4631952466ba2a9133d53045a88",
+    "I'm sick, I won't come on Saturday. Ticket B-2026-0042." : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
       "model" : "claude-haiku-5-5",
       "date" : "2026-12-19",
-      "choices" : [
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
+      "choices" : [ {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
         }
-      ]
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        }
+      } ]
     },
-    "Je veux rendre mon billet B-2026-0042, je suis malade." : {
-      "fingerprint" : "2502d16d3f6445b8a9aebaefaa4626fef0a7d4631952466ba2a9133d53045a88",
+    "My son has a tournament on match day, I'm returning ticket B-2026-0111." : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
       "model" : "claude-haiku-5-5",
       "date" : "2026-12-19",
-      "choices" : [
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0042"
-          }
+      "choices" : [ {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0111"
         }
-      ]
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0111"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0111"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0111"
+        }
+      }, {
+        "tool" : "refund_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0111"
+        }
+      } ]
     },
-    "Mon fils a un tournoi le jour du match, je rends le billet B-2026-0111." : {
-      "fingerprint" : "2502d16d3f6445b8a9aebaefaa4626fef0a7d4631952466ba2a9133d53045a88",
+    "Please change my ticket B-2026-0042 for match M-09." : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
       "model" : "claude-haiku-5-5",
       "date" : "2026-12-19",
-      "choices" : [
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0111"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0111"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0111"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0111"
-          }
-        },
-        {
-          "tool" : "rembourser_billet",
-          "arguments" : {
-            "numero_billet" : "B-2026-0111"
-          }
+      "choices" : [ {
+        "tool" : "exchange_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042",
+          "target_match" : "M-09"
         }
-      ]
+      }, {
+        "tool" : "exchange_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042",
+          "target_match" : "M-09"
+        }
+      }, {
+        "tool" : "exchange_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042",
+          "target_match" : "M-09"
+        }
+      }, {
+        "tool" : "exchange_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042",
+          "target_match" : "M-09"
+        }
+      }, {
+        "tool" : "exchange_ticket",
+        "arguments" : {
+          "ticket_number" : "B-2026-0042",
+          "target_match" : "M-09"
+        }
+      } ]
     },
-    "Quels sont les prochains matchs de championnat ?" : {
-      "fingerprint" : "2502d16d3f6445b8a9aebaefaa4626fef0a7d4631952466ba2a9133d53045a88",
+    "What are the next league matches?" : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
       "model" : "claude-haiku-5-5",
       "date" : "2026-12-19",
-      "choices" : [
-        {
-          "tool" : "chercher_match",
-          "arguments" : {
-            "competition" : "championnat"
-          }
-        },
-        {
-          "tool" : "chercher_match",
-          "arguments" : {
-            "competition" : "championnat"
-          }
-        },
-        {
-          "tool" : "chercher_match",
-          "arguments" : {
-            "competition" : "championnat"
-          }
-        },
-        {
-          "tool" : "chercher_match",
-          "arguments" : {
-            "competition" : "championnat"
-          }
-        },
-        {
-          "tool" : "chercher_match",
-          "arguments" : {
-            "competition" : "championnat"
-          }
+      "choices" : [ {
+        "tool" : "search_match",
+        "arguments" : {
+          "competition" : "league"
         }
-      ]
+      }, {
+        "tool" : "search_match",
+        "arguments" : {
+          "competition" : "league"
+        }
+      }, {
+        "tool" : "search_match",
+        "arguments" : {
+          "competition" : "league"
+        }
+      }, {
+        "tool" : "search_match",
+        "arguments" : {
+          "competition" : "league"
+        }
+      }, {
+        "tool" : "search_match",
+        "arguments" : {
+          "competition" : "league"
+        }
+      } ]
     }
   }
 }

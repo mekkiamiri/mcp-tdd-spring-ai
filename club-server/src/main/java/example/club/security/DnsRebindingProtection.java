@@ -1,4 +1,4 @@
-package exemple.club.securite;
+package example.club.security;
 
 import java.util.List;
 
@@ -10,11 +10,11 @@ import io.modelcontextprotocol.server.transport.DefaultServerTransportSecurityVa
 import io.modelcontextprotocol.server.transport.ServerHttpHeaderValidator;
 
 @Configuration(proxyBeanMethods = false)
-class ProtectionDnsRebinding {
+class DnsRebindingProtection {
 
     @Bean
-    ServerHttpHeaderValidator validateurEnTetes(@Value("${club.transport.origines}") List<String> origines,
-            @Value("${club.transport.hotes}") List<String> hotes) {
-        return DefaultServerTransportSecurityValidator.builder().allowedOrigins(origines).allowedHosts(hotes).build();
+    ServerHttpHeaderValidator headerValidator(@Value("${club.transport.origins}") List<String> origins,
+            @Value("${club.transport.hosts}") List<String> hosts) {
+        return DefaultServerTransportSecurityValidator.builder().allowedOrigins(origins).allowedHosts(hosts).build();
     }
 }

@@ -16,23 +16,23 @@ import io.modelcontextprotocol.modern.client.transport.HttpClientMcpTransport;
 
 public final class ClubMcp implements AutoCloseable {
 
-    private final SyncModernMcpToolCallbackProvider outils;
+    private final SyncModernMcpToolCallbackProvider tools;
 
-    private ClubMcp(SyncModernMcpToolCallbackProvider outils) {
-        this.outils = outils;
+    private ClubMcp(SyncModernMcpToolCallbackProvider tools) {
+        this.tools = tools;
     }
 
-    public static ClubMcp connecter(String url) {
+    public static ClubMcp connect(String url) {
         McpSyncClient client = McpClient.sync(HttpClientMcpTransport.builder(URI.create(url)).build()).build();
-        McpModernConnectionInfo connexion = new McpModernConnectionInfo("club",
-                McpSchema.Implementation.builder("agent-club", "0.1.0").build());
+        McpModernConnectionInfo connection = new McpModernConnectionInfo("club",
+                McpSchema.Implementation.builder("club-agent", "0.1.0").build());
         return new ClubMcp(SyncModernMcpToolCallbackProvider.builder()
-                .connection(SyncModernMcpConnection.shared(connexion, client))
+                .connection(SyncModernMcpConnection.shared(connection, client))
                 .toolNamePrefixGenerator(McpModernToolNamePrefixGenerator.noPrefix()).build());
     }
 
-    public List<ToolCallback> outils() {
-        return List.of(outils.getToolCallbacks());
+    public List<ToolCallback> tools() {
+        return List.of(tools.getToolCallbacks());
     }
 
     @Override

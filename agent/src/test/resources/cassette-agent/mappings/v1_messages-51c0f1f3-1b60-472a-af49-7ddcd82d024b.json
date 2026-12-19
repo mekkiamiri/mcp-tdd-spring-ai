@@ -1,0 +1,23 @@
+{
+  "id" : "51c0f1f3-1b60-472a-af49-7ddcd82d024b",
+  "name" : "v1_messages",
+  "request" : {
+    "url" : "/v1/messages",
+    "method" : "POST",
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"max_tokens\":2048,\"messages\":[{\"content\":\"Hello, I have ticket B-2026-0071 for Saturday's league match, but I can't come. I'd like to exchange it for Sunday's match.\",\"role\":\"user\"}],\"model\":\"claude-haiku-5-5\",\"system\":\"You are the ticketing assistant of a football club. Handle the fan's request with the tools provided, without asking them any question.\",\"tools\":[{\"input_schema\":{\"type\":\"object\",\"properties\":{\"ticket_number\":{\"type\":\"string\",\"description\":\"Ticket number, for example B-2026-0042.\"},\"target_match\":{\"type\":\"string\",\"description\":\"Identifier of the desired match, for example M-07.\"}},\"required\":[\"ticket_number\",\"target_match\"]},\"name\":\"exchange_ticket\",\"description\":\"Exchanges a ticket for a seat at another match. Use when the fan wants to keep their seat but change the date.\"},{\"input_schema\":{\"type\":\"object\",\"properties\":{\"ticket_number\":{\"type\":\"string\",\"description\":\"Ticket number, for example B-2026-0042.\"}},\"required\":[\"ticket_number\"]},\"name\":\"refund_ticket\",\"description\":\"Refunds a purchased ticket. Use when the fan wants to return their ticket or can no longer come to the match.\"},{\"input_schema\":{\"type\":\"object\",\"properties\":{\"competition\":{\"type\":\"string\",\"description\":\"Competition: league or cup.\"}},\"required\":[\"competition\"]},\"name\":\"search_match\",\"description\":\"Searches the club's upcoming home matches in a competition, with the date and remaining seats.\"}]}",
+      "ignoreArrayOrder" : false,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "body" : "{\"model\":\"claude-haiku-5-5\",\"id\":\"msg_cassette_51c0f1f3-1b60-472a-af49-7ddcd82d024b\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAQSvAUKEggkEAIYAjgBQgh0aGlua2luZxIMeVAaCCwFLSoW7faGGgycH6v9Uxe3ZKdqzQoiMIrf++WD2Z+ZNwMSkeUwrQy8gg1oidFLDUdr7+7f8bIKziyui/fj8UzRdKwCNljriCrXBOwclOjInugILJBermj7SvmXYtGvgfn27ix0m0pJlXk96RkxyXVnghDJBtOfdeLKRxxY47aquUw4cmswzOBJTGCvjEBJpBWbX9Sr2U0oOVryoQaBdZzvjbpUmg2J923AKG4T3BO3dZjysvLGvXx1a9OSSvKUGaaDToXV70pQtg2LLocKVbEYMstkb9gSWAzEK5hgmkS3+onfd/INRXbis7L/5Aii48ZwWAWbe2qCuAPcRAkgYvjQF5cTQ22JZb00paC9yD8zFWJdIAhF0+j3EaZ5V+6KZLRgcqJI1kip9VVepl3A+8unDvzOuUxLBju6MaBYTTtwshgSeuAr00YwHSMQfluTvGQNPshK6saMg8g3ziFdmBWKrbIYwYbY5zqEWSWWDvyeIM2JNQDiqX29V71hRMjeoF6dZ0FKvXoiH0/kVsJz6c8AMTzavU0nhJBap79E2UGzeW89WDebuGnAuKkd9ncn2TeHiyshwR74cDDKpezE7ddsk+H+N3BsVrIn2CKVH+Hlbo74Ovs/cwkK6l5qz30DGoTKCjJP0020Sxu1DG1efBhCUNhJ5LDirjgDxZMV9OQM/SB/2cOM1WV0ji9HswFVl44npSucXNZ7T58ypQdop9xt9t3Sk34/hpVwDPQsHX8bo2uuxzQCQc0oBuQguboxOsfn1Ldv67RZP6643fAvzV557JyJFBtF+tCa4oif7fy8mk4G+vGg9J1myMo/XTvql+qAW38VhZhMEN1DrPq7VlF2fs5HrVND9LV+nUvRkul36oqvhWkuKgadi1s62TYNATjRGAE=\"},{\"type\":\"tool_use\",\"id\":\"toolu_vrtx_017L2JMno4SzEWQHm438FYqx\",\"name\":\"search_match\",\"input\":{\"competition\":\"league\"}}],\"container\":null,\"stop_reason\":\"tool_use\",\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":785,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":111,\"output_tokens_details\":{\"thinking_tokens\":62},\"speed\":\"standard\"}}",
+    "headers" : {
+      "Content-Type" : "application/json"
+    }
+  },
+  "uuid" : "51c0f1f3-1b60-472a-af49-7ddcd82d024b",
+  "persistent" : true,
+  "insertionIndex" : 3
+}
