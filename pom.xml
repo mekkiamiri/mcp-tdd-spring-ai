@@ -19,7 +19,7 @@
 
   <modules>
     <module>serveur-club</module>
-    <module>choix-outil</module>
+    <module>tool-choice</module>
     <module>tests-serveur</module>
     <module>agent</module>
   </modules>
@@ -50,7 +50,7 @@
       </dependency>
       <dependency>
         <groupId>io.github.mekkiamiri.mcptdd</groupId>
-        <artifactId>choix-outil</artifactId>
+        <artifactId>tool-choice</artifactId>
         <version>${project.version}</version>
       </dependency>
     </dependencies>

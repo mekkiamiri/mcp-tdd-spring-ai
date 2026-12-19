@@ -38,7 +38,7 @@ class CassettePerimeeTest {
 
             evenements.assertStatistics(s -> s.started(11).failed(11));
             evenements.assertThatEvents().haveExactly(1, event(test("le_supporter_malade_est_rembourse"),
-                    finishedWithFailure(message(m -> m.startsWith("cassette périmée pour « Je suis malade")))));
+                    finishedWithFailure(message(m -> m.startsWith("stale cassette for \"Je suis malade")))));
             assertThat(serveur.getBean(CompteurAppels.class).appelsOutil()).isZero();
         }
     }
@@ -46,9 +46,9 @@ class CassettePerimeeTest {
     static Events rejouer(ConfigurableApplicationContext serveur) {
         return EngineTestKit.engine("junit-jupiter")
                 .selectors(selectClass(ChoixOutilClubTest.class))
-                .configurationParameter("choix.serveur", Club.url(serveur) + "/mcp")
-                .configurationParameter("choix.mode", "rejeu")
-                .configurationParameter("choix.moteur", MoteurInterdit.class.getName())
+                .configurationParameter("toolchoice.server", Club.url(serveur) + "/mcp")
+                .configurationParameter("toolchoice.mode", "replay")
+                .configurationParameter("toolchoice.engine", MoteurInterdit.class.getName())
                 .execute().testEvents();
     }
 }

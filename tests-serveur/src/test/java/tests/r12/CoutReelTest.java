@@ -15,7 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import exemple.club.ServeurMcpApplication;
-import io.github.mekkiamiri.choixoutil.modele.Tarif;
+import io.github.mekkiamiri.toolchoice.model.Pricing;
 import io.modelcontextprotocol.modern.client.McpSyncClient;
 import tests.commun.Club;
 
@@ -37,7 +37,7 @@ class CoutReelTest {
                 .call(new Prompt(List.of(new SystemMessage(Club.SYSTEME), new UserMessage(Club.DEMANDE))));
 
         Usage usage = reponse.getMetadata().getUsage();
-        double cout = Tarif.pour(Club.modele()).cout(usage.getPromptTokens(), usage.getCompletionTokens());
+        double cout = Pricing.forModel(Club.modele()).cost(usage.getPromptTokens(), usage.getCompletionTokens());
         System.out.printf("R12 modele=%s entree=%d sortie=%d cout=%.6f $%n", Club.modele(), usage.getPromptTokens(),
                 usage.getCompletionTokens(), cout);
         assertThat(cout).isPositive().isLessThan(PLAFOND_PAR_APPEL);
