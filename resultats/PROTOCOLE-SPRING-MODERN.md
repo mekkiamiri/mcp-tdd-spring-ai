@@ -27,3 +27,7 @@ Et : 0 `tools/call` reçu par chacun des 4 jars ; rejeu v1 vert, v3, v1-neutre e
 
 ## Ce que la mesure ne dit pas
 Les mêmes limites que le protocole. En plus : un écart d'une ou deux réponses sur 55 entre les deux transports peut venir du tirage du modèle (N = 5), pas du transport ; un seul passage par case ne permet pas de les séparer.
+
+## Ajout du 19/12/2026, 13 h 20, avant la reprise des passages
+- Une première série a démarré à 12 h 55 sur Spring Boot 4.1.3, puis a été **interrompue** à 13 h 03 pour monter d'abord aux versions finales (décision de l'auteur) : v1 Haiku et Sonnet, v3 Haiku et Sonnet et le rejeu v1 et v3 étaient finis, v1-neutre Haiku coupé au 12e appel. Ces fichiers sont gardés tels quels dans `20261219-modern/interrompu-boot-4.1.3/`, pour transparence ; ils n'entrent pas dans le tableau.
+- Les passages repris tournent sur Spring Boot 4.2.1, Spring AI 2.1.1, SDK MCP 2.2.1 (commit `0dcc9d4`), catalogue en français, inchangé. Le reste de l'avenant ne change pas, prédiction comprise.
