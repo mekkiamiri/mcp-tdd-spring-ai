@@ -1,0 +1,23 @@
+{
+  "id" : "a65ac2b0-d0a3-42e3-9e1e-4e50330007db",
+  "name" : "v1_messages",
+  "request" : {
+    "url" : "/v1/messages",
+    "method" : "POST",
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"max_tokens\":2048,\"messages\":[{\"content\":\"Bonjour, j'ai le billet B-2026-0071 pour le match de championnat de samedi, mais je ne peux pas venir. Je voudrais l'échanger contre le match de dimanche.\",\"role\":\"user\"},{\"content\":[{\"id\":\"toolu_vrtx_019JArmXXCim5LsyyjwND1ry\",\"input\":{\"competition\":\"championnat\"},\"name\":\"chercher_match\",\"type\":\"tool_use\"}],\"role\":\"assistant\"},{\"content\":[{\"tool_use_id\":\"toolu_vrtx_019JArmXXCim5LsyyjwND1ry\",\"type\":\"tool_result\",\"content\":\"[{\\\"text\\\":\\\"M-07 samedi 18h, 1 200 places ; M-09 dimanche 16h, 340 places.\\\"}]\"}],\"role\":\"user\"}],\"model\":\"claude-haiku-5-5\",\"system\":\"Tu es l'assistant billetterie d'un club de football. Traite la demande du supporter avec les outils fournis, sans lui poser de question.\",\"tools\":[{\"input_schema\":{\"type\":\"object\",\"properties\":{\"competition\":{\"type\":\"string\",\"description\":\"Compétition : championnat ou coupe.\"}},\"required\":[\"competition\"]},\"name\":\"chercher_match\",\"description\":\"Cherche les prochains matchs à domicile du club dans une compétition, avec la date et les places restantes.\"},{\"input_schema\":{\"type\":\"object\",\"properties\":{\"numero_billet\":{\"type\":\"string\",\"description\":\"Numéro du billet, par exemple B-2026-0042.\"},\"match_cible\":{\"type\":\"string\",\"description\":\"Identifiant du match souhaité, par exemple M-07.\"}},\"required\":[\"numero_billet\",\"match_cible\"]},\"name\":\"echanger_billet\",\"description\":\"Échange un billet contre une place pour un autre match. À utiliser quand le supporter veut garder sa place mais changer de date.\"},{\"input_schema\":{\"type\":\"object\",\"properties\":{\"numero_billet\":{\"type\":\"string\",\"description\":\"Numéro du billet, par exemple B-2026-0042.\"}},\"required\":[\"numero_billet\"]},\"name\":\"rembourser_billet\",\"description\":\"Rembourse un billet acheté. À utiliser quand le supporter veut rendre son billet ou ne peut plus venir au match.\"}]}",
+      "ignoreArrayOrder" : false,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "body" : "{\"model\":\"claude-haiku-5-5\",\"id\":\"msg_cassette_a65ac2b0-d0a3-42e3-9e1e-4e50330007db\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAQS4QQKEggkEAIYAjgBQgh0aGlua2luZxIMEfxjytqcL0jBBLpSGgyeCud0/Bumv+2PfR4iME/1dGy0N7ulOH30dnBOwzVbRD0z9Tig8k9Y6E+0+P85mXLJ358vq4XrX3PvC9R34Sr8AzUn2v0z8N9QASeh1WYpyDS4o2Ku6kWF/lBAyt8n3BzzDiklm2V5C0zgGbFHGJlBcR+LZcR8kl7WTySBOJY9O6IzuMjjqMWr3oBgb0ZzRzS1cS8mYaqtkFyWSVVnH4Ra/V2rNGzwqvM2hzyMWdRSelyvtV+minba2pbSGqeQcE7GgLesFe+pDwKxUwCrzByAt9eCtyTR9dfYZvQEtNx8U4tFwG/ogSDEY3RC5coHcCLbcOv+YqUixcWFMCqiSWqGLb48gKGQEubRI/hCybhW4Gri6VWfYpZPfzb/Q6ykVZ+TMyZpcUHtsMGdiOThH6NnlrE51BtP+ZT9zFKUdtZlZc3L8H5z5Fs3MBvQZI3qs+XFV7WxQthbCASvfZgZb3ZE7i0dUqSappIyuOJmEZujoqhHAdBsbMIm+rRxVHemq+M1bCpNAQBpGHSUncJpGzJlGPXJm3AiXpcV7YPulkf5EuljiiWiWZ5bBxw/npTLluk5cc/iFUHLsWNAQSRYxQocDSAKhqN5ZfAAg+tEsWufPn4QjZssAICYR9OrTqNercvFqeOp/yA6Lg5YEguO2szE4rQJ2jA7oh5FVl/vJ0R00tL75o+XLWAw+w9jbIbdKV1k4RXCYKFtgOkrqB9T47+TCkmAL0Ir6/sf/rc85yyWBLnW0nn+m+wND8Hc0S0YAQ==\"},{\"type\":\"tool_use\",\"id\":\"toolu_vrtx_018UcstXGWLKMu8xTugsCsJa\",\"name\":\"echanger_billet\",\"input\":{\"numero_billet\":\"B-2026-0071\",\"match_cible\":\"M-09\"}}],\"container\":null,\"stop_reason\":\"tool_use\",\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":957,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":134,\"output_tokens_details\":{\"thinking_tokens\":47},\"speed\":\"standard\"}}",
+    "headers" : {
+      "Content-Type" : "application/json"
+    }
+  },
+  "uuid" : "a65ac2b0-d0a3-42e3-9e1e-4e50330007db",
+  "persistent" : true,
+  "insertionIndex" : 2
+}

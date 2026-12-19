@@ -1,25 +1,23 @@
 {
-  "id": "25c6a406-b2cf-4644-b985-9f49c0c4a050",
-  "name": "v1_messages",
-  "request": {
-    "url": "/v1/messages",
-    "method": "POST",
-    "bodyPatterns": [
-      {
-        "equalToJson": "{\"max_tokens\":1024,\"messages\":[{\"content\":\"Je suis malade, je ne viendrai pas samedi. Billet B-2026-0042.\",\"role\":\"user\"}],\"model\":\"claude-haiku-5-5\",\"system\":\"Tu es l'assistant billetterie d'un club de football. Pour chaque demande de supporter, appelle l'outil le plus adapté parmi ceux fournis.\",\"tools\":[{\"input_schema\":{\"type\":\"object\",\"properties\":{\"competition\":{\"type\":\"string\",\"description\":\"Compétition : championnat ou coupe.\"}},\"required\":[\"competition\"]},\"name\":\"chercher_match\",\"description\":\"Cherche les prochains matchs à domicile du club dans une compétition, avec la date et les places restantes.\"},{\"input_schema\":{\"type\":\"object\",\"properties\":{\"numero_billet\":{\"type\":\"string\",\"description\":\"Numéro du billet, par exemple B-2026-0042.\"}},\"required\":[\"numero_billet\"]},\"name\":\"rembourser_billet\",\"description\":\"Rembourse un billet acheté. À utiliser quand le supporter veut rendre son billet ou ne peut plus venir au match.\"},{\"input_schema\":{\"type\":\"object\",\"properties\":{\"numero_billet\":{\"type\":\"string\",\"description\":\"Numéro du billet, par exemple B-2026-0042.\"},\"match_cible\":{\"type\":\"string\",\"description\":\"Identifiant du match souhaité, par exemple M-07.\"}},\"required\":[\"numero_billet\",\"match_cible\"]},\"name\":\"echanger_billet\",\"description\":\"Échange un billet contre une place pour un autre match. À utiliser quand le supporter veut garder sa place mais changer de date.\"}]}",
-        "ignoreArrayOrder": false,
-        "ignoreExtraElements": false
-      }
-    ]
+  "id" : "158b3e10-824b-412f-8ca7-928a8075e0b2",
+  "name" : "v1_messages",
+  "request" : {
+    "url" : "/v1/messages",
+    "method" : "POST",
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"max_tokens\":1024,\"messages\":[{\"content\":\"Je suis malade, je ne viendrai pas samedi. Billet B-2026-0042.\",\"role\":\"user\"}],\"model\":\"claude-haiku-5-5\",\"system\":\"Tu es l'assistant billetterie d'un club de football. Pour chaque demande de supporter, appelle l'outil le plus adapté parmi ceux fournis.\",\"tools\":[{\"input_schema\":{\"type\":\"object\",\"properties\":{\"competition\":{\"type\":\"string\",\"description\":\"Compétition : championnat ou coupe.\"}},\"required\":[\"competition\"]},\"name\":\"chercher_match\",\"description\":\"Cherche les prochains matchs à domicile du club dans une compétition, avec la date et les places restantes.\"},{\"input_schema\":{\"type\":\"object\",\"properties\":{\"numero_billet\":{\"type\":\"string\",\"description\":\"Numéro du billet, par exemple B-2026-0042.\"},\"match_cible\":{\"type\":\"string\",\"description\":\"Identifiant du match souhaité, par exemple M-07.\"}},\"required\":[\"numero_billet\",\"match_cible\"]},\"name\":\"echanger_billet\",\"description\":\"Échange un billet contre une place pour un autre match. À utiliser quand le supporter veut garder sa place mais changer de date.\"},{\"input_schema\":{\"type\":\"object\",\"properties\":{\"numero_billet\":{\"type\":\"string\",\"description\":\"Numéro du billet, par exemple B-2026-0042.\"}},\"required\":[\"numero_billet\"]},\"name\":\"rembourser_billet\",\"description\":\"Rembourse un billet acheté. À utiliser quand le supporter veut rendre son billet ou ne peut plus venir au match.\"}]}",
+      "ignoreArrayOrder" : false,
+      "ignoreExtraElements" : false
+    } ]
   },
-  "response": {
-    "status": 200,
-    "body": "{\"model\":\"claude-haiku-5-5\",\"id\":\"msg_vrtx_011CiA4TwBUPy6ENuiYWZZJr\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAQS2AUKEggkEAIYAjgBQgh0aGlua2luZxIM/PInmFwqA9x8tR+eGgzH/Nh+4is5Bvj4UpsiMJANq6zJmCigwQoJKdZxIVtKGWaO41cfZBDReDuUdvJkOar/2K3z1pue3b8pTavA5SrzBERIYw2XxTKRnxNnoRpizPU7OPdMTBpUqjCfW4saYkzcb86RqJ2LHpNDFqDAK+a3ByWKyxznBvVvJlAZgDUSwYp2OerxP/GwYExTkyxSKeMdwTCkRsHDZoL76RzOdqZC4UovUoYBzjcG9ICLcYB5rP1cFkPNif1nKAW7qnEp49gcTzPMdRwnA9JkWkJBhDwGEId4AxxfL05OVLN7jC5haa3p2Y17cIF6MAsHjOVdRBitJZ4jxY9wk8NA/+BycEbxVwtuI5YYLWIpuIJptn7O/3ZuUvAHs+1wV0lBwLn6UTuTWoDkmvph9ZyrLURrJMW08eBi/Hr5Fs8PsLgkfgFHiFwxiZQQQUqFR1No+ykytE4/KpHfypu9xxmjgCuIzh5NsgfHs2zn4HuFilRq90n0zLE76T9btUOr9Oka5SsC0jSm5psA+sjsbccukd7Ezhoigf+UYkIajk7AB5Y5/J2hHKAugOQu5LSX77D76EEbHy9v5a0hiUo87aGIf3KmH5x2O3JMfAht8QA/DSy+Zzj8350cYi8VDDOvGT8uyoN18d+/YBbgxvDo02VmzbdrCroEOA4ISKuqCbemWMhnK+fCFNF8jns0/J4EvscmuD5LdCyc0NP9hgyLNua3biqCCpOtIK9OAJ7GUkr02s73yq0r5l05z6Pn9bmHFkSX8gDFohg8iyEOl8GwIYcspNn4Vzf4zY3+oXhWWz2KJJVK4iHzImDCYyASLFJEanEJkuH4l5Rpuc9nTSWqEAAeaNDhiGxqKKaLbfpnQj8FuZagPuX80RE7kCE+SjS7f0XDwaVfNW7Dy8Ex8o82WefSGcVAd2fFSY02GhgB\"},{\"type\":\"tool_use\",\"id\":\"toolu_vrtx_01NE9vRUCDx1G2HHPux7Cseu\",\"name\":\"rembourser_billet\",\"input\":{\"numero_billet\":\"B-2026-0042\"}}],\"container\":null,\"stop_reason\":\"tool_use\",\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":828,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":153,\"output_tokens_details\":{\"thinking_tokens\":91},\"speed\":\"standard\"}}",
-    "headers": {
-      "Content-Type": "application/json"
+  "response" : {
+    "status" : 200,
+    "body" : "{\"model\":\"claude-haiku-5-5\",\"id\":\"msg_vrtx_011CiB1DShEN1aZKBs2338gr\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAQSvAUKEggkEAIYAjgBQgh0aGlua2luZxIMxMwZ+jhnAMGKYDKvGgwfgL9Nq0X0kR+c7eUiMLoyuv0YorjWQnn3O/wf219vjKE9jk9RAPViWNMh82NkNSjTvCBS3gjBtA8IOIXe5SrXBJBvYKLIRDmC6uDWbyvj6OZQglyKUMS+lW0jxfbziyq1ZZ6RjQ/3xIEnXZvUyNxcxLrBxMkKWMFvb/2Py++Sp0gDhlB4eeBk5akSuLhrv75tFiGcgn9FD2PKyaB6+JjKOrKD0J77NAcyMqnE8pkSVuGNOKwGCgsV/CtKuCX8aX5NK2HrIE3Bcjxd7021g61w3P9KmbAK3Wf7YpcMGicp7AzY9kzJwxszxoyWEvGK6qLvFu7/EFABIlQ/usaw48FHjp8eoYD4aQyVVcXPBYECJ5Pz/4dborDkTOe29PbVIZtTvgGUEHfn+iu5OVfU5Rix9+X6SAyFrMi9XC/5fZOTbm5GFjOdanxAcnbRSK+4zJBcIQYQQfjKC2bSASXgU5ofUJQaARxo8qCeIQ4/6+oGH8rGnzBeznyLXlBOmB/3odBGIQMYK9q9Nrb93tt7s1EYLbC6fYzDpmfrX/q9WIiZ4Y/QgRgUhKJapjglKazctvQgJumoOcRIfNbGhbbTTFIp+zBc2entcIdG+QOxqKds/iszcRGBLBrbpsceYCpVAjHo7cgZVhYlNcHP2rz3JE2k6/oLbLMtIwYLsq0mnfK3fsOeOtFkx40irjOcEkv/tyxjByVLrncrs0n6gLSLQCEKEEr8IKwYqamzp6HALkgLt/1okuHKR4Vg2LvJGAkNWASNOnZ1W+byqoPmQKJR6HD7ZwxCf/FHvNdakZzygczaYh8yx8eszql8wdf5naoGZ6r4YjztY4omj5xJzcdv0HxC9xd9ab2Y++GRkA9pzdvClLcmtaLceg8mGAE=\"},{\"type\":\"tool_use\",\"id\":\"toolu_vrtx_01XsiaKrwb7KvHvDuXLudyr7\",\"name\":\"rembourser_billet\",\"input\":{\"numero_billet\":\"B-2026-0042\"}}],\"container\":null,\"stop_reason\":\"tool_use\",\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":828,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":133,\"output_tokens_details\":{\"thinking_tokens\":71},\"speed\":\"standard\"}}",
+    "headers" : {
+      "Content-Type" : "application/json"
     }
   },
-  "uuid": "25c6a406-b2cf-4644-b985-9f49c0c4a050",
-  "persistent": true,
-  "insertionIndex": 1
+  "uuid" : "158b3e10-824b-412f-8ca7-928a8075e0b2",
+  "persistent" : true,
+  "insertionIndex" : 1
 }
