@@ -1,0 +1,8 @@
+# Contrôle AOT léger sur la JVM, 19/12/2026, serveur en MODERN : ./mvnw -Pnative package -pl serveur-club puis java -Dspring.aot.enabled=true -jar ...-exec.jar
+INFO --- [billetterie-mcp] [           main] m.s.c.a.McpServerModernAutoConfiguration : Registered modern tools: 3
+INFO --- [billetterie-mcp] [           main] exemple.club.ServeurMcpApplication       : Started ServeurMcpApplication in 0.824 seconds (process running for 1.05)
+server/discover :
+{"jsonrpc":"2.0","id":0,"result":{"supportedVersions":["2026-07-28"],"capabilities":{"completions":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"ttlMs":0,"cacheScope":"private","resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"billetterie","version":"1.0.0"}}}}
+tools/call rembourser_billet B-2026-0042 (en-têtes Mcp-Method, Mcp-Name, MCP-Protocol-Version et _meta) :
+{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"Billet B-2026-0042 remboursé."}],"isError":false,"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"billetterie","version":"1.0.0"}}}}
+image native : non construite sur le poste (JVM seulement), construite en CI (pr.yml, job natif)

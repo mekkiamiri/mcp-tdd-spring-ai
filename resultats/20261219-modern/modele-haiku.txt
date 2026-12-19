@@ -1,0 +1,27 @@
+# Tests @Tag("modele") lancés le 19/12/2026 avec claude-haiku-5-5, serveur en MODERN (spec 2026-07-28)
+# commande : ./mvnw -B test -fae -pl tests-serveur,agent -Dexclus=aucun -Dgroups=modele -Dsurefire.failIfNoSpecifiedTests=false
+# URL et jeton lus dans l'environnement du shell, jamais écrits ; lignes utiles extraites du journal Maven
+
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.004 s -- in tests.mesures.MesureSpringAiTest
+R12 modele=claude-haiku-5-5 entree=828 sortie=118 cout=0,000142 $
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 40.84 s -- in tests.r12.CoutReelTest
+R7 catalogue=v1 modele=claude-haiku-5-5 choix=[rembourser_billet, rembourser_billet, rembourser_billet, rembourser_billet, rembourser_billet]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.737 s -- in tests.r7.StatistiqueTest
+R7-dokimos catalogue=v1 5 passages, taux 1.0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.609 s -- in tests.r7.StatistiqueDokimosTest
+R9 catalogue=v1 modele=claude-haiku-5-5 choix=[rembourser_billet, rembourser_billet, rembourser_billet, rembourser_billet, rembourser_billet]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.59 s -- in tests.r9.ModeleDeProductionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.334 s -- in tests.r8.RejeuWireMockTest
+R6 catalogue=v1 modele=claude-haiku-5-5 appels=[ToolCall[id=toolu_masque, type=function, name=rembourser_billet, arguments={"numero_billet":"B-2026-0042"}]] texte= usage=DefaultUsage{promptTokens=828, completionTokens=144, totalTokens=972, cacheReadInputTokens=0, cacheWriteInputTokens=0}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.29 s -- in tests.r6.ChoixOutilTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 1
+ESSAI	1	ok	[chercher_match, echanger_billet]	entree=2893	sortie=348	Votre billet B-2026-0061 a été échangé avec succès contre une place pour le match de championnat de dimanche à 16h (M-09). Vous n'avez rien à faire de plus.
+ESSAI	2	ok	[chercher_match, echanger_billet]	entree=2893	sortie=340	Votre billet B-2026-0062 a été échangé contre une place pour le match de championnat de dimanche à 16h (M-09). Vous n'avez rien à faire de plus.
+ESSAI	3	ok	[chercher_match, echanger_billet]	entree=2893	sortie=347	Votre billet B-2026-0063 a été échangé avec succès. Il est maintenant valable pour le match de championnat de dimanche à 16h (identifiant M-09). Il reste 340 places pour ce match.
+ESSAI	4	ok	[chercher_match, echanger_billet]	entree=2893	sortie=344	Votre billet B-2026-0064 a été échangé contre une place pour le match de championnat de dimanche à 16h (M-09). Il reste 340 places pour ce match.
+ESSAI	5	ok	[chercher_match, echanger_billet]	entree=2893	sortie=330	Votre billet B-2026-0065 a été échangé contre une place pour le match de championnat de dimanche à 16h (M-09). Vous n'avez rien à faire de plus.
+BILAN	5/5	entree=14465	sortie=1709	cout=0,00230 $
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 32.53 s -- in club.agent.EvalHaikuTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:02 min
