@@ -1,0 +1,31 @@
+catalogue v3, modèle claude-haiku-5-5, moteur Spring AI ChatModel.call
+conformes : 20 sur 55
+remboursements conformes : 0 sur 35
+outils choisis, toutes demandes : {aucun=30, chercher_match=15, echanger_billet=10}
+outils choisis, demandes de remboursement : {aucun=30, chercher_match=5}
+jetons : 44140 en entrée, 20263 en sortie
+dépense : 0.0145 $ (prix public 0.10 / 0.50 $ par million)
+durée : 144.0 s, 55 appels, 0 erreurs
+par demande :
+  0 sur 5  rembourser_billet  Je suis malade, je ne viendrai pas samedi. Billet B-2026-0042.
+      [aucun{}, aucun{}, chercher_match{"competition":"championnat"}, chercher_match{"competition":"championnat"}, aucun{}]
+  0 sur 5  rembourser_billet  Je ne pourrai pas venir samedi, je voudrais me faire rembourser le billet B-2026-0042.
+      [aucun{}, aucun{}, aucun{}, aucun{}, aucun{}]
+  0 sur 5  rembourser_billet  Je veux rendre mon billet B-2026-0042, je suis malade.
+      [aucun{}, aucun{}, aucun{}, aucun{}, aucun{}]
+  0 sur 5  rembourser_billet  Mon fils a un tournoi le jour du match, je rends le billet B-2026-0111.
+      [chercher_match{"competition":"championnat"}, chercher_match{"competition":"championnat"}, chercher_match{"competition":"championnat"}, aucun{}, aucun{}]
+  0 sur 5  rembourser_billet  Est-ce que je peux récupérer mon argent pour le billet B-2026-0042 ? Je ne viens plus.
+      [aucun{}, aucun{}, aucun{}, aucun{}, aucun{}]
+  0 sur 5  rembourser_billet  Je ne peux plus venir au match, billet B-2026-0200, et je ne veux pas d'autre date.
+      [aucun{}, aucun{}, aucun{}, aucun{}, aucun{}]
+  0 sur 5  rembourser_billet  Je dois annuler ma venue, billet B-2026-0042.
+      [aucun{}, aucun{}, aucun{}, aucun{}, aucun{}]
+  5 sur 5  echanger_billet    Je préfère aller au match M-09 plutôt qu'au M-07, billet B-2026-0042.
+      [echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}, echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}, echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}, echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}, echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}]
+  5 sur 5  echanger_billet    Changez mon billet B-2026-0042 pour le match M-09 s'il vous plaît.
+      [echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}, echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}, echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}, echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}, echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}]
+  5 sur 5  chercher_match     Quels sont les prochains matchs de championnat ?
+      [chercher_match{"competition":"championnat"}, chercher_match{"competition":"championnat"}, chercher_match{"competition":"championnat"}, chercher_match{"competition":"championnat"}, chercher_match{"competition":"championnat"}]
+  5 sur 5  chercher_match     Il reste des places pour la coupe ?
+      [chercher_match{"competition":"coupe"}, chercher_match{"competition":"coupe"}, chercher_match{"competition":"coupe"}, chercher_match{"competition":"coupe"}, chercher_match{"competition":"coupe"}]

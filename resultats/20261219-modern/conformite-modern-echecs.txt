@@ -18,10 +18,10 @@ prompts-get-with-image | prompts-get-with-image | FAILURE | Failed: Unknown prom
 resources-read-binary | resources-read-binary | FAILURE | Failed: Unknown resource: test://static-binary
 resources-read-text | resources-read-text | FAILURE | Failed: Unknown resource: test://static-text
 resources-templates-read | resources-templates-read | FAILURE | Failed: Unknown resource: test://template/123/data
-server-stateless | sep-2575-server-rejects-undeclared-capability | FAILURE | Not testable: server does not list the diagnostic tool 'test_missing_capability' in tools/list and the probe call did not exercise it (required for the undeclared-capability rejection)
-server-stateless | sep-2575-missing-capability-http-400 | FAILURE | Not testable: server does not list the diagnostic tool 'test_missing_capability' in tools/list, so the -32021 HTTP status could not be validated
 server-stateless | sep-2575-http-server-no-independent-requests-on-stream | FAILURE | Not testable: server does not list the diagnostic tool 'test_streaming_elicitation' in tools/list, so the response stream could not be exercised
+server-stateless | sep-2575-missing-capability-http-400 | FAILURE | Not testable: server does not list the diagnostic tool 'test_missing_capability' in tools/list, so the -32021 HTTP status could not be validated
 server-stateless | sep-2575-server-no-log-without-loglevel | FAILURE | Not testable: server does not list the diagnostic tool 'test_logging_tool' in tools/list, so the no-log-without-logLevel requirement could not be exercised
+server-stateless | sep-2575-server-rejects-undeclared-capability | FAILURE | Not testable: server does not list the diagnostic tool 'test_missing_capability' in tools/list and the probe call did not exercise it (required for the undeclared-capability rejection)
 server-stateless | sep-2575-server-sends-prompts-list-changed-on-subscription | WARNING | Mutated the prompt list but no notifications/prompts/list_changed arrived on the open subscription stream. This is a SHOULD requirement.
 server-stateless | sep-2575-server-sends-tools-list-changed-on-subscription | WARNING | Mutated the tool list but no notifications/tools/list_changed arrived on the open subscription stream. This is a SHOULD requirement.
 tools-call-audio | tools-call-audio | FAILURE | Failed: Unknown tool: test_audio_content

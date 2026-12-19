@@ -1,0 +1,15 @@
+# Temps et nombre de tests par classe, rapports surefire du ./mvnw -B verify du 19/12/2026 (copie temporaire du dépôt au commit daf78c3, Spring Boot 4.2.1, serveur en MODERN) : 180 tests verts, 1 min 05
+club.agent.AgentGrapheTest                   1 tests, 0 rouge(s), 2.152 s
+club.agent.NoeudOutilsTest                   3 tests, 0 rouge(s), 0.006 s
+club.agent.RejeuAgentTest                    2 tests, 0 rouge(s), 6.231 s
+tests.r1.BilletterieTest                     9 tests, 0 rouge(s), 0.007 s
+tests.r10.AudienceParDefautTest              1 tests, 0 rouge(s), 0.077 s
+tests.r10.SecuriteOAuth2Test                 8 tests, 0 rouge(s), 0.346 s
+tests.r12.CoutTest                           3 tests, 0 rouge(s), 0.038 s
+tests.r2.EnregistrementTest                  3 tests, 0 rouge(s), 0.102 s
+tests.r3.AppelTest                           3 tests, 0 rouge(s), 6.331 s
+tests.r4.ProtectionDnsRebindingTest          4 tests, 0 rouge(s), 0.078 s
+tests.r5.ApprobationToolsListTest            8 tests, 0 rouge(s), 16.777 s
+tests.r7.ChoixOutilClubTest                 11 tests, 0 rouge(s), 4.004 s
+tests.r8.CassettePerimeeTest                 4 tests, 0 rouge(s), 8.675 s
+tests.r8.RejeuWireMockTest                   4 tests, 0 rouge(s), 9.504 s

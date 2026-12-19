@@ -1,0 +1,6 @@
+jar serveur-club, transport MODERN, catalogue v1-neutre, journal d'accès Tomcat (en-tête Mcp-Method de chaque requête)
+requêtes reçues sur /mcp : 26
+dont server/discover : 0
+dont tools/list : 26
+dont tools/call : 0
+codes HTTP :   26 200 

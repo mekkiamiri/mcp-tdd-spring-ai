@@ -2,78 +2,115 @@ Running active suite (37 scenarios) against http://localhost:47691/mcp
 
 
 === Running scenario: server-stateless ===
+Running client scenario 'server-stateless' against server: http://localhost:47691/mcp
 
 === Running scenario: completion-complete ===
+Running client scenario 'completion-complete' against server: http://localhost:47691/mcp
 
 === Running scenario: tools-list ===
+Running client scenario 'tools-list' against server: http://localhost:47691/mcp
 
 === Running scenario: tools-call-simple-text ===
+Running client scenario 'tools-call-simple-text' against server: http://localhost:47691/mcp
 
 === Running scenario: tools-call-image ===
+Running client scenario 'tools-call-image' against server: http://localhost:47691/mcp
 
 === Running scenario: tools-call-audio ===
+Running client scenario 'tools-call-audio' against server: http://localhost:47691/mcp
 
 === Running scenario: tools-call-embedded-resource ===
+Running client scenario 'tools-call-embedded-resource' against server: http://localhost:47691/mcp
 
 === Running scenario: tools-call-mixed-content ===
+Running client scenario 'tools-call-mixed-content' against server: http://localhost:47691/mcp
 
 === Running scenario: tools-call-error ===
+Running client scenario 'tools-call-error' against server: http://localhost:47691/mcp
 
 === Running scenario: tools-call-with-progress ===
+Running client scenario 'tools-call-with-progress' against server: http://localhost:47691/mcp
 
 === Running scenario: server-sse-multiple-streams ===
+Running client scenario 'server-sse-multiple-streams' against server: http://localhost:47691/mcp
 
 === Running scenario: resources-list ===
+Running client scenario 'resources-list' against server: http://localhost:47691/mcp
 
 === Running scenario: resources-read-text ===
+Running client scenario 'resources-read-text' against server: http://localhost:47691/mcp
 
 === Running scenario: resources-read-binary ===
+Running client scenario 'resources-read-binary' against server: http://localhost:47691/mcp
 
 === Running scenario: resources-templates-read ===
+Running client scenario 'resources-templates-read' against server: http://localhost:47691/mcp
 
 === Running scenario: sep-2164-resource-not-found ===
+Running client scenario 'sep-2164-resource-not-found' against server: http://localhost:47691/mcp
 
 === Running scenario: prompts-list ===
+Running client scenario 'prompts-list' against server: http://localhost:47691/mcp
 
 === Running scenario: prompts-get-simple ===
+Running client scenario 'prompts-get-simple' against server: http://localhost:47691/mcp
 
 === Running scenario: prompts-get-with-args ===
+Running client scenario 'prompts-get-with-args' against server: http://localhost:47691/mcp
 
 === Running scenario: prompts-get-embedded-resource ===
+Running client scenario 'prompts-get-embedded-resource' against server: http://localhost:47691/mcp
 
 === Running scenario: prompts-get-with-image ===
+Running client scenario 'prompts-get-with-image' against server: http://localhost:47691/mcp
 
 === Running scenario: dns-rebinding-protection ===
+Running client scenario 'dns-rebinding-protection' against server: http://localhost:47691/mcp
 
 === Running scenario: caching ===
+Running client scenario 'caching' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-basic-elicitation ===
+Running client scenario 'input-required-result-basic-elicitation' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-basic-sampling ===
+Running client scenario 'input-required-result-basic-sampling' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-basic-list-roots ===
+Running client scenario 'input-required-result-basic-list-roots' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-request-state ===
+Running client scenario 'input-required-result-request-state' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-multiple-input-requests ===
+Running client scenario 'input-required-result-multiple-input-requests' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-multi-round ===
+Running client scenario 'input-required-result-multi-round' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-missing-input-response ===
+Running client scenario 'input-required-result-missing-input-response' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-non-tool-request ===
+Running client scenario 'input-required-result-non-tool-request' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-result-type ===
+Running client scenario 'input-required-result-result-type' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-unsupported-methods ===
+Running client scenario 'input-required-result-unsupported-methods' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-tampered-state ===
+Running client scenario 'input-required-result-tampered-state' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-capability-check ===
+Running client scenario 'input-required-result-capability-check' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-ignore-extra-params ===
+Running client scenario 'input-required-result-ignore-extra-params' against server: http://localhost:47691/mcp
 
 === Running scenario: input-required-result-validate-input ===
+Running client scenario 'input-required-result-validate-input' against server: http://localhost:47691/mcp
 
 
 === SUMMARY ===

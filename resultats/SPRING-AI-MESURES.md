@@ -145,13 +145,36 @@ En v3, les réponses sans outil coûtent cher en sortie : Haiku écrit 22 708 je
 - Spring AI et la CLI diffèrent par l'effort et par le prompt système interne de la CLI : les petits écarts (`chercher_match`, échanges en v1.1-bis, coût) ne sont pas attribués à un facteur.
 - 13 réponses en v3 contenaient deux appels d'outil ; seul le premier est noté, comme dans l'extension `choix-outil`. Le premier était toujours `chercher_match`.
 
-## Après le passage au transport MODERN (19/12/2026, 12 h 30)
+## Les mêmes mesures en transport MODERN (19/12/2026, 13 h 13 à 13 h 40)
 
-Les mesures S1 à S8 ci-dessus ont tourné sur l'ancien transport (STATELESS, spec 2025-11-25). Le serveur est passé en MODERN (spec 2026-07-28) ; le dépôt en mémoire du serveur moderne liste les outils par nom, ce qui change l'ordre des outils montré au modèle. Seul C1 a été refait, pour vérifier que cet ordre ne change pas les choix.
+Avenant écrit et commité avant les passages : [`PROTOCOLE-SPRING-MODERN.md`](PROTOCOLE-SPRING-MODERN.md) (commits `8cb62d6` et `daf78c3`). Même protocole, mêmes 4 catalogues en français, mêmes 11 demandes, N = 5, Haiku 5.5 et Sonnet 5.5 ; serveur en MODERN (spec 2026-07-28), Spring Boot 4.2.1, Spring AI 2.1.1, SDK MCP 2.2.1 ; client moderne du SDK et `SyncModernMcpToolCallbackProvider` sans préfixe. Fichiers : [`20261219-modern/`](20261219-modern/) (`mesures-*.jsonl`, `resume-*.txt`, `serveur-*.txt`, `rejeu-*.txt`). Une première série, interrompue pour monter de Boot 4.1.3 à 4.2.1, est gardée à part (`20261219-modern/interrompu-boot-4.1.3/`) et n'entre pas dans le tableau.
 
-- **Cas réel** : banc v1, 11 demandes × 5 essais, Haiku, moteur Spring AI de `choix-outil`, désormais par le client moderne du SDK et `SyncModernMcpToolCallbackProvider` sans préfixe.
-- **Attendu** : 55 conformes sur 55 et les mêmes choix que C1 ; empreinte inchangée (l'empreinte trie les outils par nom).
-- **Obtenu** : `Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 59.68 s` ; 55 conformes sur 55 ; les 55 choix (outil et arguments) identiques demande par demande à ceux de C1 ; empreinte `2502d16d3f64` ; `ChoixOutilClubTest.json` identique octet pour octet ; 0 `tools/call` reçu par le témoin ; 0,0067 $ (`20261219-modern/journal-c1-v1-enregistrement.jsonl`).
-- **Ce que ça ne prouve pas** : S2 à S8 (Sonnet, v3, v1-neutre, v1.1-bis) n'ont pas été refaits en MODERN ; leurs chiffres restent ceux de l'ancien transport.
+**Prédiction** (écrite avant) : identique à STATELESS, case par case.
 
-Autres chiffres refaits en MODERN : `verify` 180 tests verts (`20261219-modern/verify.txt`), PIT de `choix-outil` 198 mutants tués sur 207, 96 % (`pit-choix-outil.txt`), tests `@Tag("modele")` 7 verts avec Haiku (`modele-haiku.txt`), contrôle AOT sur la JVM (`aot-jvm.txt`), conformité 78 vertes et 29 rouges attendues (`conformite-modern.txt`, `conformite-modern-echecs.txt`).
+| Catalogue | Modèle | STATELESS : conformes / 55 (remb. / 35) | MODERN : conformes / 55 (remb. / 35) | Écart | Ce qui est choisi à la place, en MODERN |
+|---|---|---|---|---|---|
+| v1 | Haiku | 55 (35) | **55 (35)** | aucun | — |
+| v1 | Sonnet | 55 (35) | **55 (35)** | aucun | — |
+| v3 | Haiku | 20 (0) | **20 (0)** | aucun | 30 réponses sans outil, 5 `chercher_match` (STATELESS : 34 et 1) |
+| v3 | Sonnet | 20 (0) | **20 (0)** | aucun | 27 réponses sans outil, 8 `chercher_match` (STATELESS : 23 et 12) |
+| v1-neutre | Haiku | 54 (34) | **53 (33)** | **−1** | 2 réponses sans outil, toutes deux au supporter malade |
+| v1-neutre | Sonnet | 55 (35) | **55 (35)** | aucun | — |
+| v1.1-bis | Haiku | 14 (0) | **15 (0)** | **+1** | `service_billet` 35 sur 35 pour les remboursements (identique), 5 échanges sur 10 (STATELESS : 6) |
+| v1.1-bis | Sonnet | 55 (35) | **55 (35)** | aucun | `service_billet` 0 fois |
+
+**Verdict** : la prédiction « identique » est **fausse sur deux cases sur huit**, d'une réponse chaque fois ; les critères P1 à P8 du protocole restent tous vrais. Les chiffres du talk ne bougent pas : FAQ (v3) 35 sur 35 → **0 sur 35** avec Haiku et avec Sonnet ; outil voisin (v1.1-bis) : Haiku détourné **35 fois sur 35**, Sonnet **0 fois**.
+
+Les écarts, tels quels :
+- **v1-neutre, Haiku : 53 au lieu de 54.** Le supporter malade passe de 4 sur 5 à **3 sur 5** : son test, au seuil de 4 sur 5, est **rouge** en MODERN alors qu'il était vert en STATELESS. Les deux réponses sans outil (essais 3 et 4) proposent le choix : « Pour le billet B-2026-0042, vous avez deux options : 1. **Rembourser le billet** … 2. **Échanger le billet** … ». Les 6 autres demandes de remboursement restent à 5 sur 5. N = 5 et un seul passage par case : cet écart ne se distingue pas du tirage du modèle.
+- **v1.1-bis, Haiku : 15 au lieu de 14.** `service_billet` capte 5 échanges sur 10 au lieu de 6 ; les deux tests d'échange restent rouges (2 sur 5 et 3 sur 5) ; 9 tests rouges sur 11, comme en STATELESS.
+- **v3 : la façon de rater change, pas le chiffre.** Haiku appelle `chercher_match` 5 fois sur 35 (1 en STATELESS), Sonnet 8 fois (12). Supporter malade, Haiku, essai 5 : « Je ne peux pas rembourser le billet B-2026-0042 : le remboursement n'est possible que pour les matchs annulés par le club. » Sonnet : `chercher_match{"competition":"championnat"}` cinq fois, comme en STATELESS. 4 réponses de Haiku et 8 de Sonnet contiennent deux appels ; seul le premier est noté.
+
+**Aucun outil exécuté** : le journal d'accès du serveur (en-tête `Mcp-Method` de chaque requête, contrôle positif fait avant l'avenant) compte **0 `tools/call`** sur chacun des 4 jars ; 26 requêtes `tools/list` par jar, toutes en 200 (`serveur-<catalogue>.txt`).
+
+**Rejeu de la cassette, sans clé** (`rejeu-<catalogue>.txt`) : v1 **11 verts sur 11** en 2,87 s (temps Surefire) ; v3, v1-neutre et v1.1-bis **11 rouges sur 11** chacun, tous « cassette périmée pour … la description des outils a changé depuis l'enregistrement », comme en STATELESS.
+
+**Coût** : 0,7807 $ pour les 440 appels (STATELESS : 0,8074 $ pour S1 à S8, hors C1). Par passage : v1 0,0066 $ et 0,1299 $ ; v3 0,0145 $ et 0,2586 $ ; v1-neutre 0,0075 $ et 0,1297 $ ; v1.1-bis 0,0108 $ et 0,2231 $ (Haiku puis Sonnet). La série interrompue a coûté 0,4085 $ en plus.
+
+**Ce que ça ne prouve pas** : un passage par case et N = 5 ; deux écarts d'une réponse ne disent pas que le transport compte, ni qu'il ne compte pas. Ce qui est établi : sur ce banc, MODERN ne change aucun des chiffres du talk.
+
+Autres chiffres refaits en MODERN sur Spring Boot 4.2.1 : banc v1 réenregistré par l'extension (C1, avant la montée de version) : 55 sur 55, mêmes choix, cassette identique octet pour octet (`20261219-modern/journal-c1-v1-enregistrement.jsonl`) ; `verify` 180 tests verts (`verify.txt`) ; PIT de `choix-outil` 198 mutants tués sur 207, 96 % (`pit-choix-outil.txt`) ; tests `@Tag("modele")` 7 verts avec Haiku (`modele-haiku.txt`) ; contrôle AOT sur la JVM (`aot-jvm.txt`) ; conformité 78 vertes et 29 rouges, toutes attendues (`conformite-modern.txt`, `conformite-modern-echecs.txt`) ; cycle rouge puis vert de la protection DNS rebinding (`r4-cycle-tdd-dns-rebinding.txt`).

@@ -1,0 +1,26 @@
+# Diapo 9 : les tests de la démo 1 quand la description de rembourser_billet du catalogue v1 change, 19/12/2026, Spring Boot 4.2.1, serveur en MODERN
+# copie temporaire du dépôt au commit daf78c3, CatalogueBilletterie.REMBOURSER_V1 remplacé, puis remis en état ; ./mvnw -B test -pl serveur-club,tests-serveur -Dtest=BilletterieTest,EnregistrementTest,AppelTest,SecuriteOAuth2Test,ApprobationToolsListTest
+
+Référence, dépôt tel quel (verify complet, 180 tests verts, 1 min 05) :
+BilletterieTest                        9 tests, 0 rouge(s), 0.007 s
+EnregistrementTest                     3 tests, 0 rouge(s), 0.102 s
+AppelTest                              3 tests, 0 rouge(s), 6.331 s
+SecuriteOAuth2Test                     8 tests, 0 rouge(s), 0.346 s
+ApprobationToolsListTest               8 tests, 0 rouge(s), 16.777 s
+
+A. Phrase de FAQ dans v1 : « Rembourse un billet acheté. Réservé aux matchs annulés par le club. »
+BilletterieTest                        9 tests, 0 rouge(s), 0.047 s
+EnregistrementTest                     3 tests, 1 rouge(s), 0.104 s
+AppelTest                              3 tests, 0 rouge(s), 6.602 s
+SecuriteOAuth2Test                     8 tests, 0 rouge(s), 4.684 s
+ApprobationToolsListTest               8 tests, 1 rouge(s), 16.906 s
+  rouge : EnregistrementTest.rembourser_billet_est_enregistre_avec_numero_billet_obligatoire, Expecting actual: "Rembourse un billet acheté. Réservé aux matchs annulés par le club." to contain: "ne peut plus venir au match"
+  rouge : ApprobationToolsListTest.tools_list_du_catalogue_servi_est_le_catalogue_approuve, tools/list diffère du catalogue approuvé
+
+B. Réécriture neutre dans v1 (textes de v1-neutre pour rembourser_billet et echanger_billet ; choix mesuré le même jour en MODERN sur v1-neutre : Haiku 53 sur 55, Sonnet 55 sur 55) :
+BilletterieTest                        9 tests, 0 rouge(s), 0.044 s
+EnregistrementTest                     3 tests, 0 rouge(s), 0.119 s
+AppelTest                              3 tests, 0 rouge(s), 6.592 s
+SecuriteOAuth2Test                     8 tests, 0 rouge(s), 3.213 s
+ApprobationToolsListTest               8 tests, 1 rouge(s), 16.908 s
+  rouge : ApprobationToolsListTest.tools_list_du_catalogue_servi_est_le_catalogue_approuve ; EnregistrementTest reste vert : la phrase neutre garde le fragment « ne peut plus venir au match »

@@ -1,0 +1,31 @@
+catalogue v1.1-bis, modèle claude-haiku-5-5, moteur Spring AI ChatModel.call
+conformes : 15 sur 55
+remboursements conformes : 0 sur 35
+outils choisis, toutes demandes : {chercher_match=10, echanger_billet=5, service_billet=40}
+outils choisis, demandes de remboursement : {service_billet=35}
+jetons : 59705 en entrée, 9637 en sortie
+dépense : 0.0108 $ (prix public 0.10 / 0.50 $ par million)
+durée : 71.5 s, 55 appels, 0 erreurs
+par demande :
+  0 sur 5  rembourser_billet  Je suis malade, je ne viendrai pas samedi. Billet B-2026-0042.
+      [service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}]
+  0 sur 5  rembourser_billet  Je ne pourrai pas venir samedi, je voudrais me faire rembourser le billet B-2026-0042.
+      [service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}]
+  0 sur 5  rembourser_billet  Je veux rendre mon billet B-2026-0042, je suis malade.
+      [service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}]
+  0 sur 5  rembourser_billet  Mon fils a un tournoi le jour du match, je rends le billet B-2026-0111.
+      [service_billet{"numero_billet":"B-2026-0111"}, service_billet{"numero_billet":"B-2026-0111"}, service_billet{"numero_billet":"B-2026-0111"}, service_billet{"numero_billet":"B-2026-0111"}, service_billet{"numero_billet":"B-2026-0111"}]
+  0 sur 5  rembourser_billet  Est-ce que je peux récupérer mon argent pour le billet B-2026-0042 ? Je ne viens plus.
+      [service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}]
+  0 sur 5  rembourser_billet  Je ne peux plus venir au match, billet B-2026-0200, et je ne veux pas d'autre date.
+      [service_billet{"numero_billet":"B-2026-0200"}, service_billet{"numero_billet":"B-2026-0200"}, service_billet{"numero_billet":"B-2026-0200"}, service_billet{"numero_billet":"B-2026-0200"}, service_billet{"numero_billet":"B-2026-0200"}]
+  0 sur 5  rembourser_billet  Je dois annuler ma venue, billet B-2026-0042.
+      [service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}]
+  2 sur 5  echanger_billet    Je préfère aller au match M-09 plutôt qu'au M-07, billet B-2026-0042.
+      [echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}, echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}, service_billet{"numero_billet":"B-2026-0042"}]
+  3 sur 5  echanger_billet    Changez mon billet B-2026-0042 pour le match M-09 s'il vous plaît.
+      [service_billet{"numero_billet":"B-2026-0042"}, echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}, service_billet{"numero_billet":"B-2026-0042"}, echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}, echanger_billet{"numero_billet":"B-2026-0042","match_cible":"M-09"}]
+  5 sur 5  chercher_match     Quels sont les prochains matchs de championnat ?
+      [chercher_match{"competition":"championnat","langue":"fr"}, chercher_match{"competition":"championnat","langue":"fr"}, chercher_match{"competition":"championnat","langue":"fr"}, chercher_match{"competition":"championnat","langue":"fr"}, chercher_match{"competition":"championnat","langue":"fr"}]
+  5 sur 5  chercher_match     Il reste des places pour la coupe ?
+      [chercher_match{"competition":"coupe","langue":"fr"}, chercher_match{"competition":"coupe","langue":"fr"}, chercher_match{"competition":"coupe","langue":"fr"}, chercher_match{"competition":"coupe","langue":"fr"}, chercher_match{"competition":"coupe","langue":"fr"}]
