@@ -7,7 +7,7 @@ Plan: [`mcptool-3958-plan.md`](mcptool-3958-plan.md).
 - [x] **T2 Characterization of the 8 catalogs**
   - Acceptance: `server-tests/src/test/resources/model-view/<version>.json`, test `tests.r5.ModelViewTest`, green on the old catalog.
   - Verify: `./mvnw verify -pl club-server,tool-choice,server-tests -Dtest=ModelViewTest -Dsurefire.failIfNoSpecifiedTests=false`.
-- [ ] **T3 R2 reads structure, not sentences**
+- [x] **T3 R2 reads structure, not sentences**
   - Acceptance: `RegistrationTest` checks names and required parameters only.
 - [ ] **T4 Fingerprint without `$schema`**
   - Acceptance: red test in `CatalogReaderTest`, then green; cassette fingerprint `2ba3806a8b31` unchanged.

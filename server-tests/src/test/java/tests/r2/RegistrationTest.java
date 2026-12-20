@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,14 +36,20 @@ class RegistrationTest {
     }
 
     @Test
-    void refund_ticket_is_registered_with_a_required_ticket_number() {
-        McpSchema.Tool tool = client.listTools().list().tools().stream()
-                .filter(t -> t.name().equals("refund_ticket")).findFirst().orElseThrow();
+    void every_tool_is_registered_with_its_required_parameters() {
+        Map<String, McpSchema.Tool> tools = client.listTools().list().tools().stream()
+                .collect(Collectors.toMap(McpSchema.Tool::name, Function.identity()));
 
-        assertThat(tool.description()).contains("can no longer come to the match");
+        assertThat(tools).hasEntrySatisfying("refund_ticket", tool -> requires(tool, "ticket_number"))
+                .hasEntrySatisfying("exchange_ticket", tool -> requires(tool, "ticket_number", "target_match"))
+                .hasEntrySatisfying("search_match", tool -> requires(tool, "competition"));
+    }
+
+    static void requires(McpSchema.Tool tool, String... parameters) {
+        assertThat(tool.description()).isNotBlank();
         assertThat(tool.inputSchema()).extractingByKey("properties").asInstanceOf(InstanceOfAssertFactories.MAP)
-                .containsKey("ticket_number");
-        assertThat(tool.inputSchema()).containsEntry("required", List.of("ticket_number"));
+                .containsOnlyKeys((Object[]) parameters);
+        assertThat(tool.inputSchema()).containsEntry("required", List.of(parameters));
     }
 
     @Test
