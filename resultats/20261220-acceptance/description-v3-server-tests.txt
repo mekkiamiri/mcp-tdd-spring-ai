@@ -1,0 +1,10 @@
+# description de refund_ticket seule changée (description-v3.diff), 20/12/2026 : ./mvnw -B test -pl server-tests -Dtest=TicketOfficeTest,RegistrationTest,CallTest,OAuth2SecurityTest,ToolsListApprovalTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in tests.r1.TicketOfficeTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.272 s -- in tests.r10.OAuth2SecurityTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.724 s -- in tests.r3.CallTest
+[ERROR] Tests run: 8, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 17.05 s <<< FAILURE! -- in tests.r5.ToolsListApprovalTest
+[ERROR] tests.r5.ToolsListApprovalTest.tools_list_of_the_served_catalog_is_the_approved_catalog -- Time elapsed: 2.158 s <<< FAILURE!
+[tools/list differs from the approved catalog: compare target/received-catalog.json and src/test/resources/approved-catalog.json, then copy if the change is intended] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.139 s -- in tests.r2.RegistrationTest
+[ERROR]   ToolsListApprovalTest.tools_list_of_the_served_catalog_is_the_approved_catalog:31 [tools/list differs from the approved catalog: compare target/received-catalog.json and src/test/resources/approved-catalog.json, then copy if the change is intended] 
+[INFO] BUILD FAILURE

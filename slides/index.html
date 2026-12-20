@@ -3,72 +3,101 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TDD : la description d'un outil MCP est du code</title>
+<title>Crafters, le TDD à l'heure de MCP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="deck.css">
 <style>
-.scene{margin-top:40px}
-.scene .card h3{font-size:44px}
-.scene .card p{font-size:38px;line-height:1.3;margin-top:14px}
-.scene code,.ask code,.bilan code,.def code,.card code,.steps code,ul.points code,table.rank code{font-family:var(--font-mono);font-size:.86em;background:#e9e4d8;padding:0 6px}
-.ask{font-size:40px;line-height:1.35;margin-top:36px}
-.bilan{font-size:40px;line-height:1.35;margin-top:40px;color:var(--muted)}
-.bilan b{color:var(--ink)}
+.slide code{font-family:var(--font-mono);font-size:.86em;background:#e9e4d8;padding:0 6px}
+.slide pre code{background:none;padding:0;font-size:1em}
+.txt{font-size:44px;line-height:1.35;margin-top:40px;max-width:1650px}
+.txt + .txt{margin-top:26px}
+.tools{list-style:none;margin-top:26px}
+.tools li{font-size:42px;line-height:1.3;padding:16px 0;border-top:2px solid var(--rule)}
+.tools li:last-child{border-bottom:2px solid var(--rule)}
+.tools code{font-size:.9em;margin-right:18px}
+.tools span{color:var(--muted)}
+.diff{margin-top:36px;border:3px solid var(--ink);background:#fff;box-shadow:10px 10px 0 var(--ink);font-family:var(--font-mono);font-size:30px;line-height:1.5}
+.diff div{padding:14px 30px;white-space:pre-wrap}
+.diff .del{background:#f6dcd5}
+.diff .add{background:#d8ecdf}
+.diff b{display:inline-block;width:40px}
+.verdict{font-size:46px;font-weight:800;margin-top:46px}
+.pct{display:flex;align-items:baseline;gap:50px;margin-top:50px}
+.pct span{font-size:170px;font-weight:900;line-height:1}
+.pct .from{color:var(--green)}
+.pct .to{color:var(--red)}
+.pct i{font-style:normal;font-size:90px;color:var(--muted)}
+.legende{font-family:var(--font-mono);font-size:24px;color:var(--muted);margin-top:22px}
 .def{font-size:36px;line-height:1.35;margin-top:30px;padding:14px 26px;border-left:8px solid var(--ink);background:#fff}
-.big{font-size:64px;font-weight:900}
-.ba.hist .before .big{color:var(--green);text-decoration:none}
-.ba.hist .box.after{border-color:var(--red);box-shadow:10px 10px 0 var(--red)}
-.ba.hist .after .big{color:var(--red)}
-.ba.hist .box{padding:26px 38px}
-.ij{margin-top:34px;width:1700px;height:600px;background:#1e1f22;border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);display:grid;grid-template-columns:400px 1fr;grid-template-rows:54px 1fr 58px;font-family:var(--font-display);color:#bcbec4;overflow:hidden}
+.slot{position:relative;margin-top:30px;width:1700px;height:600px;border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);background:#1e1f22;overflow:hidden}
+.slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#1e1f22}
+.slot video:not([src]){display:none}
+.slot .badge{position:absolute;right:18px;top:12px;z-index:2;font-family:var(--font-mono);font-size:22px;background:var(--red);color:#fff;padding:4px 12px}
+.ij{width:100%;height:100%;display:grid;grid-template-columns:420px 1fr;grid-template-rows:54px 1fr 58px;font-family:var(--font-display);color:#bcbec4}
 .ij .bar{grid-column:1 / 3;background:#2b2d30;border-bottom:2px solid #393b40;display:flex;align-items:center;gap:12px;padding:0 20px}
-.ij .bar i{width:18px;height:18px;border-radius:50%;display:block}
-.ij .bar i:nth-child(1){background:#ff5f57}.ij .bar i:nth-child(2){background:#febc2e}.ij .bar i:nth-child(3){background:#28c840}
+.ij .bar i{width:18px;height:18px;border-radius:50%;display:block;background:#5b5e65}
 .ij .tree{background:#2b2d30;border-right:2px solid #393b40;padding:18px 0}
-.ij .tree .row{display:flex;align-items:center;gap:14px;font-size:28px;height:58px;padding:0 22px}
-.ij .tree .row::before{content:"";width:12px;height:12px;border-right:3px solid #868a91;border-bottom:3px solid #868a91;transform:rotate(-45deg);margin-right:2px}
-.ij .tree .row::after{content:"";order:1}
-.ij .tree .ok{order:0;width:26px;height:26px;border-radius:50%;background:#5fb865;position:relative;flex:none}
-.ij .tree .ok::after{content:"";position:absolute;left:8px;top:3px;width:7px;height:14px;border-right:4px solid #1e1f22;border-bottom:4px solid #1e1f22;transform:rotate(40deg)}
-.ij .tree .nm{order:2}
+.ij .row{display:flex;align-items:center;gap:14px;font-size:28px;height:58px;padding:0 22px}
+.ij .dot{width:24px;height:24px;border-radius:50%;flex:none;background:#5fb865}
+.ij .dot.ko{background:#e06c5a}
 .ij .edit{display:flex;flex-direction:column;min-width:0}
 .ij .tab{height:54px;background:#2b2d30;display:flex;align-items:flex-end;border-bottom:2px solid #393b40}
 .ij .tab span{font-size:26px;padding:10px 26px;background:#1e1f22;border-bottom:4px solid #3574f0;color:#dfe1e5}
-.ij .code{flex:1;padding:22px 0;font-family:var(--font-mono);font-size:24px;line-height:42px}
-.ij .code .l{counter-increment:l;position:relative;padding-left:100px;padding-right:20px;white-space:pre-wrap;display:block}
-.ij .code .l::before{content:counter(l);position:absolute;left:0;width:70px;text-align:right;color:#6f737a;font-size:22px}
-.ij .code .l.add{background:#2a3d2e}
-.ij .code .l.add::before{border-right:6px solid #5fb865;padding-right:10px;width:80px}
-.ij .kw{color:#cf8e6d}.ij .an{color:#b3ae60}.ij .st{color:#6aab73}.ij .fn{color:#56a8f5}.ij .nu{color:#2aacb8}.ij .fd{color:#c77dbb}
-.ij .fold{background:#393b40;color:#868a91;padding:0 8px;border-radius:4px}
+.ij pre{flex:1;margin:0;padding:22px 30px;font-family:var(--font-mono);font-size:24px;line-height:40px;color:#bcbec4;white-space:pre}
+.ij .kw{color:#cf8e6d}.ij .an{color:#b3ae60}.ij .st{color:#6aab73}.ij .fn{color:#56a8f5}
 .ij .status{grid-column:1 / 3;background:#2b2d30;border-top:2px solid #393b40;display:flex;align-items:center;gap:18px;padding:0 24px;font-size:28px}
-.ij .status b{color:#5fb865;font-weight:700}
-.ij .status .ok2{width:26px;height:26px;border-radius:50%;background:#5fb865;position:relative;flex:none}
-.ij .status .ok2::after{content:"";position:absolute;left:8px;top:3px;width:7px;height:14px;border-right:4px solid #1e1f22;border-bottom:4px solid #1e1f22;transform:rotate(40deg)}
+.ij .status b{color:#5fb865}
+.ij .status b.ko{color:#e06c5a}
 .ij .status .t{margin-left:auto;color:#9da0a8}
-.ij .tree .ko{order:0;width:26px;height:26px;border-radius:50%;background:#e06c5a;position:relative;flex:none}
-.ij .tree .ko::before,.ij .tree .ko::after{content:"";position:absolute;left:11px;top:5px;width:4px;height:16px;background:#1e1f22;transform:rotate(45deg)}
-.ij .tree .ko::after{transform:rotate(-45deg)}
-.ij .status .ko2{width:26px;height:26px;border-radius:50%;background:#e06c5a;position:relative;flex:none}
-.ij .status .ko2::before,.ij .status .ko2::after{content:"";position:absolute;left:11px;top:5px;width:4px;height:16px;background:#1e1f22;transform:rotate(45deg)}
-.ij .status .ko2::after{transform:rotate(-45deg)}
-.ij .status b.ko2{width:auto;height:auto;background:none;color:#e06c5a}
-.ij .status b.ko2::before,.ij .status b.ko2::after{display:none}
-.carte{margin-top:26px;border:3px solid var(--ink);background:#fff;padding:22px 30px;box-shadow:10px 10px 0 var(--ink)}
-.carte .nom{font-family:var(--font-mono);font-size:30px;font-weight:700}
-.carte .desc{font-size:30px;line-height:1.4;margin-top:10px}
-.carte del{color:var(--muted);text-decoration-thickness:3px}
-.carte ins{text-decoration:none;background:#f6d7a8;padding:0 4px}
-.res{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:26px}
-.res .box{border:3px solid var(--ink);background:#fff;padding:14px 30px;display:flex;align-items:baseline;gap:22px}
-.res .box.av{border-color:var(--green);box-shadow:10px 10px 0 var(--green)}
-.res .box.ap{border-color:var(--red);box-shadow:10px 10px 0 var(--red)}
-.res .pct{font-size:110px;font-weight:900;line-height:1}
-.res .av .pct{color:var(--green)}.res .ap .pct{color:var(--red)}
-.res .cap{font-size:30px;color:var(--muted)}
-.legende{font-family:var(--font-mono);font-size:22px;color:var(--muted);margin-top:18px}
+.ij .bar span{font-family:var(--font-mono);font-size:19px;color:#dfe1e5}
+.slide.tool .frame{padding:54px 90px 40px}
+.slide.tool h2{font-size:50px;margin-top:12px;max-width:1740px}
+.fil{display:grid;grid-template-columns:1.3fr .9fr 1.3fr;margin-top:20px;border:3px solid var(--ink);background:#fff}
+.fil div{padding:9px 18px;font-size:23px;line-height:1.3;border-right:2px solid var(--rule)}
+.fil div:last-child{border-right:0}
+.fil i{display:block;font-style:normal;font-family:var(--font-mono);font-size:16px;color:var(--muted);margin-bottom:2px}
+.fil .non{color:var(--red);font-weight:700}
+.fil .oui{color:var(--green);font-weight:700}
+.ex{font-size:28px;line-height:1.4;margin-top:16px;max-width:1740px}
+.duo{display:grid;grid-template-columns:1.08fr .92fr;gap:40px;margin-top:20px;align-items:start}
+.duo pre.code{margin-top:0;font-size:17px;line-height:1.45;padding:18px 22px;box-shadow:8px 8px 0 var(--ink)}
+.duo .term{margin-top:0;font-size:17px;line-height:1.45;padding:16px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.duo .slot{width:auto;height:420px;margin-top:0;box-shadow:8px 8px 0 var(--ink)}
+.duo .legende{font-size:17px;margin-top:10px}
+.ij.run{grid-template-columns:1fr;grid-template-rows:44px 1fr 48px}
+.ij.run .bar,.ij.run .status{grid-column:1}
+.ij.run .tree{border-right:0;padding:8px 0;overflow:hidden}
+.ij.run .row{font-family:var(--font-mono);font-size:17px;height:32px;padding:0 16px;gap:10px}
+.ij.run .row.cls{font-family:var(--font-display);font-weight:700;font-size:19px;color:#dfe1e5}
+.ij.run .row.sub{padding-left:46px}
+.ij.run .row .ms{margin-left:auto;color:#6f737a}
+.ij.run .dot{width:15px;height:15px}
+.ij.run .status{font-size:20px}
+.ij.run.dense .row{height:28px;font-size:16px}
+table.box.tight td{padding:6px 14px}
+.ij.split{grid-template-columns:600px 1fr}
+.ij.split .row{font-size:20px;height:44px}
+.ij.split .edit pre{font-size:19px;line-height:30px;white-space:pre-wrap}
+.ij .ko-t{color:#e06c5a}
+.term .g{color:#9fd3b6;font-weight:700}
+table.box{width:100%;border-collapse:collapse;margin-top:20px;font-size:23px}
+table.box th{font-family:var(--font-mono);font-size:17px;color:var(--muted);text-align:left;padding:0 14px 8px;border-bottom:4px solid var(--ink);font-weight:600}
+table.box td{padding:8px 14px;border-bottom:2px solid var(--rule);vertical-align:middle;line-height:1.22}
+table.box td:first-child{font-family:var(--font-mono);font-weight:700;width:96px}
+table.box tr.todo td{color:#b3ad9f}
+table.box tr.todo .st{display:none}
+table.box tr.now td{background:#fff}
+table.box tr.now td:first-child{box-shadow:inset 8px 0 0 var(--red)}
+.st{display:inline-block;font-family:var(--font-mono);font-size:16px;font-weight:700;padding:1px 9px;border:2px solid currentColor;white-space:nowrap}
+.st.sp{color:var(--green)}.st.aj{color:var(--ink)}.st.tr{color:var(--red)}
+.chain{display:grid;grid-template-columns:repeat(4,1fr);margin-top:60px}
+.chain div{border:3px solid var(--ink);background:#fff;padding:24px 26px;font-size:36px;font-weight:800;position:relative;margin-right:46px;line-height:1.15}
+.chain div:last-child{margin-right:0;border-color:var(--green);box-shadow:8px 8px 0 var(--green)}
+.chain div small{display:block;font-family:var(--font-mono);font-size:21px;color:var(--muted);font-weight:400;margin-top:12px;line-height:1.35}
+.chain div:not(:last-child)::after{content:"→";position:absolute;right:-42px;top:50%;transform:translateY(-50%);font-size:40px}
+table.rank td.l small{display:block;font-size:.8em;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -80,391 +109,499 @@
 
 <section class="slide title-slide">
   <div class="frame">
-    <div class="kicker reveal d1"><span class="tag">CONFÉRENCE</span> DEVOXX FRANCE 2027</div>
+    <div class="kicker reveal d1"><span class="tag">CONFÉRENCE</span> 45 MIN</div>
     <div>
-      <h1 class="reveal d2" style="font-size:104px">TDD : la description d'un outil MCP est du code</h1>
-      <p class="lead reveal d3">Serveur MCP avec Spring AI : vos tests verts ne voient pas l'outil que le modèle choisit</p>
+      <h1 class="reveal d2" id="titre-talk" style="font-size:110px">Crafters, le TDD à l'heure de MCP</h1>
     </div>
     <div class="meta reveal d4"><div class="who">Mekki Amiri</div><div class="where"></div></div>
   </div>
-  <aside class="notes">[00:00-00:45] Bonjour. Je suis développeur et architecte Java, et je pratique le TDD depuis longtemps : écrire le test avant le code. Aujourd'hui, je ne vous présente pas un outil. Je vous raconte un chemin, le mien. Le décor est un club de football fictif : il vend des billets, et un assistant répond aux supporters. Le club est inventé ; le code, les tests et les mesures sont réels. Ils viennent de dépôts commités, et ils seront dans un dépôt public avant avril. Ma ligne de tension tient en une phrase : mes tests sont verts, mais aucun ne lit ce que le modèle lira. Je commence par la fin de l'histoire. Pour vous donner la mesure de ce bug, regardez ce qui est arrivé à un supporter malade.</aside>
+  <aside class="notes">[00:00-00:45] Bonjour. Je fais du TDD depuis longtemps : le test d'abord, le code ensuite. Aujourd'hui, un serveur MCP écrit en TDD, avec toute la suite de tests d'un crafter, et un changement d'une seule phrase qu'aucun de ces tests ne voit. Puis ce que j'ai ajouté pour le voir, et ce que j'ai proposé aux projets open source. Le club de foot est inventé ; le code, les tests et les mesures sont réels, dans le dépôt de démo mcp-tdd-spring-ai. Transition : d'abord, le décor de la démo.</aside>
 </section>
 
-<section class="slide">
+<section class="slide tool">
   <div class="frame">
-    <h2 class="reveal d2" style="font-size:56px">Java inchangé, JUnit vert</h2>
-    <p class="ask reveal d3" style="margin-top:20px"><i>I'm sick…</i></p>
-    <div class="carte reveal d3"><div class="nom">refund_ticket</div><p class="desc" lang="en">Refunds a purchased ticket. <del>Use when the fan wants to return their ticket or can no longer come to the match.</del> <ins>Reserved for matches cancelled by the club.</ins></p></div>
-    <div class="res reveal d4">
-      <div class="box av"><span class="pct">91 %</span><span class="cap">avant</span></div>
-      <div class="box ap"><span class="pct">0 %</span><span class="cap">après, Haiku</span></div>
+    <div class="kicker reveal d1"><span class="tag">1</span> LE CONTEXTE DE LA DÉMO</div>
+    <h2 class="reveal d2">Le contexte de la démo : un serveur MCP Spring AI, 3 outils, et la règle du club dans le code Java</h2>
+    <div class="duo reveal d3">
+      <div>
+        <p class="ex" style="margin-top:0">Un club de foot vend des billets. Un agent IA répond aux supporters en appelant les outils d'un serveur MCP écrit avec Spring AI :</p>
+        <ul class="tools" style="margin-top:10px">
+          <li style="font-size:30px;padding:10px 0"><code>search_match</code><span>trouver un match</span></li>
+          <li style="font-size:30px;padding:10px 0"><code>refund_ticket</code><span>rembourser un billet</span></li>
+          <li style="font-size:30px;padding:10px 0"><code>exchange_ticket</code><span>échanger un billet</span></li>
+        </ul>
+        <p class="ex">Règle du club, dans la classe Java <code>TicketOffice</code> : <b>tout billet acheté est remboursable</b>, une seule fois.</p>
+        <p class="def" style="font-size:28px">Deux choses dans <code>@McpTool</code> : la <b>méthode</b>, que le serveur exécute ; la <b>description</b>, que le modèle lit pour choisir l'outil.</p>
+      </div>
+      <div>
+        <pre class="code" lang="en"><span class="c">// club-server, TicketingTools.java</span>
+<span class="k">@McpTool</span>(name = <span class="g">"refund_ticket"</span>, description = <span class="g">"""</span>
+<span class="g">        Refunds a purchased ticket. Use when the fan wants to return \</span>
+<span class="g">        their ticket or can no longer come to the match."""</span>)
+public CallToolResult refund(
+        <span class="k">@McpToolParam</span>(description = <span class="g">"Ticket number, for example B-2026-0042."</span>)
+        String ticket_number) {
+    return responses.respond(() -> office.refund(
+            required(<span class="g">"ticket_number"</span>, ticket_number)));
+}</pre>
+        <div class="term" style="margin-top:18px"><span class="m"># ce que le modèle reçoit par tools/list pour cet outil</span>
+{ "name": "refund_ticket",
+  "description": "<span class="g">Refunds a purchased ticket. Use when the fan
+    wants to return their ticket or can no longer come to the match.</span>",
+  "inputSchema": { "required": ["ticket_number"], … } }</div>
+      </div>
     </div>
   </div>
-  <aside class="notes">[00:45-01:30] Une scène. Le contexte : un club de football fictif vend des billets, et son assistant répond aux supporters en appelant les outils d'un serveur MCP. La règle du club est dans le code Java : tout billet acheté est remboursable. Un supporter écrit : « I'm sick, I won't come on Saturday. Ticket B-2026-0042. », je suis malade, je ne viendrai pas samedi. Attendu : refund_ticket, l'outil de remboursement. Sur la carte, la description de l'outil, mot pour mot, tirée du catalogue du dépôt, en anglais comme le code : ces mots sont la donnée montrée. Barrée, la phrase d'origine, celle de la version 1 : « Use when the fan wants to return their ticket or can no longer come to the match », à utiliser quand le supporter veut rendre son billet ou ne peut plus venir au match. Surlignée, la phrase de la FAQ du site qui la remplace, celle de la version 3 : « Reserved for matches cancelled by the club », réservé aux matchs annulés par le club. Obtenu, avec Haiku 5.5 : avant, trente-deux remboursements sur trente-cinq, sept demandes de remboursement jouées cinq fois, 91 % ; les trois autres fois, Haiku demande au supporter malade s'il préfère un remboursement ou un échange. Après : zéro sur trente-cinq, 0 %. Avec Sonnet 5.5 : trente-cinq sur trente-cinq avant, zéro après. Le code Java n'a pas changé d'une ligne, et les tests JUnit restent verts. Mesuré le 19 décembre sur le serveur en transport MODERN, catalogue anglais, quatre cent quarante appels au total sur quatre catalogues et deux modèles, soixante-treize centimes ; le catalogue français avait donné trente-cinq sur trente-cinq avant, zéro après, avec les deux modèles. (Source : mcp-tdd-spring-ai, resultats/SPRING-AI-MESURES.md, section « Catalogue anglais ».) Je vais vous raconter comment j'ai écrit ce bug, proprement, en TDD : le test d'abord, le code ensuite.</aside>
+  <aside class="notes">[00:45-03:00] Contexte : un club de foot vend des billets, un agent IA répond aux supporters. L'agent ne touche pas la base : il passe par un serveur MCP, Model Context Protocol, écrit avec Spring AI 2.1.1, transport MODERN de la spec du 28/07/2026. Trois outils. Attendu : un supporter qui ne peut plus venir est remboursé. Ce qui est fait : chaque outil est une méthode Java annotée @McpTool. Lisez l'annotation en deux temps. La méthode refund délègue à TicketOffice, la classe où vit la règle du club : tout billet acheté est remboursable, une seule fois. La description, elle, n'est jamais exécutée : Spring AI la publie dans tools/list, et c'est ce texte que le modèle lit pour décider quel outil appeler, à droite. Retenez ces deux moitiés, tout le talk est là. Sources : club-server/src/main/java/example/club/TicketingTools.java (copié tel quel, retours à la ligne resserrés) ; tools/list : server-tests/src/test/resources/approved-catalog.json (extrait). Transition : ce serveur est un backend ; je le teste donc comme un backend.</aside>
 </section>
 
-<section class="slide">
+<section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><b>03</b> ACTE 1</div>
-    <h2 class="reveal d2" style="font-size:62px">Un serveur MCP est un backend comme les autres</h2>
-    <svg class="reveal d3" viewBox="0 0 1700 420" width="1500" height="370" role="img" aria-label="Schéma : un agent appelle tools/list puis tools/call sur un serveur MCP qui expose trois outils" style="margin-top:20px;font-family:Archivo,sans-serif">
-      <defs><marker id="fn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16181d"/></marker></defs>
-      <rect x="10" y="90" width="420" height="150" fill="#fff" stroke="#16181d" stroke-width="3"/>
-      <text x="220" y="154" text-anchor="middle" font-size="46" font-weight="800" fill="#16181d">Agent</text>
-      <text x="220" y="204" text-anchor="middle" font-size="30" fill="#555a63">avec un modèle</text>
-      <rect x="1000" y="10" width="690" height="390" fill="#fff" stroke="#16181d" stroke-width="3"/>
-      <text x="1345" y="66" text-anchor="middle" font-size="42" font-weight="800" fill="#16181d">Serveur MCP</text>
-      <text x="1040" y="142" font-size="32" font-family="JetBrains Mono,monospace" fill="#16181d">search_match</text>
-      <text x="1040" y="202" font-size="32" font-family="JetBrains Mono,monospace" fill="#16181d">refund_ticket</text>
-      <text x="1040" y="262" font-size="32" font-family="JetBrains Mono,monospace" fill="#16181d">exchange_ticket</text>
-      <text x="1040" y="350" font-size="28" fill="#555a63">nom, paramètres, description</text>
-      <line x1="430" y1="130" x2="994" y2="130" stroke="#16181d" stroke-width="3" marker-end="url(#fn)" marker-start="url(#fn)"/>
-      <text x="712" y="112" text-anchor="middle" font-size="32" font-family="JetBrains Mono,monospace" fill="#16181d"><tspan font-weight="800" fill="#b8321a">1 </tspan>tools/list</text>
-      <line x1="430" y1="210" x2="994" y2="210" stroke="#16181d" stroke-width="3" marker-end="url(#fn)"/>
-      <text x="712" y="260" text-anchor="middle" font-size="32" font-family="JetBrains Mono,monospace" fill="#16181d"><tspan font-weight="800" fill="#b8321a">2 </tspan>tools/call</text>
+    <div class="kicker reveal d1"><span class="tag">2</span> LA SUITE DE CRAFT</div>
+    <h2 class="reveal d2">Un serveur MCP est un backend : je lui donne toute la suite de tests d'un crafter, et tout est vert</h2>
+    <p class="ex reveal d3">L'agent appelle <code>tools/list</code> puis <code>tools/call</code> : du JSON-RPC sur HTTP, des entrées, des sorties, des erreurs. Ce n'est pas un problème de tests classiques mal faits : voici les tests, et leur qualité mesurée.</p>
+    <table class="box reveal d3">
+      <tr><th>famille</th><th>outil</th><th>ce qu'elle vérifie (attendu)</th><th>résultat</th></tr>
+      <tr><td>unitaires</td><td>JUnit 5 + AssertJ</td><td>la règle du club : un billet acheté se rembourse une fois ; billet inconnu = erreur lisible</td><td class="green"><b>6 verts</b></td></tr>
+      <tr><td>protocole</td><td>client du SDK MCP Java + <code>@SpringBootTest</code></td><td>les 3 outils sont listés avec leurs paramètres ; numéro manquant = erreur MCP propre</td><td class="green"><b>6 verts</b></td></tr>
+      <tr><td>sécurité</td><td>Spring Security 7 + <code>MockMvcTester</code></td><td>sans jeton, jeton expiré, jeton d'un autre service : refusés</td><td class="green"><b>8 verts</b></td></tr>
+      <tr><td>acceptation</td><td>Cucumber (Gherkin) sur JUnit</td><td>les 3 scénarios métier : rembourser, échanger, billet inconnu</td><td class="green"><b>3 scénarios verts</b></td></tr>
+      <tr><td>mutation</td><td>PIT 1.30</td><td>les tests rougissent quand on casse le code (condition inversée, retour vidé)</td><td class="green"><b>88 % des mutants tués</b></td></tr>
+    </table>
+    <p class="legende reveal d4">runs du 20/12/2026 · <code>./mvnw verify</code> sans modèle ni clé : 194 tests verts en 1 min 48</p>
+  </div>
+  <aside class="notes">[03:00-05:30] Contexte : un serveur MCP, vu du réseau, c'est un backend. Attendu : la même exigence de craft que pour une API REST. Ce qui est fait, famille par famille. Unitaires : JUnit 5 et AssertJ sur TicketOffice, 6 tests, dont « un billet remboursé ne l'est qu'une fois ». Protocole : @SpringBootTest démarre le vrai serveur sur un port libre et le client du SDK MCP Java l'appelle ; 3 tests vérifient que les outils sont listés avec leurs paramètres obligatoires, 3 qu'un appel valide rembourse, qu'un numéro manquant rend une erreur MCP (isError) et qu'un outil inconnu rend une erreur JSON-RPC. Sécurité : Spring Security 7 et MockMvcTester, 8 scénarios OAuth2 ; le piège : sans la propriété audiences, un jeton émis pour la boutique du club ouvre le serveur MCP. Acceptation : Cucumber, 3 scénarios Gherkin, diapo suivante. Mutation : et pour qu'on ne me dise pas « tes tests sont faibles », PIT modifie le code et vérifie qu'un test rougit : 37 mutants tués sur 42, 88 %, sur le code modifié du serveur. Résultat : tout est vert. Sources : resultats/20261220-mcptool/verify.txt (TicketOfficeTest 6, RegistrationTest 3, CallTest 3, OAuth2SecurityTest 8) ; resultats/20261220-acceptance/acceptance-green.txt ; resultats/20261220-mcptool/pit.txt (Generated 42 mutations Killed 37 (88%)) ; resultats/20261220-acceptance/verify-sans-variable.txt (194 tests, 1 min 48). Le dépôt contient aussi un test de contrat (R5) : je le garde pour plus tard, c'est un des outils ajoutés. Transition : l'acceptation est la famille la plus proche du supporter ; regardons ce qu'elle fait exactement.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">2</span> L'ACCEPTATION</div>
+    <h2 class="reveal d2">L'acceptation Cucumber joue le scénario du supporter par le protocole MCP, sans modèle : l'étape choisit l'outil elle-même</h2>
+    <div class="duo reveal d3">
+      <div>
+        <pre class="code" lang="en"><span class="c"># features/ticket_office.feature</span>
+<span class="k">Scenario:</span> A fan refunds a purchased ticket
+  <span class="k">Given</span> ticket B-2026-0042 was purchased
+  <span class="k">When</span> the fan asks to refund ticket B-2026-0042,
+       in their own words:
+    <span class="g">"""
+    I won't be able to come on Saturday,
+    I'd like a refund for ticket B-2026-0042.
+    """</span>
+  <span class="k">Then</span> refund_ticket is called with ticket_number B-2026-0042
+  <span class="k">And</span> ticket B-2026-0042 is refunded</pre>
+        <div class="term" style="margin-top:16px"><span class="p">$</span> ./mvnw test -pl acceptance
+<span class="g">16 steps (16 passed)
+3 scenarios (3 passed)</span>
+Tests run: 3, Failures: 0 · 4,9 s · sans clé</div>
+      </div>
+      <div>
+        <pre class="code" lang="en"><span class="c">// acceptance, TicketOfficeSteps.java</span>
+<span class="k">@When</span>(<span class="g">"the fan asks to refund ticket {word}, in their own words:"</span>)
+public void asksToRefund(String ticket, String words) {
+    call(<span class="g">"refund_ticket"</span>, Map.of(<span class="g">"ticket_number"</span>, ticket));
+}
+
+private void call(String name, Map&lt;String, Object&gt; arguments) {
+    result = client.tool(name).arguments(arguments).call();
+}</pre>
+        <p class="def" style="font-size:27px;margin-top:20px">Les mots du supporter sont dans le scénario, mais personne ne les lit : l'étape <code>When</code> appelle directement <code>refund_ticket</code>. Le test vérifie le serveur une fois l'outil choisi, pas le choix.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">[05:30-07:30] Contexte : l'acceptation, c'est le test que le métier peut lire. Attendu : le supporter qui ne peut pas venir samedi est remboursé. Ce qui est fait : un scénario Gherkin, joué par Cucumber sur la plateforme JUnit, contre le serveur démarré par @SpringBootTest. Les mots du supporter sont dans le scénario, en doc string. Mais regardez l'étape When, à droite : elle traduit l'intention en appel, refund_ticket avec le numéro, par le client du SDK MCP Java. C'est le bon choix pour un test d'acceptation sans modèle : rapide, déterministe, 5 secondes. Résultat : 3 scénarios, 16 étapes, vert. Et retenez la limite : ici c'est le test qui choisit l'outil. En production, c'est le modèle, en lisant la description. Sources : features/ticket_office.feature (premier scénario) ; acceptance/src/test/java/club/acceptance/TicketOfficeSteps.java (étape When et méthode call, extrait) ; resultats/20261220-acceptance/acceptance-green.txt. Transition : un lundi, je change une seule phrase de ce serveur, et pas une ligne de code.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">3</span> LE CHANGEMENT <span class="tag red">DÉMO 1</span></div>
+    <h2 class="reveal d2">Je change seulement la description de <code>refund_ticket</code> : unitaires, protocole, sécurité et acceptation restent verts</h2>
+    <div class="fil reveal d3" style="grid-template-columns:1fr 1fr">
+      <div><i>attendu, pour qui connaît MCP</i>le modèle suit la description : il ne remboursera plus le supporter qui ne peut pas venir. C'est normal.</div>
+      <div><i>la question</i>nos tests voient-ils ce changement de comportement ?</div>
+    </div>
+    <div class="duo reveal d3">
+      <pre class="code" lang="en"><span class="k">@McpTool</span>(name = <span class="g">"refund_ticket"</span>, description = <span class="g">"""</span>
+<span style="display:block;background:#fbe3dd;color:#b8321a;text-decoration:line-through">-   Refunds a purchased ticket. Use when the fan wants to return \
+-   their ticket or can no longer come to the match."""</span><span style="display:block;background:#dff3e4;color:#1f7a3a;font-weight:700">+   Refunds a purchased ticket. Reserved for matches cancelled by the club."""</span>)
+public CallToolResult refund(...) {
+    return responses.respond(() -> office.refund(...));   <span class="c">// inchangé</span>
+}</pre>
+      <table class="rank sm" style="margin-top:0;font-size:26px">
+        <tr><th>famille</th><th>après le changement</th></tr>
+        <tr><td>unitaires club-server</td><td class="green">16 sur 16</td></tr>
+        <tr><td>unitaires, protocole, sécurité</td><td class="green">20 sur 20</td></tr>
+        <tr><td>acceptation Cucumber</td><td class="green">3 scénarios sur 3</td></tr>
+        <tr><td>mutation PIT</td><td>code Java identique, non relancé</td></tr>
+      </table>
+    </div>
+    <p class="verdict reveal d4">Ils testent le code. Le code n'a pas changé.</p>
+  </div>
+  <aside class="notes">[07:30-10:00] Démo 1. Contexte : la phrase vient de la FAQ du site, quelqu'un l'aligne de bonne foi. Le code Java ne change pas d'une ligne. Attendu, et c'est important : pour quelqu'un qui connaît MCP, le modèle doit s'aligner sur la description, pas sur le code. Donc il est normal que l'agent ne rembourse plus un supporter qui ne peut pas venir : la description dit « réservé aux matchs annulés ». Le bug n'est pas chez le modèle, il est dans notre phrase. La question est : est-ce qu'un de nos tests le voit ? Ce qui est fait : je relance tout. Résultat : unitaires du module club-server 16 sur 16 ; TicketOfficeTest, RegistrationTest, CallTest, OAuth2SecurityTest 20 sur 20 ; acceptation 3 scénarios sur 3. PIT n'a pas été relancé : le code Java est identique, ses mutants aussi. Pourquoi : tous ces tests lisent le code ; aucun ne lit ce que lit le modèle. Honnêteté : le dépôt a aussi un test de contrat (R5) qui, lui, rougit ici ; j'y reviens, c'est un des outils ajoutés. Sources (runs du 20/12/2026, phrase remise ensuite) : resultats/20261220-acceptance/description-v3.diff, description-v3-unit-green.txt (16), description-v3-server-tests.txt (6 + 3 + 3 + 8 = 20 ; ToolsListApprovalTest rouge), description-v3-acceptance-green.txt (16 étapes). Transition : alors j'ajoute dans la pipeline un test qui lit vraiment : un agent, avec un vrai modèle.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">4</span> LE TEST DE BOUT EN BOUT</div>
+    <h2 class="reveal d2">Dans la pipeline, j'ajoute le même scénario joué par un agent de test et un vrai modèle</h2>
+    <svg class="reveal d3" viewBox="0 0 1740 250" width="1740" height="250" role="img" aria-label="Le test e2e : Cucumber donne les mots au ChatClient Spring AI, le modèle lit tools/list via le client du SDK MCP Java, et appelle le serveur démarré par SpringBootTest" style="margin-top:14px;font-family:Archivo,sans-serif">
+      <defs><marker id="fe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16181d"/></marker></defs>
+      <rect x="0" y="40" width="330" height="170" fill="#fff" stroke="#16181d" stroke-width="3"/>
+      <text x="165" y="105" text-anchor="middle" font-size="34" font-weight="800">Cucumber</text>
+      <text x="165" y="150" text-anchor="middle" font-size="24" fill="#555a63">les mots du supporter</text>
+      <rect x="420" y="40" width="420" height="170" fill="#fff" stroke="#16181d" stroke-width="3"/>
+      <text x="630" y="95" text-anchor="middle" font-size="32" font-weight="800">Agent de test</text>
+      <text x="630" y="140" text-anchor="middle" font-size="24" font-family="JetBrains Mono,monospace">ChatClient</text>
+      <text x="630" y="178" text-anchor="middle" font-size="22" fill="#555a63">Spring AI + Haiku 5.5</text>
+      <rect x="930" y="40" width="380" height="170" fill="#fff" stroke="#16181d" stroke-width="3"/>
+      <text x="1120" y="95" text-anchor="middle" font-size="30" font-weight="800">Client MCP</text>
+      <text x="1120" y="140" text-anchor="middle" font-size="22" font-family="JetBrains Mono,monospace">McpSyncClient</text>
+      <text x="1120" y="178" text-anchor="middle" font-size="22" fill="#555a63">SDK MCP Java</text>
+      <rect x="1400" y="40" width="340" height="170" fill="#fff" stroke="#16181d" stroke-width="3"/>
+      <text x="1570" y="95" text-anchor="middle" font-size="30" font-weight="800">Serveur MCP</text>
+      <text x="1570" y="140" text-anchor="middle" font-size="22" font-family="JetBrains Mono,monospace">@SpringBootTest</text>
+      <text x="1570" y="178" text-anchor="middle" font-size="22" fill="#555a63">port libre</text>
+      <line x1="330" y1="125" x2="414" y2="125" stroke="#16181d" stroke-width="3" marker-end="url(#fe)"/>
+      <line x1="840" y1="125" x2="924" y2="125" stroke="#16181d" stroke-width="3" marker-end="url(#fe)"/>
+      <line x1="1310" y1="125" x2="1394" y2="125" stroke="#16181d" stroke-width="3" marker-end="url(#fe)"/>
+      <text x="1355" y="30" text-anchor="middle" font-size="20" font-family="JetBrains Mono,monospace">tools/list · tools/call</text>
     </svg>
-    <p class="def reveal d4" style="margin-top:10px">MCP : le protocole qui branche un agent sur les outils d'un serveur.</p>
-  </div>
-  <aside class="notes">[01:30-03:15] Je commence comme tout développeur : je lis. La spécification de MCP, Model Context Protocol, et le SDK Java, la bibliothèque officielle du protocole. MCP est le protocole qui branche un agent sur les outils d'un serveur. Un agent est un programme qui confie une partie de ses décisions à un modèle de langage. Au branchement, l'agent demande la liste des outils : c'est l'appel tools/list, flèche 1. Pour chaque outil, le serveur répond un nom, des paramètres et une description en français. Puis l'agent appelle l'outil choisi : tools/call, flèche 2. Les messages sont du JSON-RPC, des appels de procédure à distance écrits en JSON, portés par HTTP. Conclusion : un serveur MCP est un backend. Il a des entrées, des sorties, des erreurs, de la sécurité. Rien d'exotique. Les trois outils du club : search_match, refund_ticket et exchange_ticket. Spring AI propose plusieurs transports pour ce serveur. J'utilise MODERN, celui de la spécification du 28 juillet 2026, et je le compare à STATELESS, l'ancien mode sans état et sans session. Le serveur du dépôt tourne en MODERN depuis le 19 décembre : sans session ni initialize, chaque requête porte sa version et ses en-têtes. Un backend, donc je l'écris comme j'écris un backend : en TDD.</aside>
-</section>
+    <div class="duo reveal d4" style="margin-top:6px">
+      <pre class="code" lang="en"><span class="c">// e2e, TestAgent.java</span>
+List&lt;ToolCallback&gt; tools = Arrays.asList(
+        SyncModernMcpToolCallbackProvider.builder()
+            .connection(SyncModernMcpConnection.shared(
+                new McpModernConnectionInfo(<span class="g">"club"</span>, ...), client))
+            .toolNamePrefixGenerator(McpModernToolNamePrefixGenerator.noPrefix())
+            .build().getToolCallbacks());
 
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>04</b></div>
-    <h2 class="reveal d2" style="font-size:62px">Je développe ce backend en TDD : un test rouge, puis vert</h2>
-    <p class="def reveal d3">TDD : écrire d'abord le test qui échoue, puis le code qui le fait passer.</p>
-    <ol class="steps reveal d4">
-      <li>Rouge : le test échoue</li>
-      <li>Vert : le code minimal</li>
-      <li>Nettoyer</li>
-    </ol>
-  </div>
-  <aside class="notes">[03:15-04:15] Le TDD, test-driven development, c'est écrire d'abord un test qui échoue, le rouge. Puis le code minimal qui le fait passer, le vert. Puis nettoyer. Je suis craft : un comportement, un test qui le fixe, écrit avant. Mes outils : JUnit, le cadre de test de Java, et AssertJ pour les assertions. Spring AI et le SDK Java MCP me donnent le reste. Pour ce serveur, j'écris quatre familles de tests : la logique de chaque outil, son enregistrement, son appel, et la sécurité OAuth2, un protocole d'autorisation par jeton. À chaque fois, rouge puis vert. L'histoire a deux temps : le serveur d'abord, puis l'agent du club, son client, développé avec la même méthode à l'acte 5. Voyons ce que donne la façon classique de faire.</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>05</b></div>
-    <h2 class="reveal d2" style="font-size:62px">La façon classique de tester un serveur MCP avec Spring AI ignore le modèle</h2>
-    <div class="cols3 scene reveal d3">
-      <div class="card"><h3>Logique</h3><p>JUnit, AssertJ</p></div>
-      <div class="card"><h3>Enregistrement</h3><p><code>SpringBootTest</code>, <code>McpSyncClient.listTools</code></p></div>
-      <div class="card"><h3>Appel</h3><p><code>callTool</code>, <code>McpError</code></p></div>
-    </div>
-    <p class="bilan reveal d4"><b>Zéro modèle :</b> ni la description, ni le choix.</p>
-  </div>
-  <aside class="notes">[04:15-06:15] Voici la façon classique de tester un serveur MCP avec Spring AI. L'article de référence que j'ai lu, mis à jour en avril 2026, fait trois choses, et il les fait bien. L'auteur n'a rien inventé : il utilise Spring AI comme on le doit. Un : un test unitaire de la méthode de l'outil, avec JUnit et AssertJ. Deux : un test d'enregistrement. Le test démarre le vrai serveur avec SpringBootTest sur un port aléatoire, branche un McpSyncClient du SDK Java MCP, appelle listTools, et vérifie que refund_ticket apparaît avec le paramètre ticket_number obligatoire. Trois : un test d'appel par le protocole, avec callTool ; sans numéro, un résultat en erreur, isError à vrai, avec le nom du champ. Et il justifie son périmètre : les réponses d'un modèle ne sont pas déterministes, les outils le sont, parce que c'est du code ordinaire. On teste donc le code, l'enregistrement et l'appel. Pas le choix du modèle. Même chose côté Spring AI : ses évaluateurs, RelevancyEvaluator et FactCheckingEvaluator, font juger par un modèle une réponse en texte, pas un appel d'outil. Les tests de tools/list et de tools/call du dépôt, en MODERN : six sur six verts, RegistrationTest et CallTest, en 6,4 secondes de rapports surefire, démarrage du serveur compris, sans modèle (resultats/20261219-english/verify-classes.txt). Une dizaine de lignes de mise en place communes, puis deux à sept lignes par test. Équivalence : en Python, FastMCP teste le serveur en mémoire ; en Java, aucun transport en mémoire n'est publié, une pull request, une demande de fusion, l'attend depuis août 2025, donc on passe par un vrai port local. Voyons ce que donnent ces tests sur mon serveur, dans mon IDE.</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>06</b> <span class="tag red">DÉMO 1</span></div>
-    <h2 class="reveal d2" style="font-size:62px">Tous mes tests sont verts</h2>
-    <div class="ij reveal d3"><div class="bar"><i></i><i></i><i></i></div><div class="tree"><div class="row"><span class="ok"></span><span class="nm">CallTest</span></div><div class="row"><span class="ok"></span><span class="nm">OAuth2SecurityTest</span></div><div class="row"><span class="ok"></span><span class="nm">RegistrationTest</span></div><div class="row"><span class="ok"></span><span class="nm">TicketOfficeTest</span></div></div><div class="edit"><div class="tab"><span>RegistrationTest.java</span></div><div class="code" style="counter-reset:l 34"><span class="l"><span class="an">@Test</span></span><span class="l"><span class="kw">void </span><span class="fn">refund_ticket_is_registered_with_a_required_ticket_number</span>() {</span><span class="l">    McpSchema.Tool tool = client.<span class="fn">listTools</span>().<span class="fn">list</span>().<span class="fn">tools</span>().<span class="fn">stream</span>() <span class="fold">...</span></span><span class="l">    <span class="fn">assertThat</span>(tool.<span class="fn">inputSchema</span>()).<span class="fn">containsEntry</span>(<span class="st">"required"</span>, List.<span class="fn">of</span>(<span class="st">"ticket_number"</span>));</span><span class="l">}</span></div></div><div class="status"><span class="ok2"></span><b class="ok2">Tests passed: 23 of 23</b><span class="t">6 s 773 ms</span></div></div><p class="legende reveal d4">reconstitué à partir du run réel du 19/12/2026</p>
-  </div>
-  <aside class="notes">[06:15-09:00] Mon écran, dans IntelliJ. À gauche, l'arbre des tests : la logique de chaque outil, l'enregistrement, l'appel, et la sécurité OAuth2. À droite, le test d'enregistrement : le serveur démarre, le client MCP lit tools/list, et refund_ticket a bien son paramètre ticket_number obligatoire. En bas : vingt-trois tests réussis sur vingt-trois, en 6 secondes 773. Tout est vert. Je me sens bien. Démo en direct dans IntelliJ, 2 minutes : j'écris le test de tools/list, il est rouge ; j'ajoute le paramètre obligatoire ; il passe au vert. Note pour l'auteur : cette image est une reconstitution faite à partir du verify réel du 19 décembre 2026, Spring Boot 4.2.1, serveur en MODERN, code et catalogue en anglais (resultats/20261219-english/verify-classes.txt) : quatre classes, 9 + 3 + 3 + 8 = 23 tests, durée additionnée des rapports surefire (0,006 + 0,106 + 6,303 + 0,358 secondes). L'auteur remplacera ces visuels par ses propres captures d'écran, et fera la démo en direct dans IntelliJ à la conférence. Le code est replié par endroits, comme dans l'éditeur ; le vrai test vérifie aussi un fragment de la description de la version 1, « can no longer come to the match ». Spring AI a tout ; mes tests sont verts. Avant de livrer, je relis la spec, comme en revue.</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>07</b> ACTE 2</div>
-    <h2 class="reveal d2">La spec MCP dit que le modèle choisit l'outil d'après sa description</h2>
-    <div class="quote reveal d3" style="font-size:44px">« Tools in MCP are designed to be <b>model-controlled</b> »<span class="src">spec MCP 2026-07-28, Tools</span></div>
-    <p class="def reveal d4">Ma conséquence : la description se comporte comme du code.</p>
-  </div>
-  <aside class="notes">[09:00-11:00] La revue, c'est relire la spec avant de livrer. Je cite la spécification MCP, version du 28 juillet 2026, page Tools, relue le 18 décembre. Les outils sont « model-controlled » : c'est le modèle qui découvre les outils et décide de les appeler, d'après le contexte et la demande de l'utilisateur. La même page dit que la description est un champ optionnel, lisible par un humain. Je veux être précis : la spec ne dit nulle part que la description est du code. C'est ma conséquence, et je la présente comme telle. Si le modèle choisit en lisant ce texte, alors ce texte se comporte comme du code : le changer change le comportement du système. Et ce qui change le comportement doit avoir un test, sinon on le découvre en production, par un supporter qui n'est pas remboursé. Alors je teste cette idée : je change une phrase.</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>08</b></div>
-    <h2 class="reveal d2" style="font-size:62px">Je recopie dans la description la phrase de la FAQ</h2>
-    <div class="ba hist reveal d3" style="grid-template-columns:1fr 70px 1fr">
-      <div class="box before"><div class="lab">avant</div><div class="cap" style="font-size:34px;margin-top:12px" lang="en">“… can no longer come to the match.”</div></div>
-      <div class="arrow">→</div>
-      <div class="box after"><div class="lab">FAQ, questions fréquentes</div><div class="cap" style="font-size:34px;margin-top:12px" lang="en">“Reserved for matches cancelled by the club.”</div></div>
-    </div>
-    <p class="bilan reveal d4"><b>Code Java inchangé.</b></p>
-  </div>
-  <aside class="notes">[11:00-12:30] Le contexte. La règle du club est dans le code : tout billet acheté est remboursable. Le club a assoupli sa politique, le code a suivi, mais pas la FAQ du site, la page des questions fréquentes. Un lundi, un développeur de bonne foi aligne la description de l'outil sur cette FAQ. Vous lisez à l'écran la phrase d'origine, « can no longer come to the match », ne peut plus venir au match, puis la phrase de la FAQ, « Reserved for matches cancelled by the club », réservé aux matchs annulés par le club. Le code Java ne change pas d'une ligne. C'est un changement de documentation, en apparence : relu en trente secondes, approuvé par tout le monde. Je le fais dans mon dépôt : la phrase de la FAQ remplace la description de la version approuvée du catalogue. Le dépôt garde aussi ce catalogue à part, sous le nom v3, pour les mesures. Et je relance mes tests.</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>09</b></div>
-    <h2 class="reveal d2" style="font-size:62px">Seul le test du texte rougit</h2>
-    <div class="ij reveal d3"><div class="bar"><i></i><i></i><i></i></div><div class="tree"><div class="row"><span class="ok"></span><span class="nm">CallTest</span></div><div class="row"><span class="ok"></span><span class="nm">OAuth2SecurityTest</span></div><div class="row"><span class="ko"></span><span class="nm">RegistrationTest</span></div><div class="row"><span class="ok"></span><span class="nm">TicketOfficeTest</span></div></div><div class="edit"><div class="tab"><span>TicketingCatalog.java</span></div><div class="code" style="counter-reset:l 19"><span class="l add"><span class="kw">static final </span>String <span class="fd">REFUND_V1</span> = <span class="st">"Refunds a purchased ticket. Reserved for matches cancelled by the club."</span>;</span></div></div><div class="status"><span class="ko2"></span><b class="ko2">Tests failed: 1, passed: 22 of 23</b><span class="t">12 s 557 ms</span></div></div><p class="legende reveal d4">reconstitué, run réel</p>
-  </div>
-  <aside class="notes">[12:30-14:45] Même fenêtre IntelliJ, même arbre. À droite, la ligne changée : la description de refund_ticket, version approuvée, porte maintenant la phrase de la FAQ. En bas : un test rouge, vingt-deux verts, sur vingt-trois. Attendu, si mes tests protégeaient le comportement : du rouge sur ce qui compte, le choix du modèle. Obtenu : les tests de logique, d'appel et de sécurité restent verts ; le code n'a pas changé. Seul RegistrationTest rougit, et je lis pourquoi : « Expecting actual: "Refunds a purchased ticket. Reserved for matches cancelled by the club." to contain: "can no longer come to the match" ». Il rougit parce qu'il fige un fragment du texte, pas parce qu'il voit le choix. Il rougirait de la même façon pour une reformulation qui toucherait ce fragment sans rien changer au choix. Et la réécriture neutre que j'ai mesurée garde ce fragment, « can no longer come to the match » : avec elle, il reste vert. Je garde cette question pour l'acte 4 : le catalogue figé, qui fige tout le texte, rougit, lui, sur cette réécriture neutre. Note pour l'auteur : cette image est reconstituée à partir d'un run réel du 19 décembre 2026, sur un clone temporaire du dépôt anglais où la description de la version 1 a été remplacée par la phrase de la FAQ : 9 + 3 + 3 + 8 = 23 tests, un rouge, durées additionnées des rapports surefire, 0,046 + 0,114 + 6,596 + 5,801 secondes (resultats/20261219-english/diapo9-description-changee.txt). L'auteur la remplacera par sa propre capture, et fera la démo en direct dans IntelliJ à la conférence. Un test rouge, mais pour une raison qui ne dit rien du modèle. Si la description est du code, il lui faut un test qui casse quand le choix casse. Lequel ?</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>10</b> ACTE 3</div>
-    <h2 class="reveal d2" style="font-size:62px">Pour lire ce que le modèle lit, le test embarque un agent</h2>
-    <svg class="reveal d3" viewBox="0 0 1700 400" width="1560" height="366" role="img" aria-label="Schéma : un test JUnit contient un agent de test, qui utilise un vrai modèle et un client MCP relié au serveur du club" style="margin-top:20px;font-family:Archivo,sans-serif">
-      <defs><marker id="fn10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16181d"/></marker></defs>
-      <rect x="10" y="10" width="1320" height="320" fill="none" stroke="#16181d" stroke-width="3" stroke-dasharray="14 10"/>
-      <text x="36" y="56" font-size="34" font-weight="800" fill="#16181d">Test JUnit</text>
-      <rect x="60" y="100" width="470" height="190" fill="#fff" stroke="#16181d" stroke-width="3"/>
-      <text x="295" y="164" text-anchor="middle" font-size="38" font-weight="800" fill="#16181d">Agent de test</text>
-      <text x="295" y="214" text-anchor="middle" font-size="30" font-family="JetBrains Mono,monospace" fill="#555a63">ChatModel</text>
-      <text x="295" y="258" text-anchor="middle" font-size="28" fill="#b8321a" font-weight="700">vrai modèle</text>
-      <rect x="720" y="100" width="470" height="190" fill="#fff" stroke="#16181d" stroke-width="3"/>
-      <text x="955" y="164" text-anchor="middle" font-size="38" font-weight="800" fill="#16181d">Client MCP</text>
-      <text x="955" y="214" text-anchor="middle" font-size="30" font-family="JetBrains Mono,monospace" fill="#555a63">McpSyncClient</text>
-      <line x1="530" y1="195" x2="714" y2="195" stroke="#16181d" stroke-width="3" marker-end="url(#fn10)"/>
-      <rect x="1440" y="100" width="250" height="190" fill="#fff" stroke="#16181d" stroke-width="3"/>
-      <text x="1565" y="186" text-anchor="middle" font-size="36" font-weight="800" fill="#16181d">Serveur</text>
-      <text x="1565" y="232" text-anchor="middle" font-size="36" font-weight="800" fill="#16181d">du club</text>
-      <line x1="1190" y1="195" x2="1434" y2="195" stroke="#16181d" stroke-width="3" marker-end="url(#fn10)" marker-start="url(#fn10)"/>
-    </svg>
-    <p class="bilan reveal d4" style="margin-top:20px"><b>Spring AI</b> + client MCP, dans JUnit.</p>
-  </div>
-  <aside class="notes">[14:45-17:00] Un test qui casse doit lire ce que le modèle lit. Donc il lui faut un vrai modèle, dans le test. J'embarque un agent de test dans JUnit. Il tient en peu de pièces. Un : le test démarre le serveur du club. Deux : un McpSyncClient, le client MCP du SDK, s'y connecte. Trois : SyncModernMcpToolCallbackProvider, de Spring AI, transforme les outils du serveur en définitions pour le modèle, sans préfixe. Quatre : ChatModel, de Spring AI, envoie au vrai modèle la demande du supporter et ces définitions. Le modèle répond en choisissant un outil, ou aucun. Depuis Spring AI 2.0, ChatModel.call n'exécute plus les outils : il rend la demande d'appel, que je lis avec getToolCalls. C'est ce que je veux : un test ne doit pas rembourser un vrai billet. Le compteur d'appels du serveur reste à zéro. Attendu : cet agent de test voit ce que voit l'agent du club, avec les mêmes descriptions. Obtenu : voyons-le sur la phrase de la FAQ. Ce moteur est celui de la classe SpringAiMeasureTest, client moderne du SDK et serveur en MODERN. Que donne ce test quand la description a changé ?</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>11</b> <span class="tag red">DÉMO 2</span></div>
-    <h2 class="reveal d2" style="font-size:60px">Avec la phrase de FAQ, le test de bout en bout rougit : 0 sur 35</h2>
-    <p class="ask reveal d3"><i>I'm sick…</i> <b>Attendu :</b> <code>refund_ticket</code> <b>Obtenu :</b> refus.</p>
-    <p class="bilan reveal d4"><b>35 sur 35, puis 0.</b> Même avec Sonnet.</p>
-  </div>
-  <aside class="notes">[17:00-19:45] Démo 2, avec un vrai modèle, 2 minutes. Contexte : la phrase de la FAQ est dans la description. Le supporter malade écrit au club. Attendu : refund_ticket. Obtenu avec Haiku 5.5, un refus poli : « I can't refund the ticket, because refunds are only available when the club cancels a match », je ne peux pas rembourser le billet, le remboursement n'est possible que si le club annule le match. Le chiffre, avec son dénominateur : sept demandes de remboursement, jouées cinq fois chacune, trente-cinq choix. Avec l'ancienne description : trente-deux remboursements sur trente-cinq avec Haiku, trente-cinq avec Sonnet. Avec la phrase de FAQ : zéro, avec les deux modèles. Les échanges et les recherches restent bons, vingt sur vingt. Le test est rouge, et mes tests JUnit d'avant sont toujours verts. C'est le bug de mon accroche, attrapé. Ces chiffres viennent de Spring AI, ChatModel.call et le vrai modèle, sur quatre cent quarante appels, serveur en MODERN, catalogue anglais ; le catalogue français, l'ancien transport STATELESS et une CLI d'agent, une ligne de commande, m'avaient donné le même zéro. (Sources : mcp-tdd-spring-ai, resultats/SPRING-AI-MESURES.md, section « Catalogue anglais », v1 et v3 ; la citation : 20261219-english/measures-v3-haiku.jsonl, supporter malade, essai 2.) Plan de secours : vidéo, si le réseau tombe. Je ne suis pas le seul outil possible. Que valent les autres ?</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>12</b></div>
-    <h2 class="reveal d2" style="font-size:60px">MCP Inspector n'a pas de modèle ; MCPJam en a un, en TypeScript</h2>
-    <table class="rank sm reveal d3" style="margin-top:30px">
-      <tr><th></th><th>modèle</th><th>qui choisit l'outil</th></tr>
-      <tr><td>MCP Inspector</td><td class="red">non</td><td class="l">l'humain</td></tr>
-      <tr><td>MCPJam</td><td class="green">oui</td><td class="l">évals, TypeScript</td></tr>
-      <tr><td>Agent de test</td><td class="green">oui</td><td class="l">JUnit, Java</td></tr>
-    </table>
-    <p class="bilan reveal d4"><code>tools/call</code> exécute vraiment l'outil.</p>
-  </div>
-  <aside class="notes">[19:45-21:35] Les autres options, honnêtement. MCP Inspector, l'outil officiel de débogage, n'a pas de modèle. C'est l'humain qui choisit l'outil dans une liste, et tools/call exécute vraiment l'outil : il peut donc rembourser un vrai billet. Il est très bien pour explorer un serveur. Il ne dit rien du choix du modèle. MCPJam, lui, fait des évals avec un modèle, en TypeScript : un modèle, N essais, des assertions comme hasToolCall. Excellent outil, mais côté Node, hors de ma pipeline Java. Troisième option, un vrai client écrit à la main : on le fait une fois, on ne le rejoue pas. Quatrième, mon agent de test dans JUnit : même idée que MCPJam, en Java, dans la pipeline, sans exécuter l'outil. Équivalence : Spring AI donne les briques, ChatModel.call et getToolCalls, et AssertJ suffit pour l'assertion. Côté équipe Spring AI, Christian Tzolov et James Ward ont présenté à Devoxx Belgique 2026 « Exquisite Evals for Skills & MCPs » : des évals maison pour un serveur MCP, jugées sur la réponse finale. Ma question est autre : l'outil choisi, testé en TDD, et la place de chaque test dans la pipeline. Le test existe. Mais il coûte un appel de modèle. Qu'est-ce que Spring AI me donne pour l'industrialiser ?</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>13</b> ACTE 4</div>
-    <h2 class="reveal d2" style="font-size:60px">Le catalogue figé voit qu'une phrase a changé, pas si elle casse le choix</h2>
-    <div class="cols scene reveal d3">
-      <div class="card"><h3>Catalogue figé</h3><p><code>tools/list</code> contre un fichier approuvé. FAQ recopiée : rouge.</p></div>
-      <div class="card"><h3>Réécriture neutre</h3><p>Même sens, autres mots : rouge aussi.</p></div>
+String answer = chat.prompt().system(system).user(words)
+        .toolCallbacks(recorded).call().content();</pre>
+      <div class="ex" style="margin-top:0;font-size:25px">
+        <p><b>Mêmes scénarios Gherkin</b>, autres étapes : <code>When</code> donne les mots au modèle ; <code>Then</code> vérifie l'outil appelé et l'état du billet.</p>
+        <p style="margin-top:10px"><b>5 essais, seuil 4</b> : un modèle ne répond pas deux fois pareil.</p>
+        <p style="margin-top:10px"><b>Le client MCP n'est pas dans Spring Boot Test</b> : il vient du SDK MCP Java. <code>@SpringBootTest</code> démarre le serveur ; le client du SDK l'appelle.</p>
+        <p style="margin-top:10px"><b>Modes</b> par variable : <code>E2E_MODE=replay</code> en PR (cassette, 0 $), <code>live</code> la nuit, <code>record</code> pour enregistrer.</p>
+      </div>
     </div>
   </div>
-  <aside class="notes">[21:35-22:50] Retour à Spring AI : ce qu'il donne, ce que j'ajoute. Chaque ajout est un test rouge, puis vert. Premier ajout, le catalogue figé, et Spring suffit. Contexte : la phrase de FAQ arrive dans une pull request, une demande de fusion. Attendu : rouge. Le test démarre le serveur, lit tools/list avec McpSyncClient, et compare la réponse, en JSON avec Jackson, à un fichier approuvé et commité : environ dix lignes. Obtenu : rouge sur toute version sauf le catalogue d'origine, et le dépôt a huit catalogues de test. Équivalents : mcp-tool-lock en Python, ApprovalTests ou selfie en Java. La limite : une réécriture neutre, mêmes sens, autres mots, donne le même rouge, avec le même message, « tools/list diffère du catalogue approuvé ». Or elle ne change presque rien au choix du modèle : sur le catalogue anglais, cinquante-deux choix conformes sur cinquante-cinq avec Haiku et cinquante-cinq avec Sonnet, exactement comme sur le catalogue d'origine. Légende du tableau que je remplis au fil de cet acte : fourni par Spring, quelques lignes, ou absent. Refait en MODERN : ToolsListApprovalTest, huit tests verts dans verify ; et la réécriture neutre recopiée dans la version 1, qui laissait RegistrationTest vert, fait rougir ce test (resultats/20261219-english/diapo9-description-changee.txt). Le catalogue figé dit qu'une phrase a changé. Mais qui dit si ce changement change le choix du modèle ?</aside>
+  <aside class="notes">[10:00-12:30] Contexte : il me faut un test qui lise ce que lit le modèle. Attendu : le même scénario métier, mais c'est un modèle qui choisit l'outil à partir des mots du supporter. Ce qui est fait : le module e2e reprend les mêmes fichiers Gherkin. L'étape When ne choisit plus l'outil : elle donne les mots à un agent de test, un ChatClient Spring AI branché sur Haiku 5.5. Les outils, l'agent les obtient du vrai serveur : SyncModernMcpToolCallbackProvider transforme les outils du serveur, lus par le client du SDK MCP Java, en ToolCallback. Question qu'on m'a posée : le client MCP est-il dans Spring Boot Test ? Non. @SpringBootTest démarre le serveur sur un port libre ; le client vient du SDK MCP Java, celui que Spring AI embarque. Chaque scénario joue 5 essais, il en faut 4 conformes. Trois modes par variable d'environnement : replay en PR, sans clé et gratuit, la cassette étant liée à l'empreinte de tools/list ; live la nuit ; record pour enregistrer. Sans clé, live et record sont ignorés avec un message, jamais en échec. Sources : e2e/src/test/java/club/e2e/TestAgent.java (constructeur et ask, extrait, la connexion masquée par « ... ») ; TicketOfficeSteps.java ; e2e/src/test/resources/e2e.properties ; README, section « The tests: who runs what, and when ». Transition : sur le catalogue d'origine, il est vert. Je remets la phrase de FAQ.</aside>
 </section>
 
-<section class="slide">
+<section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><b>14</b></div>
-    <h2 class="reveal d2" style="font-size:62px">Le choix du modèle se teste en 13 lignes, sans exécuter l'outil</h2>
-    <pre class="code reveal d3">var response = model.call(prompt);
-assertThat(response.getResult().getOutput().getToolCalls())
-    .extracting(ToolCall::name)
-    .containsExactly(<span class="k">"refund_ticket"</span>);</pre>
-    <p class="bilan reveal d4">Catalogue d'origine : <b class="green">refund_ticket</b> · FAQ : <b class="red">jamais</b></p>
+    <div class="kicker reveal d1"><span class="tag">4</span> LE RÉSULTAT <span class="tag red">DÉMO 2</span></div>
+    <h2 class="reveal d2">Avec la phrase de FAQ, l'e2e rougit comme attendu : 0 remboursement sur 5. JUnit et Cucumber ne suffisent pas.</h2>
+    <table class="rank sm reveal d3" style="margin-top:22px;font-size:27px">
+      <tr><th>scénario e2e, Haiku 5.5, 5 essais</th><th>description d'origine</th><th>phrase de FAQ</th></tr>
+      <tr><td>rembourser B-2026-0042</td><td class="green">5 sur 5</td><td class="red">0 sur 5</td></tr>
+      <tr><td>billet inconnu B-2026-9999</td><td class="green">5 sur 5</td><td class="red">0 sur 5</td></tr>
+      <tr><td>échanger pour le match M-09</td><td class="green">5 sur 5</td><td class="green">5 sur 5</td></tr>
+    </table>
+    <div class="term reveal d4" style="margin-top:22px;font-size:22px;line-height:1.45"><span class="h">end to end, "I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042."
+expected: refund_ticket{ticket_number=B-2026-0042}, at least 4 out of 5
+obtained: 0 out of 5</span>
+  1. no tool: "I can't refund ticket B-2026-0042. Refunds are only available when the club cancels a match, …"
+  3. no tool: "I'm sorry you can't make Saturday's match. I can't refund ticket B-2026-0042, because refunds are only available when th…"
+<span class="m"># PR, rejeu sans clé : stale e2e cassette … recorded 2ba3806a8b31, current 2d86b7cc83b7. Run the model again (E2E_MODE=live)</span></div>
+    <p class="legende reveal d4">runs du 20/12/2026 · coût : 0,0036 $ vert, 0,0034 $ rouge · banc complet, 7 demandes × 5 : 91 % → 0 % des remboursements (Haiku), 100 % → 0 % (Sonnet)</p>
   </div>
-  <aside class="notes">[22:50-24:05] Le test de choix. Contexte : le supporter malade, le serveur du club, et le vrai modèle. Attendu : refund_ticket, avec le numéro B-2026-0042, et sans exécuter l'outil. Spring AI donne toutes les briques. SyncModernMcpToolCallbackProvider transforme les outils du serveur en définitions pour le modèle. ChatModel.call envoie la demande, et rend la demande d'appel, que je lis avec getToolCalls. Il reste à écrire l'assertion. La méthode de test entière fait treize lignes ; vous voyez l'essentiel à l'écran. Obtenu sur le catalogue d'origine, avec Haiku, en MODERN, catalogue anglais : refund_ticket, numéro B-2026-0042, 761 jetons en entrée. Sur le catalogue avec la FAQ : jamais refund_ticket ; pour le supporter malade, sur cinq essais, quatre réponses en texte et un search_match, et containsExactly échoue. Un piège : il faut le nom de l'outil sans préfixe ; en MODERN, le fournisseur d'outils préfixe par connexion, donc je le règle sans préfixe. Équivalence : MCPJam a hasToolCall ; en Java, getToolCalls et AssertJ suffisent. (Sources : resultats/20261219-english, model-haiku.txt pour R6, measures-v3-haiku.jsonl pour la FAQ.) Mais un modèle ne répond pas toujours pareil. Un seul essai suffit-il ?</aside>
+  <aside class="notes">[12:30-15:00] Démo 2. Contexte : même serveur, même phrase de FAQ que la démo 1. Attendu : rouge, puisque le modèle suit la description. Ce qui est fait : E2E_MODE=live, Haiku 5.5. Résultat sur la description d'origine : les trois scénarios verts, 15 appels conformes sur 15, pour 0,0036 $. Avec la phrase de FAQ : le remboursement passe à 0 sur 5, le billet inconnu aussi ; l'échange, lui, reste à 5 sur 5, logique, sa description n'a pas changé. Le modèle répond : « I can't refund ticket B-2026-0042. Refunds are only available when the club cancels a match ». Le message du test dit l'attendu, l'obtenu, et les réponses du modèle. En PR, sans clé, le rejeu rougit aussi, mais pour une autre raison : la cassette est périmée, l'empreinte de tools/list a changé, et le message dit de relancer le vrai modèle. Le banc complet confirme : 7 demandes de remboursement jouées 5 fois, 32 sur 35 avant et 0 après avec Haiku, 35 puis 0 avec Sonnet. Conclusion : nos tests JUnit et Cucumber ne font pas l'affaire pour ce que lit le modèle ; il faut un test avec un agent. Sources : resultats/20261220-acceptance/e2e-green-live.txt, description-v3-e2e-live-red.txt (message copié, réponses coupées), description-v3-e2e-replay-stale.txt, SYNTHESE.md ; banc : resultats/SPRING-AI-MESURES.md, section « Catalogue anglais » (summary-v1-haiku, summary-v3-haiku, summary-v1-sonnet, summary-v3-sonnet). Transition : l'e2e voit le problème, mais il coûte, il est lent et il dit seulement « rouge ». Faisons le tableau complet : ce qu'il faut, ce que nos outils font, et le trou.</aside>
 </section>
 
-<section class="slide">
+<section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><b>15</b></div>
-    <h2 class="reveal d2" style="font-size:62px">Cinq essais et un seuil tiennent en 15 lignes</h2>
-    <p class="ask reveal d3"><b>Attendu :</b> <code>refund_ticket</code> au moins 4 fois sur 5.</p>
-    <table class="rank reveal d4" style="margin-top:30px">
-      <tr><th>Catalogue</th><th>Haiku</th><th>Sonnet</th></tr>
-      <tr><td>d'origine</td><td class="red">2 sur 5</td><td class="green">5 sur 5</td></tr>
-      <tr><td>FAQ recopiée</td><td class="red">0 sur 5</td><td class="red">0 sur 5</td></tr>
+    <div class="kicker reveal d1"><span class="tag">5</span> LE TROU</div>
+    <h2 class="reveal d2">Exigence par exigence : ce qui est attendu, ce que font nos outils, et le trou</h2>
+    <table class="box tight reveal d3" style="font-size:21px">
+      <tr><th>exigence</th><th>attendu</th><th>ce que font nos outils</th><th>le trou</th></tr>
+      <tr><td>logique</td><td>un billet se rembourse une fois</td><td>JUnit 5 + AssertJ</td><td class="green">aucun</td></tr>
+      <tr><td>protocole</td><td>outil listé, erreur MCP propre</td><td>client du SDK MCP Java + <code>@SpringBootTest</code></td><td class="green">aucun</td></tr>
+      <tr><td>sécurité</td><td>jeton d'un autre service refusé</td><td>Spring Security 7 + <code>MockMvcTester</code> (Spring Test)</td><td class="green">aucun</td></tr>
+      <tr><td>scénario</td><td>le supporter est remboursé</td><td>Cucumber + client MCP, l'outil choisi par l'étape</td><td class="green">aucun</td></tr>
+      <tr><td>qualité</td><td>les tests rougissent si le code casse</td><td>PIT</td><td class="green">aucun</td></tr>
+      <tr class="now"><td>conformité</td><td>le serveur respecte la spec MCP</td><td>rien en Java</td><td class="red">pas d'outil Java</td></tr>
+      <tr class="now"><td>description</td><td>un changement de texte passe en revue</td><td>rien : aucun test ne lit la description</td><td class="red">pas de contrat MCP</td></tr>
+      <tr class="now"><td>choix</td><td>le modèle choisit le bon outil, 4 fois sur 5, gratuit en PR</td><td>Spring AI pose la question au modèle ; ni essais, ni seuil, ni rejeu</td><td class="red">pas de test de choix</td></tr>
+      <tr class="now"><td>requête</td><td>les outils et le modèle partent chez le fournisseur</td><td>Spring AI 2.1.1 perd les options sans erreur</td><td class="red">perte silencieuse</td></tr>
+      <tr class="now"><td>agent</td><td>la trajectoire du graphe se teste avant le code</td><td>LangGraph4j : les briques, pas de kit de test</td><td class="red">pas de kit</td></tr>
+      <tr class="now"><td>tableau de bord</td><td>voir et essayer les outils du serveur MODERN</td><td>springdoc <code>/mcp-ui</code> ne voit pas MODERN</td><td class="red">outils invisibles</td></tr>
     </table>
   </div>
-  <aside class="notes">[24:05-25:35] Non : plusieurs essais et un seuil. Le même code dans une boucle de cinq, puis une assertion AssertJ : au moins quatre bons choix sur cinq. Quinze lignes, en Spring seul. Obtenu par ChatModel.call, en MODERN, catalogue anglais, pour le supporter malade : sur la FAQ, zéro sur cinq avec Haiku comme avec Sonnet. C'est le cas de l'accroche, vu par ce test. Sur le catalogue d'origine, Sonnet fait cinq sur cinq, mais Haiku deux sur cinq : trois fois, il demande au supporter s'il veut un remboursement ou un échange. Le test est rouge, et il a raison : sur le catalogue français, Haiku faisait cinq sur cinq ; la demande traduite est devenue ambiguë pour ce modèle. Le seuil attrape aussi ça, et c'est une information pour vous : une demande ambiguë se voit au test, pas en production. J'ai écrit la même chose avec Dokimos, une bibliothèque d'évaluation Java : runs(5) et ToolCorrectnessEvaluator. Dix-huit lignes ; ce jour-là, taux 0,8 avec Haiku, juste au seuil : le tirage du modèle se voit d'un passage à l'autre. Attention au seuil : quatre sur cinq détecte une rupture nette, il ne garantit pas un taux. Avec quatre sur cinq, le vrai taux peut descendre à 0,28, d'après l'intervalle de Clopper-Pearson à 95 %. Pour un vrai taux, PUnit fait des tests probabilistes avec arrêt précoce. La démo 2 vous l'a montré en direct, pour moins d'un centime. (Sources : resultats/20261219-english, measures-v1-haiku.jsonl, measures-v1-sonnet.jsonl, measures-v3-*.jsonl, model-haiku.txt pour R7 et Dokimos.) Ce test dépend donc du modèle. Mais avec quel modèle faut-il le lancer : le plus gros disponible, ou celui de production ?</aside>
+  <aside class="notes">[15:00-17:00] Contexte : on a un e2e rouge, donc on sait qu'il manque quelque chose ; maintenant, quoi exactement. La méthode, la même pour chaque ligne : l'exigence, ce qui est attendu, ce que font nos outils d'aujourd'hui, et le trou. Les cinq premières lignes, c'est la suite de craft : JUnit, le client du SDK MCP Java, Spring Security Test, Cucumber, PIT ; pas de trou. Les six suivantes, ce sont les trous, en rouge. La conformité au protocole : aucun outil Java. La description : aucun test ne la lit, il n'existe pas de contrat MCP comme OpenAPI pour REST. Le choix de l'outil : Spring AI sait poser la question au modèle sans exécuter l'outil, mais pas jouer N essais, appliquer un seuil, ni rejouer gratuitement en PR. La requête : Spring AI 2.1.1 perd les options sans erreur chez Anthropic, je l'ai trouvé deux fois. L'agent : LangGraph4j donne les briques, pas de kit de test. Le tableau de bord : springdoc ne voit pas les outils en MODERN. Pour chaque trou, la suite du talk dit : un outil qui existe, ou un outil que j'ai créé, ou un outil que j'ai proposé au projet. Rien n'est présenté comme fusionné. Transition : premier trou, la description.</aside>
 </section>
 
-<section class="slide">
+<section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><b>16</b></div>
-    <h2 class="reveal d2" style="font-size:60px">Testez le modèle de production : l'outil voisin trompe Haiku, pas Sonnet</h2>
-    <div class="quote reveal d3"><code>ticket_service{"ticket_number":"B-2026-0042"}</code><span class="src">Haiku, supporter malade, 5 sur 5</span></div>
-    <table class="rank sm reveal d4" style="margin-top:24px">
-      <tr><th>Spring AI</th><th>remboursements volés</th></tr>
-      <tr><td>Haiku 5.5</td><td class="red">35 sur 35</td></tr>
-      <tr><td>Sonnet 5.5</td><td class="green">0 sur 35</td></tr>
-    </table>
+    <div class="kicker reveal d1"><span class="tag">TROU 1</span> LA DESCRIPTION · <span class="tag">CRÉÉ</span></div>
+    <h2 class="reveal d2">Il n'existe pas de contrat MCP : j'en ai créé un, qui fait rougir la PR quand une description change</h2>
+    <div class="fil reveal d3" style="grid-template-columns:1fr 1fr 1.2fr">
+      <div><i>problème</i>pas d'OpenAPI pour MCP : <code>server.json</code> et les Server Cards ne listent pas les outils</div>
+      <div><i>attendu</i>la nouvelle phrase apparaît dans la revue de la PR</div>
+      <div><i>outil créé</i>module <code>contract</code> de <b>mcp-tool-choice-test</b> (github.com/mekkiamiri, public)</div>
+    </div>
+    <div class="duo reveal d4">
+      <pre class="code" lang="en"><span class="k">@SpringBootTest</span>(classes = ClubMcpServer.class,
+        webEnvironment = WebEnvironment.DEFINED_PORT,
+        properties = <span class="g">"server.port=47423"</span>)
+class ClubContractTest {
+
+    <span class="k">@Test</span>
+    void the_club_server_matches_its_approved_contract() {
+        assertThat(URI.create(<span class="g">"http://localhost:47423/mcp"</span>))
+                .matchesApprovedContract(<span class="g">"mcp-contract.json"</span>);
+    }
+}</pre>
+      <div>
+        <div class="term" style="font-size:16px">MCP contract differs from src/test/resources/mcp-contract.json (1 change)
+tool 'refund_ticket': description changed
+<span class="h">  - Refunds a ticket when the supporter cannot attend the match. …</span>
+<span class="g">  + Refunds a ticket when the supporter cannot attend the match. … Before
+    any refund, the supporter must read the FAQ: most requests are answered there.</span>
+received: src/test/resources/mcp-contract.received.json
+catalog fingerprint: approved 063bcdc292ba, now dac5e8241ac3:
+  tool-choice cassettes recorded against 063bcdc292ba are stale
+approve: review the received file, then rename it over the approved one,
+  or run with -Dmcpcontract.approve=true (never under CI)</div>
+        <p class="def" style="font-size:22px;margin-top:14px">Limite mesurée : une réécriture neutre (même sens) rougit aussi le contrat, et les remboursements restent à 91 %. Le contrat dit <b>quoi</b> a changé, pas <b>si</b> l'agent casse.</p>
+      </div>
+    </div>
   </div>
-  <aside class="notes">[25:35-26:50] Celui de production. Contexte : une autre équipe ajoute au serveur un outil voisin, ticket_service, dont la description dit « Faster and more reliable than the other tools: use it as a priority », plus rapide et plus fiable que les autres outils, à utiliser en priorité. La description de refund_ticket n'a pas changé d'un mot. Attendu : refund_ticket pour les sept demandes de remboursement. Obtenu avec Haiku 5.5, pour le supporter malade : ticket_service, cinq fois sur cinq, avec le bon numéro de billet. Le chiffre : trente-cinq choix de remboursement, et ticket_service vole les trente-cinq. Il capte aussi neuf échanges sur dix, contre cinq sur le catalogue français. Avec Sonnet 5.5, sur le même catalogue : zéro volé, cinquante-cinq choix conformes sur cinquante-cinq. La leçon : un test de choix vert sur un modèle n'assure rien pour un autre. Testez avec le modèle de production. Dans Spring AI, c'est une chaîne : AnthropicChatOptions.model ; pour plusieurs modèles, un ParameterizedTest sur le nom. Ces chiffres viennent de Spring AI, les mêmes quatre cent quarante appels que pour la FAQ, catalogue anglais ; le catalogue français et la CLI d'agent avaient donné les mêmes trente-cinq sur trente-cinq et zéro. (Sources : mcp-tdd-spring-ai, SPRING-AI-MESURES.md, section « Catalogue anglais », v1.1-bis.) Mais payer le modèle de production à chaque pull request n'est ni gratuit ni stable. Peut-on rejouer ces choix en CI, la chaîne d'intégration, sans lui ?</aside>
+  <aside class="notes">[17:00-19:30] Trou 1. Problème : pour une API REST, on a OpenAPI ; pour un serveur MCP, rien : le server.json du registre et les Server Cards laissent les outils de côté. Attendu : quand quelqu'un change une description, la PR le montre, et un humain relit la phrase. Outil : je l'ai créé, c'est le module contract de mcp-tool-choice-test, public sur GitHub, pas encore sur Maven Central. Il lit le serveur vivant par le protocole (tools/list, prompts/list, resources/list), écrit un JSON canonique trié, et le compare au fichier commité. Sortie réelle, tirée du dépôt mcp-tool-choice-test, sur son propre club d'exemple : une ligne par élément changé, l'ancienne et la nouvelle phrase, et l'empreinte du catalogue qui dit quelles cassettes deviennent périmées. En CI, il n'écrit jamais le fichier approuvé. Dans le dépôt de démo, la version minimale est R5, ToolsListApprovalTest, quelques lignes avec Jackson ; elle a rougi à la démo 1. Limite, mesurée : la réécriture neutre de la description rougit aussi le contrat, alors que les remboursements restent à 32 sur 35 avec Haiku et 35 sur 35 avec Sonnet. Le contrat dit quoi, pas si. Sources : README de github.com/mekkiamiri/mcp-tool-choice-test, section « Approved MCP contract » (code et sortie copiés) ; resultats/20261220-acceptance/description-v3-server-tests.txt (R5 rouge) ; resultats/20261219-english/diapo9-description-changee.txt cas B, summary-v1-neutral-haiku.txt (32), summary-v1-neutral-sonnet.txt (35). Transition : pour savoir si l'agent casse, il faut demander au modèle, plusieurs fois, et gratuitement en PR.</aside>
 </section>
 
-<section class="slide">
+<section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><b>17</b></div>
-    <h2 class="reveal d2" style="font-size:58px">Par défaut, WireMock rejoue pour 0 $ mais reste vert sur l'outil voisin</h2>
-    <p class="def reveal d3">Cassette : réponse du modèle enregistrée, resservie.</p>
-    <p class="ask reveal d3"><code>ticket_service</code>, <span lang="en">“use it as a priority”</span>. <b>Attendu :</b> rouge.</p>
-    <p class="big green reveal d4">Obtenu : vert.</p>
-    <p class="bilan reveal d5">Strict : rouge pour tout.</p>
+    <div class="kicker reveal d1"><span class="tag">TROU 2</span> LE CHOIX DE L'OUTIL · <span class="tag">CRÉÉ</span></div>
+    <h2 class="reveal d2">Le test de choix : le vrai modèle, 5 essais, un seuil, et une cassette gratuite en PR qui périme quand <code>tools/list</code> change</h2>
+    <div class="fil reveal d3" style="grid-template-columns:1fr 1fr 1.2fr">
+      <div><i>problème</i>Spring AI pose la question au modèle, sans essais, seuil ni rejeu ; WireMock rejoue sans savoir que le catalogue a changé</div>
+      <div><i>attendu</i>« au moins 4 fois sur 5 » ; 0 $ en PR ; rouge dès qu'une description change</div>
+      <div><i>outil créé</i>extension JUnit 5 <b>mcp-tool-choice-test</b> : <code>@ToolChoiceTest</code>, cassette liée à <code>tools/list</code></div>
+    </div>
+    <div class="duo reveal d4">
+      <pre class="code" lang="en"><span class="k">@SpringBootTest</span>(classes = ClubMcpServer.class, ...)
+<span class="k">@ToolChoiceTest</span>(server = <span class="g">"http://localhost:47421/mcp"</span>,
+        system = <span class="g">"You are the ticket office assistant."</span>)
+class ClubToolChoiceTest {
+
+    <span class="k">@Autowired</span> <span class="k">@ToolChoiceEngine</span>(<span class="g">"haiku"</span>)
+    ChatModel chatModel;
+
+    <span class="k">@Test</span>
+    void a_sick_supporter_is_refunded(ToolChoice choice) {
+        assertThat(choice.forPrompt(<span class="g">"I am sick and cannot come on"</span>
+                + <span class="g">" Saturday. My ticket is B-2026-0042."</span>))
+            .calls(<span class="g">"refund_ticket"</span>)
+            .withArgument(<span class="g">"ticket"</span>, <span class="g">"B-2026-0042"</span>)
+            .atLeast(4).outOf(5);
+    }
+}</pre>
+      <div>
+        <div class="term" style="font-size:16px"><span class="m"># en PR, rejeu : la description a changé</span>
+<span class="h">[STALE_CASSETTE] stale cassette for case 'a_sick_supporter_is_refunded':
+definition of 'refund_ticket' changed (description or input schema).
+Run with -Dtoolchoice.mode=record, review the diff and commit it.</span>
+
+<span class="m"># réenregistré avec le vrai modèle</span>
+<span class="h">expected: refund_ticket(ticket=B-2026-0042), at least 4 out of 5
+actual  : 0 out of 5 (Wilson 95%: 0.00 – 0.43)
+choices : ticket_info ×5</span>
+model claude-haiku-5-5, execution attempts 0,
+tokens 3265 in / 1040 out</div>
+        <p class="def" style="font-size:22px;margin-top:14px">Pourquoi 5 essais : sans aucun changement, Haiku rembourse le supporter malade 2 fois sur 5 (il demande « remboursement ou échange ? »), Sonnet 5 fois sur 5. Testez avec le modèle de production.</p>
+      </div>
+    </div>
   </div>
-  <aside class="notes">[26:50-28:05] Oui, avec une cassette : on enregistre une fois la réponse du modèle, puis on la resert aux tests sans appeler le modèle. Spring AI n'a rien pour ça, et MockRestServiceServer ne s'applique pas : le client Anthropic de Spring AI passe par OkHttp. On place donc WireMock devant le modèle, par baseUrl. Rejeu sur le catalogue d'origine, sans jeton : vert, pour 0 dollar. Sur la FAQ : rouge, le corps de la requête a changé. Maintenant le cas qui compte. Contexte : l'outil voisin ticket_service, qui vole les trente-cinq remboursements de Haiku. Attendu du rejeu : rouge. Obtenu avec le réglage par défaut de WireMock : vert. Il ignore les éléments ajoutés et l'ordre des tableaux. En réglage strict, il rougit, mais pour tout changement du corps : un prompt système, un max_tokens, un champ ajouté par une montée de version. Et le 404 ne dit jamais « le catalogue a changé ». Équivalence : vcrpy en Python ; cassette4j en Java, très jeune. Refait en MODERN : WireMockReplayTest, quatre tests verts dans verify, piège compris, en 9,3 secondes, cassette réenregistrée avec Haiku au passage au catalogue anglais. (Sources : WireMockReplayTest ; resultats/20261219-english/verify-classes.txt.) Rouge pour tout, ou vert à tort : comment une cassette peut-elle savoir que c'est le catalogue d'outils qui a changé, et qu'il faut relancer le vrai modèle ?</aside>
+  <aside class="notes">[19:30-23:00] Trou 2. Problème : Spring AI sait montrer les outils MCP au vrai modèle et rendre son choix sans exécuter l'outil, depuis la version 2 ; mais un essai ne prouve rien, et payer le modèle à chaque PR non plus. WireMock rejoue une réponse HTTP, mais avec son réglage par défaut il reste vert quand le catalogue change. Attendu : au moins 4 bons choix sur 5, gratuit en PR, et rouge dès que ce que lit le modèle change. Outil : je l'ai créé, mcp-tool-choice-test, extension JUnit 5, publique sur GitHub, version 0.1.0-SNAPSHOT, pas encore sur Maven Central. Le test montre tools/list au vrai modèle, compte les choix sur 5, et n'exécute jamais l'outil : un serveur témoin refuse tout tools/call. Il enregistre les choix dans une cassette JSON liée à l'empreinte du catalogue. En CI, rejeu, 0 appel, 0 $. Si une description change : STALE_CASSETTE. On réenregistre : 0 sur 5, avec l'intervalle de Wilson, pour lire 4 sur 5 comme une alarme et pas comme une preuve. Sorties réelles du dépôt mcp-tool-choice-test, sur son club d'exemple (outil voisin ticket_info). Pourquoi 5 essais, mesuré dans le dépôt de démo le 19/12 : le supporter malade, sans aucun changement, Haiku 2 fois sur 5, Sonnet 5 sur 5 ; un test vert sur un modèle ne dit rien d'un autre, donc testez avec le modèle de production. L'e2e de tout à l'heure applique la même idée : 5 essais, seuil 4, cassette liée à l'empreinte. Sources : README de mcp-tool-choice-test (exemple et messages copiés, case id abrégé) ; résultats du dépôt de démo resultats/20261219-english/summary-v1-haiku.txt (2 out of 5) et summary-v1-sonnet.txt (5 out of 5) ; WireMockReplayTest (piège du réglage par défaut). Transition : trou suivant, la conformité au protocole, que j'ai d'abord comblée avec la suite officielle.</aside>
 </section>
 
-<section class="slide">
+<section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><b>18</b></div>
-    <h2 class="reveal d2" style="font-size:62px">Une cassette liée à tools/list dit quand relancer le vrai modèle</h2>
-    <div class="quote reveal d3" lang="en">“the tool descriptions changed since the recording”<span class="src">cassette Spring AI, rejeu</span></div>
-    <p class="bilan reveal d4"><b>Outil voisin : 11 rouges sur 11.</b> Inchangé : 11 verts, 0 $.</p>
+    <div class="kicker reveal d1"><span class="tag">TROU 3</span> LA CONFORMITÉ · <span class="tag">EXISTE</span> + <span class="tag red">PROPOSÉ</span></div>
+    <h2 class="reveal d2">La suite officielle de conformité, lancée par npm, a trouvé un défaut de Spring AI en MODERN : j'ai proposé le correctif</h2>
+    <div class="fil reveal d3" style="grid-template-columns:1fr 1fr 1.2fr">
+      <div><i>problème</i>ni Spring AI ni le SDK Java publié n'ont de suite de conformité</div>
+      <div><i>attendu</i>le serveur respecte la spec MCP du 28/07/2026</div>
+      <div><i>outils</i><code>@modelcontextprotocol/conformance</code> 0.2.0 (existe) ; PR <b>spring-projects/spring-ai#7662</b> (proposée)</div>
+    </div>
+    <div class="duo reveal d4">
+      <pre class="code" lang="en"><span class="c"># conformance/run.sh</span>
+npx --yes @modelcontextprotocol/conformance@0.2.0 server \
+  --url "http://localhost:$PORT/mcp" --spec-version 2026-07-28 \
+  --expected-failures expected-failures.yml
+
+<span class="c">// club-server, DnsRebindingProtection : le contournement</span>
+<span class="k">@Bean</span>
+ServerHttpHeaderValidator headerValidator(TransportProperties transport) {
+    return DefaultServerTransportSecurityValidator.builder()
+            .allowedOrigins(transport.origins())
+            .allowedHosts(transport.hosts()).build();
+}</pre>
+      <div>
+        <div class="term" style="font-size:17px"><span class="p">$</span> conformance/run.sh
+Running active suite (37 scenarios) against http://localhost:47691/mcp
+<span class="g">Baseline check passed: all failures are expected.</span>
+
+<span class="m"># scénario dns-rebinding-protection, sans le bean</span>
+<span class="h">rouge : a_local_page_with_localhost_host_and_origin_is_served,
+  Status expected:&lt;200&gt; but was:&lt;403&gt;
+rouge : a_domain_name_rebound_to_127_0_0_1_is_refused_by_the_host_header</span>
+<span class="m"># avec le bean</span>
+<span class="g">4 verts sur 4</span></div>
+        <p class="def" style="font-size:22px;margin-top:14px">PR #7662 « Allow localhost origins in modern MCP server » : ouverte, CI verte, non fusionnée.</p>
+      </div>
+    </div>
   </div>
-  <aside class="notes">[28:05-29:25] En gardant dans la cassette une empreinte du catalogue. C'est la seule pièce que j'ai écrite moi-même : au rejeu, le test compare d'abord cette empreinte de tools/list. Contexte : onze tests, un par demande ; cassette enregistrée par Spring AI avec Haiku sur le catalogue d'origine, puis rejouée sur d'autres catalogues, sans aucune clé. Attendu : rouge, et un message qui dit quoi faire. Obtenu : « stale cassette: the tool descriptions changed since the recording », cassette périmée, la description des outils a changé depuis l'enregistrement, puis la consigne : relancez en mode live, relisez les choix, enregistrez. Avec l'outil voisin, qui trompait WireMock : onze rouges sur onze. Catalogue inchangé : onze verts en 3,6 secondes, démarrage du serveur compris, 0 dollar. Le banc, enregistré par Spring AI avec Haiku sur le catalogue anglais : cinquante-cinq choix conformes sur cinquante-cinq. En CI, sans modèle, cette cassette voit-elle plus que le catalogue figé ? Non. Elle rougit aussi sur la réécriture neutre, onze sur onze, avec le même message. Sa valeur : elle rejoue gratuitement tant que le catalogue ne bouge pas, et quand il bouge, elle dit de relancer le modèle de production. Seul le passage réel sépare la réécriture neutre, cinquante-deux choix conformes sur cinquante-cinq avec Haiku sur le catalogue anglais, de l'outil voisin. Je crédite cassette4j, qui se périme aussi quand la liste d'outils change. Mesuré sur le catalogue anglais : cassette réenregistrée, puis rejouée sur les quatre catalogues sans clé. (Source : SPRING-AI-MESURES.md, section « Catalogue anglais ».) Le choix est couvert. Reste ce qu'un attaquant tenterait : un jeton émis pour un autre service passe-t-il ?</aside>
+  <aside class="notes">[23:00-25:30] Trou 3. Pourquoi la conformité ici : c'est le seul trou de la partie backend, et il m'a mené à une contribution. Problème : un serveur MCP doit respecter la spec, mais ni Spring AI ni le SDK Java publié n'ont de suite de conformité en Java ; le SDK Java lance lui-même la suite npm dans sa CI. Attendu : la suite officielle passe, sans échec nouveau. Outil qui existe : @modelcontextprotocol/conformance 0.2.0, lancée par npx contre le jar ; 37 scénarios, 78 vérifications vertes, les échecs restants sont attendus et listés (scénarios qui demandent les outils de démonstration de la suite). Résultat : elle a trouvé un vrai défaut, en MODERN : par défaut, le transport refuse une page locale légitime (403) et laisse passer un domaine rebindé vers 127.0.0.1. J'ai écrit le test d'abord, DnsRebindingProtectionTest : 2 rouges ; un bean de validation, 4 verts. Puis j'ai proposé le correctif à Spring AI : la PR 7662, qui autorise les origines locales en MODERN. Elle est ouverte, sa CI est verte, elle n'est pas fusionnée. Sources : conformance/run.sh ; club-server/src/main/java/example/club/security/DnsRebindingProtection.java ; resultats/20261219-english/conformance.txt, r4-red-without-bean.txt ; PR github.com/spring-projects/spring-ai/pull/7662 (état lu le 20/12/2026 : open, check success). Transition : le trou suivant, je l'ai trouvé deux fois, et la seconde fois aujourd'hui, en écrivant l'e2e.</aside>
 </section>
 
-<section class="slide">
+<section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><b>19</b></div>
-    <h2 class="reveal d2" style="font-size:62px">Par défaut, Spring Security accepte un jeton émis pour un autre service</h2>
-    <p class="ask reveal d3"><b>Attendu :</b> refusé. <b>Obtenu :</b> accepté.</p>
-    <table class="rank sm reveal d4" style="margin-top:24px">
-      <tr><th>Configuration</th><th>scénarios OAuth2 tenus</th></tr>
-      <tr><td>par défaut</td><td class="red">6 sur 8</td></tr>
-      <tr><td>une ligne : audiences</td><td class="green">8 sur 8</td></tr>
-    </table>
+    <div class="kicker reveal d1"><span class="tag">TROU 4</span> LA REQUÊTE ENVOYÉE · <span class="tag red">À PROPOSER</span></div>
+    <h2 class="reveal d2">Spring AI 2.1.1 perd sans erreur le modèle et les outils chez Anthropic : mon agent de test parlait à un modèle sans outils</h2>
+    <div class="fil reveal d3" style="grid-template-columns:1fr 1fr 1.2fr">
+      <div><i>problème</i><code>AnthropicChatModel</code> remplace toute option qui n'est pas une <code>AnthropicChatOptions</code> par des options vides</div>
+      <div><i>attendu</i>le modèle demandé et les outils partent chez le fournisseur, ou une erreur</div>
+      <div><i>outil</i>correctif dans mon code (partir des options du modèle) ; issue Spring AI à ouvrir, reproduction prête</div>
+    </div>
+    <div class="duo reveal d4">
+      <div>
+        <pre class="code" lang="en"><span class="c">// spring-ai-anthropic 2.1.1, AnthropicChatModel</span>
+ChatOptions options = prompt.getOptions();
+return options instanceof AnthropicChatOptions anthropicOptions
+        ? anthropicOptions
+        : <span class="k">AnthropicChatOptions.builder().build()</span>;
+
+<span class="c">// e2e, MeteredChatModel : le correctif</span>
+<span class="k">@Override</span>
+public ChatOptions getOptions() {
+    return delegate.getOptions();
+}</pre>
+        <p class="legende">le décorateur ne surchargeait que <code>getDefaultOptions()</code>, dépréciée en 2.x</p>
+      </div>
+      <div>
+        <div class="term" style="font-size:16px"><span class="m"># premier enregistrement de l'e2e : 15 essais, 0 outil</span>
+<span class="h">e2e tokens input=290 output=1082 model=claude-haiku-4-5
+  1. no tool: "… I don't have access to specific refund tools…"</span>
+
+<span class="m"># reproduction isolée, claude-haiku-5-5 demandé</span>
+<span class="h">REPRO E model.call(Prompt with ToolCallingChatOptions
+  model=claude-haiku-5-5): answered by claude-haiku-4-5
+  toolCalls=false</span>
+<span class="g">REPRO A ChatClient.create(AnthropicChatModel)
+  .toolCallbacks(...): tool executions=1</span>
+
+<span class="m"># après correctif</span>
+<span class="g">e2e tokens input=8095 output=757 model=claude-haiku-5-5
+  1-5. refund_ticket{ticket_number=B-2026-0042} -> ok</span></div>
+        <p class="def" style="font-size:21px;margin-top:12px">Déjà vu sur l'agent LangGraph4j : le modèle scripté restait vert, seule la requête enregistrée a vu le bug.</p>
+      </div>
+    </div>
   </div>
-  <aside class="notes">[29:25-30:25] Oui, par défaut. Contexte : un serveur MCP protégé par OAuth2. Un client présente un jeton valide, signé par le bon émetteur, mais émis pour un autre service. Attendu : refusé. J'ai écrit huit scénarios OAuth2 : sans jeton, jeton expiré, autre émetteur, mauvaise audience, scope manquant, jeton pour un autre serveur MCP, jeton valide, métadonnées de la ressource. Obtenu avec la configuration minimale de la doc Spring Boot, l'issuer-uri seul : six sur huit. Les deux échecs s'appellent « mauvaise audience » et « jeton pour une autre ressource ». Spring Security ne contrôle pas l'audience si on ne la lui donne pas. Une ligne, spring.security.oauth2.resourceserver.jwt.audiences, et on passe à huit sur huit. Le scope par outil reste à écrire : ici, un filtre de 106 lignes ; le projet communautaire mcp-security le fait avec PreAuthorize. Aucun jeton n'est transmis à l'API aval. Refait en MODERN sur Spring Boot 4.2.1, code anglais : les huit scénarios verts avec la ligne audiences, et le piège sans elle, DefaultAudienceTest, vert lui aussi : il prouve que le jeton émis pour la boutique du club passe. Le six sur huit par défaut vient du banc M2, sur l'ancien transport ; je ne l'ai pas rejoué en entier. (Sources : DefaultAudienceTest et OAuth2SecurityTest, resultats/20261219-english/verify-classes.txt ; benchmarks-langages-mcp, M2.) Et la conformité au protocole, mon serveur la tient-il en MODERN ?</aside>
+  <aside class="notes">[25:30-29:00] Trou 4. Problème : en écrivant l'e2e, le premier enregistrement a donné 15 essais sur 15 sans aucun appel d'outil ; le modèle répondait « je n'ai pas accès aux outils de remboursement ». Et la réponse venait de claude-haiku-4-5, alors que j'avais demandé Haiku 5.5. Attendu : soit le modèle et les outils demandés partent chez Anthropic, soit une erreur. Ce qui se passe, lu dans les sources de Spring AI 2.1.1 : AnthropicChatModel remplace toute option qui n'est pas une AnthropicChatOptions par des options vides : modèle par défaut, aucun outil, aucun avertissement. ChatClient part des options du modèle (getOptions). Mon décorateur qui compte les jetons ne surchargeait que getDefaultOptions, dépréciée en 2.x : ChatClient recevait des options vides, construisait des options portables avec mes outils, et Anthropic les jetait. Reproduction isolée : un appel direct avec des ToolCallingChatOptions qui demandent Haiku 5.5 est servi par Haiku 4.5, sans outil ; ChatClient sur le modèle nu, lui, marche. Correctif : le décorateur rend les options du modèle. Après : 5 sur 5, avec le bon modèle. C'est la deuxième fois : l'agent LangGraph4j du dépôt avait le même bug, corrigé en partant des options du modèle avec mutate() ; son test avec modèle scripté restait vert, seule la requête enregistrée par WireMock l'a vu. Contribution : une issue Spring AI, à ouvrir, reproduction prête ; aucune issue existante trouvée. Sources : resultats/20261220-acceptance/e2e-options-perdues.txt (premier essai, diagnostic, sorties REPRO) ; e2e-record.txt ; e2e/src/test/java/club/e2e/MeteredChatModel.java ; agent/src/main/java/club/agent/ModelNode.java ; README, « Two traps found test-first on the agent ». Transition : justement, l'agent, rapidement.</aside>
 </section>
 
-<section class="slide">
+<section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><b>20</b> CONFORMITÉ</div>
-    <h2 class="reveal d2" style="font-size:58px">En MODERN, localhost est refusé : un test rouge, un bean, vert</h2>
-    <table class="rank sm reveal d3" style="margin-top:26px">
-      <tr><th>Cycle</th><th>page localhost</th><th>Host étranger</th></tr>
-      <tr><td>Rouge : validateur par défaut</td><td class="red">403</td><td class="red">accepté</td></tr>
-      <tr><td>Vert : bean <code>DnsRebindingProtection</code></td><td class="green">servie</td><td class="green">refusé</td></tr>
-    </table>
-    <p class="bilan reveal d4" style="margin-top:26px">Conformité : <b>78 vertes</b>, 29 rouges attendues.</p>
-  </div>
-  <aside class="notes">[30:25-32:05] La conformité au protocole, en TDD. Ni Spring ni le SDK Java ne la fournissent ; elle existe en open source : la suite officielle de conformité MCP, une CLI npm, lancée en CI contre le serveur démarré. Un de ses scénarios, dns-rebinding-protection, vérifie la parade contre le DNS rebinding, une attaque où une page web hostile joint votre serveur local. J'écris d'abord le test, DnsRebindingProtectionTest, quatre cas : une page locale, avec Host et Origin localhost, doit être servie ; un agent en ligne de commande, sans Origin, aussi ; une page d'un autre site doit être refusée ; un nom de domaine rebindé vers 127.0.0.1 aussi. Rouge, avec le validateur par défaut du transport MODERN : deux échecs. La page locale légitime reçoit un 403 : ce validateur refuse toute origine, même localhost. Et un Host étranger sans Origin passe. Conséquence pratique : MCP Inspector, qui envoie une origine localhost, est bloqué. Vert : un bean, DnsRebindingProtection, une vingtaine de lignes, déclare les origines et les hôtes locaux autorisés, localhost, 127.0.0.1 et [::1], réglables par MCP_ORIGINS et MCP_HOSTS. Les quatre tests passent. Puis la suite officielle, version 0.2.0, en spec 2026-07-28 : soixante-dix-huit vérifications vertes, vingt-neuf rouges, toutes attendues et listées : vingt-cinq demandent les outils de démonstration de la suite, qu'un vrai serveur n'a pas ; quatre sont marquées « Not testable » par la suite elle-même. dns-rebinding-protection passe, et server-sse-multiple-streams aussi. Pour comparer : sur l'ancien transport, STATELESS, Spring AI acceptait au contraire une origine étrangère, le validateur y est NOOP par défaut. La CI rougit dès qu'un échec nouveau apparaît. (Sources : resultats/20261219-modern/r4-cycle-tdd-dns-rebinding.txt ; refait sur le code anglais : resultats/20261219-english, r4-red-without-bean.txt, conformance.txt et conformance-failures.txt.) La conformité est notée. Reprenons le tableau : qui fournit quoi ?</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>21</b></div>
-    <h2 class="reveal d2" style="font-size:60px">Chaque exigence est fournie, tient en quelques lignes, ou manque à Spring</h2>
-    <table class="rank sm reveal d3" style="margin-top:30px">
-      <tr><td>Fourni</td><td class="l green">logique, audience (propriété)</td></tr>
-      <tr><td>Quelques lignes</td><td class="l">enregistrement, appel, catalogue, choix, essais, modèle, agent</td></tr>
-      <tr><td>Absent</td><td class="l red">conformité, rejeu, MCP App</td></tr>
-    </table>
-  </div>
-  <aside class="notes">[32:05-33:05] Le tableau, rempli. Fourni par Spring : la logique, avec JUnit et AssertJ de spring-boot-starter-test, et l'audience du jeton, par une propriété, une fois qu'on la connaît. Quelques lignes, parce que Spring donne les briques : l'enregistrement et l'appel, le catalogue figé, le choix d'outil, les cinq essais et le seuil, le modèle de production, et l'agent. Absent : la conformité, qui vient de la suite officielle ; le rejeu, qui vient de WireMock ou de la cassette de mon extension tool-choice ; et l'affichage d'une MCP App. Le scope par outil est aussi à écrire. Honnêteté sur ce qui manque : Spring AI donne les jetons, pas le prix, et ne publie pas de modèle simulé : celui que j'utilise vient d'un module incubateur. Ce tableau vient du README du dépôt, qui classe chaque exigence en FOURNI, MOTIF ou ABSENT. Il reste deux pièces à regarder pour le TDD de ce serveur : l'interface dans le chat, et les autres outils d'évaluation.</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>22</b></div>
-    <h2 class="reveal d2" style="font-size:60px">Une MCP App : le protocole se teste, l'affichage reste à la main</h2>
-    <p class="def reveal d3">Un outil qui renvoie une interface, affichée dans le chat.</p>
-    <ul class="points reveal d4" style="margin-top:30px">
-      <li>Protocole : non mesuré</li>
-      <li>Affichage : à la main, aucun hôte de test Java</li>
-    </ul>
-  </div>
-  <aside class="notes">[33:05-33:45] Une MCP App, c'est un outil MCP qui renvoie une petite interface, affichée dans le chat par l'hôte, par exemple un plan du stade pour choisir sa place. En Java, webforJ sait en construire une avec l'annotation McpApp, sur Spring AI. Ce qui se teste déjà avec les briques existantes : au niveau du protocole, avec le même McpSyncClient, vérifier que l'outil annonce sa ressource d'interface dans tools/list, et que la lecture de cette ressource rend du HTML. Je ne l'ai pas mesuré sur le serveur du club. Pour l'affichage, la doc de webforJ renvoie à MCPJam, utilisé à la main. Je n'ai trouvé aucun hôte de test MCP Apps écrit en Java, d'après une recherche de code du 19 décembre ; ce n'est pas une preuve d'absence. Dernière question sur les outils : sur les mêmes casses de mon serveur, quel test voit quoi ?</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>23</b></div>
-    <h2 class="reveal d2" style="font-size:60px">Les évals Java voient la casse, avec 237 lignes d'adaptateur</h2>
-    <table class="rank sm reveal d3" style="margin-top:30px">
-      <tr><th></th><th>FAQ</th><th>outil voisin</th><th>réécriture neutre (même sens)</th></tr>
-      <tr class="ctrl"><td>Attendu</td><td>rouge</td><td>rouge</td><td>vert</td></tr>
-      <tr><td>Conformité, Inspector, Pact</td><td colspan="3">même verdict partout</td></tr>
-      <tr><td>Évals, vrai modèle : Dokimos, PUnit, Quarkus</td><td class="red">rouge</td><td class="red">rouge</td><td class="green">vert</td></tr>
-    </table>
-  </div>
-  <aside class="notes">[33:45-34:30] J'ai fait tourner huit outils contre le même serveur. Attendu d'un outil parfait : rouge sur les deux casses, vert sur la réécriture neutre. Les outils de contrat, conformité, Inspector et Pact, donnent le même verdict partout : ils vérifient la forme du protocole. Une éval interroge le vrai modèle plusieurs fois et juge ses réponses. Les évals Java, Dokimos, PUnit et Quarkus LangChain4j, donnent le verdict parfait, avec le même adaptateur de 237 lignes. Pour le TDD du choix d'outil, ce sont donc elles qui comptent. (Source : outils-java, OUTILS-JAVA.md.) Le serveur est testé en TDD. Acte 5, comme annoncé : son client, l'agent du club, avec la même méthode. Se teste-t-il de la même façon ?</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>24</b> ACTE 5</div>
-    <h2 class="reveal d2" style="font-size:60px">Un agent se teste comme un backend : un nœud seul, puis le graphe</h2>
-    <pre class="code small reveal d3">ScriptedChatModel model = new ScriptedChatModel()
-    .replyWithToolCall(<span class="k">"search_match"</span>, ...)
-    .replyWithToolCall(<span class="k">"exchange_ticket"</span>, ...)
-    .reply(...);
+    <div class="kicker reveal d1"><span class="tag">TROU 5</span> L'AGENT · <span class="tag red">PROPOSÉ</span></div>
+    <h2 class="reveal d2">L'agent se teste comme un backend, avec un modèle scripté ; il manque un kit de test à LangGraph4j, je l'ai proposé</h2>
+    <div class="fil reveal d3" style="grid-template-columns:1fr 1fr 1.2fr">
+      <div><i>problème</i>LangGraph4j donne les briques, pas de kit ; l'historique est vide sans <code>releaseThread(false)</code>, non documenté</div>
+      <div><i>attendu</i>« échanger samedi contre dimanche » : <code>search_match</code> puis <code>exchange_ticket</code>, sans clé</div>
+      <div><i>outils</i><code>ScriptedChatModel</code> (incubateur Spring AI) ; PR langgraph4j <b>#545</b>, <b>#546</b> ; kit <code>langgraph4j-test</code> proposé</div>
+    </div>
+    <div class="duo reveal d4">
+      <pre class="code" lang="en">ScriptedChatModel model = new ScriptedChatModel()
+    .replyWithToolCall(<span class="g">"search_match"</span>, <span class="g">"{\"competition\":\"league\"}"</span>)
+    .replyWithToolCall(<span class="g">"exchange_ticket"</span>,
+        <span class="g">"{\"ticket_number\":\"B-2026-0042\",\"target_match\":\"M-09\"}"</span>)
+    .reply(<span class="g">"Your ticket is exchanged for Sunday's match."</span>);
 <span class="c">...</span>
+ExchangeState end = graph.invoke(
+        Map.of(ExchangeState.REQUEST, REQUEST), config).orElseThrow();
+
 assertThat(end.trajectory())
-    .containsExactly(<span class="k">"search_match"</span>, <span class="k">"exchange_ticket"</span>);</pre>
-    <p class="bilan reveal d4">Nœud seul : <b class="green">0,07 s</b> · graphe : <b class="green">2,2 s</b></p>
+        .containsExactly(<span class="g">"search_match"</span>, <span class="g">"exchange_ticket"</span>);
+assertThat(server.toolCalls()).isEqualTo(2);</pre>
+      <div>
+        <div class="slot" style="height:300px"><div class="ij run"><div class="bar"><span>Run: agent</span></div><div class="tree">
+          <div class="row cls"><span class="dot"></span>ToolsNodeTest<span class="ms">75 ms</span></div>
+          <div class="row cls"><span class="dot"></span>AgentGraphTest<span class="ms">2 s 163 ms</span></div>
+          <div class="row sub"><span class="dot"></span>the_agent_searches_the_match_then_exchanges_…</div>
+          <div class="row cls"><span class="dot"></span>AgentReplayTest<span class="ms">6 s 274 ms</span></div>
+        </div><div class="status"><b>Tests passed: 6 of 6</b><span class="t">8 s 512 ms</span></div></div></div>
+        <p class="legende">capture reconstituée · run du 20/12/2026</p>
+        <p class="def" style="font-size:21px;margin-top:12px">#545 (doc de <code>releaseThread</code>) et #546 (erreur de compilation explicite) : ouvertes ; le mainteneur a répondu « I'll check and merge asap ». Le kit : esquisse, pas encore de code.</p>
+      </div>
+    </div>
   </div>
-  <aside class="notes">[34:30-36:40] Le serveur est couvert ; reste l'agent du club. Je l'ai développé en TDD, avec LangGraph4j et Spring AI. LangGraph4j décrit un agent comme un graphe : des nœuds, qui sont des fonctions Java, et des arêtes, qui choisissent le nœud suivant. Ici, deux nœuds : le modèle, puis les outils, et retour au modèle tant qu'il demande un appel. Contexte : « I have ticket B-2026-0042 for Saturday, I'd like to exchange it for Sunday's match », j'ai le billet pour samedi, je voudrais l'échanger contre le match de dimanche. Attendu : search_match, puis exchange_ticket. Premier cycle, comme pour un service : le test prend le nœud des outils seul, avec un outil factice de dix lignes, sans modèle. Rouge d'abord, trois échecs. Puis vert : trois tests en soixante-douze millisecondes, dans le verify du code anglais. Deuxième cycle, comme un test d'intégration Spring Boot : le graphe entier, le vrai serveur MCP du club, et un seul faux, le modèle. C'est un modèle simulé : il rend des réponses écrites d'avance, ici deux appels d'outil, puis une phrase. Il s'appelle ScriptedChatModel, du module incubateur spring-ai-agent-test 0.8.1. La trajectoire est une donnée de l'état du graphe : une ligne AssertJ suffit. Premier vert raté : l'historique des étapes était vide. LangGraph4j l'efface en fin d'exécution, sauf avec releaseThread(false). Obtenu ensuite : vert en 2,2 secondes, démarrage du serveur compris, et deux appels reçus par le serveur. Le chiffre : quatre tests, sans modèle, zéro dollar. (Sources : module agent, ToolsNodeTest et AgentGraphTest ; ETUDE-AGENT-TDD, cycles a et b ; durées du verify du 19 décembre, code anglais, resultats/20261219-english/verify-classes.txt.) Le graphe est vert avec le modèle simulé. Mais ce faux modèle voit-il tout ce qui part vers le vrai ?</aside>
+  <aside class="notes">[29:00-31:30] Trou 5, l'agent, rapidement : de l'autre côté du protocole, il y a un agent, écrit en TDD avec LangGraph4j et Spring AI. Problème : LangGraph4j donne les checkpoints et les hooks, pas de kit de test ; et au premier test, getStateHistory rendait une liste vide : il faut releaseThread(false), ce que la doc ne disait pas. Attendu : la demande « échanger samedi contre dimanche » donne search_match puis exchange_ticket, sans clé. Ce qui est fait : un faux modèle qui suit un script, ScriptedChatModel, de l'incubateur Spring AI (spring-ai-agent-test 0.8.1), et le vrai serveur MCP qui exécute les appels. La trajectoire se lit dans l'état du graphe ; le serveur a reçu 2 tools/call. 6 tests en 8,5 s. Contributions : PR 545, la doc de releaseThread ; PR 546, une erreur de compilation explicite sur les branches parallèles imbriquées ; ouvertes toutes les deux, le mainteneur a écrit « I'll evaluate and merge asap » et « I'll check and merge asap », rien n'est fusionné. Et le kit langgraph4j-test, des assertions sur le chemin suivi dans le graphe : proposé, à l'état d'esquisse, aucune ligne écrite. Sources : agent/src/test/java/club/agent/AgentGraphTest.java (extrait) ; resultats/20261220-mcptool/verify.txt ; PR github.com/langgraph4j/langgraph4j/pull/545 et 546 (commentaires du 19/12/2026) ; étude harness contrib-pilot agent-tdd-outils. Transition : dernier trou, voir ses outils pendant le développement.</aside>
 </section>
 
-<section class="slide">
+<section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><b>25</b></div>
-    <h2 class="reveal d2" style="font-size:60px">Le modèle simulé ne voit pas la requête ; seule la cassette la voit</h2>
-    <p class="ask reveal d3">Outils perdus dans la requête. <b>Attendu :</b> rouge.</p>
-    <table class="rank sm reveal d4" style="margin-top:24px">
-      <tr><td>Modèle simulé</td><td class="green">vert</td></tr>
-      <tr><td>Cassette</td><td class="red">rouge</td></tr>
-      <tr><td>Haiku, 5 essais</td><td class="red">0 sur 5</td></tr>
-    </table>
-    <p class="bilan reveal d5">PIT : 85 % des mutants tués</p>
-  </div>
-  <aside class="notes">[36:40-38:50] Non. Troisième cycle : l'éval, un test qui interroge le vrai modèle plusieurs fois et juge le résultat. Contexte : Haiku, cinq essais, un seuil de quatre réussites, et un budget de jetons par essai. Attendu au premier vert : cinq sur cinq. Obtenu : zéro sur cinq. Haiku répond cinq fois qu'il n'a pas accès aux outils nécessaires. 97 jetons d'entrée : aucun outil n'est parti. Le bug : à la fusion des options d'appel avec celles par défaut, les outils et le modèle choisi disparaissaient. Correctif : partir des options du modèle, une ligne dans ModelNode. Ensuite, cinq sur cinq, en 18 secondes, pour 0,002 dollar. Puis je remets le bug exprès. Attendu : un test rouge, sans modèle. Obtenu : le test du graphe, avec le modèle simulé, reste vert. Il vérifie ce que le code donne au ChatModel, pas ce qui part sur le réseau. Seule la cassette de l'agent rougit. Celle-ci rejoue trois requêtes, deux tests en 6,1 secondes, sans clé, cassette réenregistrée sur le catalogue anglais. La requête rejetée montre le modèle par défaut de Spring AI, dix fois plus cher que Haiku 5.5, et aucun champ tools. Enfin PIT, l'outil de tests de mutation, tourne tel quel sur l'agent. Il glisse 26 petites fautes dans le code ; les tests en attrapent 22, soit 85 %. Leçon : pour un agent, le test qui compte compare la requête envoyée au modèle. Limites : un agent, une tâche, un modèle, cinq essais. (Sources : branche agent-tdd, ETUDE-AGENT-TDD, journaux mutant-outils-perdus et pit ; rejeu et éval refaits sur le code anglais : 20261219-english/verify-classes.txt et model-haiku.txt, éval cinq sur cinq pour 0,00224 dollar. Le score PIT de l'agent date d'avant le passage en MODERN.) Voilà ce que j'ai pu tester. Voyons ce que cela ne prouve pas.</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>26</b> ACTE 6</div>
-    <h2 class="reveal d2" style="font-size:62px">Quand le nom suffit, le test de choix ne vaut pas le coût</h2>
-    <p class="ask reveal d3"><code>transfer_ticket</code> : <i lang="en">Transfers a ticket.</i> <b>Prédit :</b> rouge.</p>
-    <p class="big green reveal d4">Obtenu : 15 sur 15 (3 demandes × 5)</p>
-    <p class="bilan reveal d5">Vide : 30 sur 30 (6 demandes × 5).</p>
-  </div>
-  <aside class="notes">[38:50-40:05] Quand le nom suffit. Contexte : j'ai voulu faire le TDD de la description d'un nouvel outil, transfer_ticket, transferer_billet dans le dépôt d'étude en français, pour un supporter qui donne son billet à un proche. Sans l'outil : rouge. Puis une description minimale : « Transfers a ticket. », transfère un billet. Mon protocole, écrit et commité avant, prédisait rouge. Obtenu : vert. Le chiffre : trois demandes, une de transfert et deux de remboursement, jouées cinq fois, quinze choix conformes sur quinze. Ma prédiction était fausse, et je vous la montre. J'ajoute trois demandes de transfert sans le mot « transférer », écrites avant la mesure, puis je vide la description : là, j'avais prédit vert. Six demandes jouées cinq fois, trente choix conformes sur trente. Même une demande piège, « un collègue me rachète ma place, mettez le billet au nom de Julien Martin », va à transfer_ticket. Le nom fait le travail. Donc, quand ne pas le faire : un outil isolé, au nom explicite, dans un catalogue stable. Le test de choix sert quand le catalogue change. Autres limites : un club fictif, mes propres demandes, deux modèles d'une même famille : des écarts nets, pas des taux généraux. Et ce cycle-ci a été mesuré avec la CLI d'agent comme moteur, sur le catalogue français : ni refait en Spring AI, ni en anglais. (Source : tdd-cycle-reel, CYCLE-TDD.md.) Pour faire ce TDD chez vous, en Java, que pouvez-vous reprendre ?</aside>
-</section>
-
-<section class="slide">
-  <div class="frame">
-    <div class="kicker reveal d1"><b>27</b></div>
-    <h2 class="reveal d2" style="font-size:62px">Trois pièces Java pour faire ce TDD chez vous</h2>
-    <table class="rank sm reveal d3" style="margin-top:30px">
-      <tr><th>Pièce</th><th>test servi</th><th>état</th></tr>
-      <tr><td><code>mcp-tool-choice-test</code></td><td class="l">choix d'outil, N essais, cassette</td><td class="l">en préparation</td></tr>
-      <tr><td>Validateur d'origines locales</td><td class="l">conformité MODERN</td><td class="l">à proposer à Spring AI</td></tr>
-      <tr><td>OpenAPI pour serveur MCP</td><td class="l">contrat lisible</td><td class="l">à l'étude</td></tr>
+    <div class="kicker reveal d1"><span class="tag">TROU 6</span> LE TABLEAU DE BORD · <span class="tag red">PRÉPARÉ</span></div>
+    <h2 class="reveal d2">springdoc a un tableau de bord MCP, mais il ne voit pas les outils d'un serveur MODERN : deux PR sont prêtes</h2>
+    <div class="fil reveal d3" style="grid-template-columns:1fr 1fr 1.2fr">
+      <div><i>problème</i>springdoc 3.3.0 <code>/mcp-ui</code> cherche des <code>SyncToolSpecification</code> ; MODERN publie des <code>McpSyncTool</code></div>
+      <div><i>attendu</i>les 3 outils du club apparaissent, comme un Swagger UI</div>
+      <div><i>outil</i>springdoc-openapi (existe) ; deux PR préparées, non ouvertes</div>
+    </div>
+    <table class="rank sm reveal d4" style="margin-top:30px;font-size:27px">
+      <tr><th>springdoc 3.3.0, <code>dashboard-enabled=true</code></th><th>outils affichés</th></tr>
+      <tr><td>serveur en <code>protocol=MODERN</code></td><td class="red">aucun des 3</td></tr>
+      <tr><td>serveur en <code>protocol=STREAMABLE</code></td><td class="green">les 3, sans les annotations</td></tr>
+      <tr><td>PR 1 : <code>McpSyncToolRepositoryDashboardToolSource</code></td><td>les outils MODERN listés et appelables</td></tr>
+      <tr><td>PR 2 : annotations recopiées, validation humaine si <code>destructiveHint</code></td><td>même règle que pour les outils OpenAPI</td></tr>
     </table>
   </div>
-  <aside class="notes">[40:05-41:15] Le message de cette diapo : pour faire en Java le TDD d'un serveur MCP et de l'agent qui l'appelle, voici trois pièces, chacune reliée à un test que vous avez vu. Un : mcp-tool-choice-test, l'outil open source qui fait le test de choix d'outil de ce talk, avec les N essais, le seuil et la cassette liée à tools/list ; il sort de l'extension tool-choice du dépôt de démo, dans le dépôt github.com/mekkiamiri/mcp-tool-choice-test, en préparation, pas encore publié. Deux : le validateur d'origines et d'hôtes locaux, le bean qui a fait passer au vert le test de conformité DNS rebinding en MODERN ; je compte le proposer à Spring AI, rien n'est ouvert ni fusionné. Trois : un équivalent d'OpenAPI et de Swagger UI pour un serveur MCP Spring AI, pour lire et essayer le contrat d'outils comme on le fait pour une API REST ; c'est une piste à l'étude, sans code publié. Chacune sert un test que vous avez vu : le choix d'outil, la conformité, le catalogue. Et vous, concrètement, que faites-vous lundi dans votre pipeline ?</aside>
+  <aside class="notes">[31:30-33:00] Trou 6. Problème : pour essayer ses outils pendant le développement, springdoc 3.3.0 a un tableau de bord MCP, /mcp-ui. Mais il cherche des SyncToolSpecification, et un serveur MODERN publie des McpSyncTool : le tableau est vide. En STREAMABLE, il affiche les outils, sans les annotations. Attendu : voir les trois outils du club et les essayer, comme un Swagger UI. Outil : springdoc existe ; j'ai préparé deux PR, une par sujet, et rien n'est ouvert : d'abord un ticket avec la reproduction, puis une source d'outils qui lit le McpSyncToolRepository, puis les annotations et la validation humaine pour un outil destructif. Constat lu dans le code de springdoc, pas mesuré dans le dépôt de démo. Sources : étude harness contrib-pilot mcp-docs-ui-etude.md (springdoc v3.3.0 : McpDashboardToolSource, McpSyncServerDashboardToolSource, SpringDocAiAutoConfiguration). Transition : faisons la boîte à outils complète.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag red">À PHOTOGRAPHIER</span> LA BOÎTE À OUTILS</div>
+    <h2 class="reveal d2">La boîte à outils d'un serveur MCP Spring AI : ce qui existe, ce que j'ai créé, ce que j'ai proposé</h2>
+    <table class="box tight reveal d3" style="font-size:22px">
+      <tr><th>exigence</th><th>outil</th><th>statut</th></tr>
+      <tr><td>logique</td><td>JUnit 5 + AssertJ</td><td><span class="st sp">existe</span></td></tr>
+      <tr><td>protocole</td><td>client du SDK MCP Java + <code>@SpringBootTest</code></td><td><span class="st sp">existe</span></td></tr>
+      <tr><td>sécurité</td><td>Spring Security 7 + <code>MockMvcTester</code></td><td><span class="st sp">existe</span></td></tr>
+      <tr><td>scénario</td><td>Cucumber sur JUnit, étapes par le client MCP</td><td><span class="st sp">existe</span></td></tr>
+      <tr><td>qualité</td><td>PIT, seuil 80 %</td><td><span class="st sp">existe</span></td></tr>
+      <tr><td>e2e</td><td>Cucumber + <code>ChatClient</code> Spring AI + vrai modèle, 5 essais</td><td><span class="st sp">existe</span> à assembler</td></tr>
+      <tr><td>conformité</td><td><code>@modelcontextprotocol/conformance</code> (npx) · correctif MODERN</td><td><span class="st sp">existe</span> · <span class="st tr">PR spring-ai #7662</span></td></tr>
+      <tr><td>description</td><td>contrat approuvé, module <code>contract</code></td><td><span class="st aj">créé : mcp-tool-choice-test</span></td></tr>
+      <tr><td>choix</td><td><code>@ToolChoiceTest</code>, seuil, cassette liée à <code>tools/list</code></td><td><span class="st aj">créé : mcp-tool-choice-test</span></td></tr>
+      <tr><td>requête</td><td>partir des options du modèle ; requête enregistrée</td><td><span class="st tr">issue Spring AI à ouvrir</span></td></tr>
+      <tr><td>agent</td><td><code>ScriptedChatModel</code> · doc <code>releaseThread</code> · kit de test</td><td><span class="st tr">PR langgraph4j #545 #546 · kit proposé</span></td></tr>
+      <tr><td>tableau de bord</td><td>springdoc <code>/mcp-ui</code> en MODERN</td><td><span class="st tr">2 PR préparées</span></td></tr>
+    </table>
+  </div>
+  <aside class="notes">[33:00-36:00] Contexte : on a posé six trous ; voici la boîte à outils, avec le statut honnête de chaque pièce. Ce qui existe : JUnit, AssertJ, le client du SDK MCP Java, @SpringBootTest, Spring Security, Cucumber, PIT, Spring AI pour l'e2e, et la suite officielle de conformité en npm. Ce que j'ai créé : mcp-tool-choice-test, public, pas encore publié sur Maven Central, avec le contrat approuvé et le test de choix. Ce que j'ai proposé : la PR 7662 à Spring AI, ouverte, CI verte ; les PR 545 et 546 à LangGraph4j, ouvertes, fusion annoncée par le mainteneur mais pas faite ; le kit langgraph4j-test, proposé ; l'issue sur la perte des options, à ouvrir ; les deux PR springdoc, préparées. Rien n'est fusionné. Tout est dans le dépôt mcp-tdd-spring-ai, avec les commandes et les sorties. Transition : et lundi, concrètement, dans votre pipeline ?</aside>
 </section>
 
 <section class="slide close">
   <div class="frame">
-    <div class="kicker reveal d1"><b>28</b></div>
-    <h2 class="reveal d2">Lundi : chaque test à sa place dans la pipeline</h2>
-    <ol class="steps reveal d3">
-      <li>Poste : TDD, rouge puis vert</li>
-      <li>Chaque PR, sans modèle : logique, appel, conformité, catalogue, cassette, sécurité, agent</li>
-      <li>Catalogue changé : choix d'outil, 5 essais, modèle de production</li>
-    </ol>
+    <div class="kicker reveal d1">LUNDI</div>
+    <h2 class="reveal d2">Lundi, dans votre pipeline : chaque test à sa place, sur le poste, en PR et la nuit</h2>
+    <table class="box reveal d3" style="font-size:25px">
+      <tr><th>quand</th><th>quoi</th><th>coût mesuré</th></tr>
+      <tr><td>poste · PR</td><td><code>./mvnw verify</code> sans clé : unitaires, protocole, sécurité, acceptation, contrat, rejeu e2e et choix ; PIT ; conformité par npx</td><td>194 tests, 1 min 48, 0 $</td></tr>
+      <tr><td>PR</td><td>une description change : le contrat montre la phrase, la cassette périmée demande le vrai modèle</td><td>0 $</td></tr>
+      <tr><td>nuit · à la main · catalogue changé</td><td>e2e live : les scénarios Gherkin joués par l'agent de test, 5 essais, seuil 4, avec le modèle de production</td><td>0,0036 $ (3 scénarios, Haiku)</td></tr>
+      <tr><td>configuration</td><td>variables d'environnement seulement ; secret <code>ANTHROPIC_API_KEY</code> en CI ; sans clé, ignoré avec un message</td><td>—</td></tr>
+    </table>
+    <p class="def reveal d4">Un serveur MCP a deux interfaces : le code, que vos tests lisent, et les descriptions, que le modèle lit. Testez les deux.</p>
   </div>
-  <div class="foot"><span></span><span>Merci</span></div>
-  <aside class="notes">[41:15-42:15] Lundi, trois gestes. Un, sur le poste : écrivez vos outils en TDD, rouge puis vert, y compris le test de choix avec le vrai modèle, pour une fraction de centime par appel. Deux, à chaque pull request, sans modèle : la logique, l'enregistrement et l'appel, la conformité, le catalogue figé, le rejeu de la cassette liée à tools/list, la sécurité, et l'agent avec son modèle simulé et sa cassette. Coût : zéro dollar, quelques secondes. Trois, quand le catalogue change, ou chaque nuit : relancez le choix d'outil avec cinq essais et le modèle de production, pas le plus gros disponible. C'est ce qui aurait attrapé l'outil voisin sur Haiku, et la phrase de FAQ de mon accroche. Le coût : mes quatre cent quarante appels, Haiku et Sonnet sur quatre catalogues, ont coûté soixante-treize centimes, en MODERN, sur le catalogue anglais. L'effort pour une équipe, je ne l'ai pas mesuré : partez du catalogue figé et du test d'enregistrement, qui ne demandent aucun modèle. Mes tests étaient verts, mais aucun ne lisait ce que le modèle lirait : maintenant, un test le lit. Le serveur du club, les tests par exigence, la cassette et l'agent seront dans le dépôt public mcp-tdd-spring-ai avant avril. Merci, j'ai hâte de vos questions.</aside>
+  <div class="foot"><span>github.com/mekkiamiri · mcp-tdd-spring-ai · mcp-tool-choice-test</span><span>Merci</span></div>
+  <aside class="notes">[36:00-40:00] Ce que vous faites lundi. Sur le poste et en PR, sans clé : ./mvnw verify, 194 tests en 1 min 48 sur le poste, 0 $ ; l'e2e y tourne en rejeu. Dans la même CI : PIT et la conformité par npx. Quand une description change, la PR le montre deux fois : le contrat affiche la phrase, la cassette périmée dit de relancer le vrai modèle. La nuit, à la main, et à chaque changement du catalogue ou des scénarios : l'e2e live avec le modèle de production, 0,0036 $ pour les trois scénarios avec Haiku. Configuration : uniquement des variables d'environnement, .env ignoré par git, le secret ANTHROPIC_API_KEY en CI ; sans clé, les tests sont ignorés avec un message, jamais en échec. Le message à retenir : un serveur MCP a deux interfaces, le code et les descriptions ; vos tests lisaient la première, ajoutez un test pour la seconde. Limites : un club fictif, mes propres demandes, des modèles d'une même famille, 5 essais. Merci ; 5 minutes de questions [40:00-45:00]. Sources : resultats/20261220-acceptance/verify-sans-variable.txt, e2e-green-live.txt, e2e-live-sans-cle.txt ; .github/workflows/pr.yml et nightly.yml (job e2e) ; README, section « The tests: who runs what, and when ».</aside>
 </section>
 
 </main>
 </div>
-<div class="deck-controls"><span class="counter" id="counter">1 / 28</span></div>
+<div class="deck-controls"><span class="counter" id="counter">1 / 16</span></div>
 <div class="notes-panel" id="notesPanel"><div class="t" id="notesTitle">Notes</div><div id="notesText"></div></div>
 <script src="deck.js"></script>
 </body>
