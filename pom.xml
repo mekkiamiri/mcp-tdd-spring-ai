@@ -23,6 +23,7 @@
     <module>server-tests</module>
     <module>agent</module>
     <module>acceptance</module>
+    <module>e2e</module>
   </modules>
 
   <properties>

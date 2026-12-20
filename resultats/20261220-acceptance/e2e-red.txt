@@ -1,0 +1,13 @@
+# ./mvnw -B test -pl e2e, 20/12/2026, mode replay, cassette absente (TDD rouge)
+           java.lang.AssertionError: no trial recorded for "I can't come to the match anymore, please refund ticket B-2026-9999." in src/test/resources/e2e-cassette.json: run with E2E_MODE=record and a model key
+           java.lang.AssertionError: no trial recorded for "I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042." in src/test/resources/e2e-cassette.json: run with E2E_MODE=record and a model key
+           java.lang.AssertionError: no trial recorded for "Please change my ticket B-2026-0042 for match M-09." in src/test/resources/e2e-cassette.json: run with E2E_MODE=record and a model key
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 3.494 s <<< FAILURE! -- in club.e2e.E2eTest
+[INFO] Building e2e: the same Gherkin scenarios, a real model reads the fan's words and calls the server 0.1.0-SNAPSHOT
+13 steps (3 passed, 7 skipped, 3 failed)
+3 scenarios (3 failed)
+Failed scenarios:
+java.lang.AssertionError: no trial recorded for "I can't come to the match anymore, please refund ticket B-2026-9999." in src/test/resources/e2e-cassette.json: run with E2E_MODE=record and a model key
+java.lang.AssertionError: no trial recorded for "I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042." in src/test/resources/e2e-cassette.json: run with E2E_MODE=record and a model key
+java.lang.AssertionError: no trial recorded for "Please change my ticket B-2026-0042 for match M-09." in src/test/resources/e2e-cassette.json: run with E2E_MODE=record and a model key
