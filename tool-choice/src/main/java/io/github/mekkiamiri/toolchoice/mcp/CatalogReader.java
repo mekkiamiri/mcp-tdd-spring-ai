@@ -21,6 +21,7 @@ public final class CatalogReader {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final String VERSION = "2026-07-28";
+    private static final String SCHEMA_KEYWORD = "$schema";
     private static final String LIST = """
             {"jsonrpc":"2.0","id":"list","method":"tools/list","params":{"_meta":{\
             "io.modelcontextprotocol/protocolVersion":"2026-07-28",\
@@ -39,10 +40,18 @@ public final class CatalogReader {
     }
 
     public List<DescribedTool> tools() {
+        return described(toolsList());
+    }
+
+    static List<DescribedTool> described(JsonNode toolsList) {
         List<DescribedTool> tools = new ArrayList<>();
-        for (JsonNode tool : toolsList().path("tools")) {
+        for (JsonNode tool : toolsList.path("tools")) {
+            JsonNode schema = sorted(tool.path("inputSchema"));
+            if (schema instanceof ObjectNode root) {
+                root.remove(SCHEMA_KEYWORD);
+            }
             tools.add(new DescribedTool(tool.path("name").asString(), tool.path("description").asString(""),
-                    JSON.writeValueAsString(sorted(tool.path("inputSchema")))));
+                    JSON.writeValueAsString(schema)));
         }
         return tools;
     }

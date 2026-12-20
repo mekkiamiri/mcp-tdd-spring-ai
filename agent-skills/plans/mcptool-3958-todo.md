@@ -9,7 +9,7 @@ Plan: [`mcptool-3958-plan.md`](mcptool-3958-plan.md).
   - Verify: `./mvnw verify -pl club-server,tool-choice,server-tests -Dtest=ModelViewTest -Dsurefire.failIfNoSpecifiedTests=false`.
 - [x] **T3 R2 reads structure, not sentences**
   - Acceptance: `RegistrationTest` checks names and required parameters only.
-- [ ] **T4 Fingerprint without `$schema`**
+- [x] **T4 Fingerprint without `$schema`**
   - Acceptance: red test in `CatalogReaderTest`, then green; cassette fingerprint `2ba3806a8b31` unchanged.
 - [ ] **T5 Switch to `@McpTool`, variants in test sources**
   - Acceptance: `TicketingTools`, `ToolResponses`; variants in `club-server/src/test/java/example/variants`; old catalog classes removed; R5 approved again; T2 test green.
