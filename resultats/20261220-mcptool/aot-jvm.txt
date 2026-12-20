@@ -1,0 +1,5 @@
+# contrôle AOT sur la JVM : ./mvnw -Pnative package -DskipTests -pl club-server, puis java -Dspring.aot.enabled=true -jar club-server/target/club-server-0.1.0-SNAPSHOT-exec.jar, puis tools/call refund_ticket, 20/12/2026
+INFO 9147 --- [ticketing-mcp] [           main] example.club.McpServerApplication        : Starting AOT-processed McpServerApplication v0.1.0-SNAPSHOT using Java 25.0.5.0.3
+INFO 9147 --- [ticketing-mcp] [           main] m.s.c.a.McpServerModernAutoConfiguration : Registered modern tools: 3
+INFO 9147 --- [ticketing-mcp] [           main] example.club.McpServerApplication        : Started McpServerApplication in 0.773 seconds (process running for 0.962)
+tools/call refund_ticket(B-2026-0042) : "Ticket B-2026-0042 refunded."

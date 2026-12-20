@@ -1,0 +1,5 @@
+# tests de la diapo 3 (TicketOfficeTest, CallTest, OAuth2SecurityTest), 20/12/2026, 09efbaf
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in tests.r1.TicketOfficeTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.330 s -- in tests.r10.OAuth2SecurityTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.366 s -- in tests.r3.CallTest
+total: 17 (20 avant : TicketOfficeTest passe de 9 à 6, les trois cas propres aux variantes v2, v1.1 et v1.1-bis vont dans club-server, example.variants.CatalogVariantsTest)

@@ -1,0 +1,10 @@
+# PIT 1.30.0 sur le code modifié depuis main (git diff --name-only main...HEAD), seuil 80 %, 20/12/2026, 09efbaf + TicketingConfigurationTest
+## club-server : ./mvnw test-compile org.pitest:pitest-maven:mutationCoverage -pl club-server -DtargetClasses=<13 classes modifiées> -DtargetTests='example.*'
+>> Line Coverage (for mutated classes only): 63/79 (80%)
+>> Generated 42 mutations Killed 37 (88%)
+[INFO] BUILD SUCCESS
+Restent : TicketOffice.snapshot (Collections.emptyMap, aide de test, comparée à elle-même dans DoubleCallTest) ; SecurityConfig et DnsRebindingProtection sans couverture dans club-server, couverts par server-tests (R4, R10), module que PIT ne voit pas.
+## tool-choice : -DtargetClasses=io.github.mekkiamiri.toolchoice.mcp.CatalogReader
+>> Line Coverage (for mutated classes only): 48/51 (94%)
+>> Generated 20 mutations Killed 19 (95%)
+[INFO] BUILD SUCCESS

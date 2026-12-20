@@ -1,0 +1,5 @@
+# variante servie hors jar de production : ./mvnw -pl club-server spring-boot:test-run -Dspring-boot.run.main-class=example.variants.CatalogVariants -Dspring-boot.run.profiles=v3 -Dspring-boot.run.arguments=--server.port=47593, puis tools/list, 20/12/2026
+INFO 8851 --- [ticketing-mcp] [           main] example.variants.CatalogVariants         : The following 1 profile is active: "v3"
+INFO 8851 --- [ticketing-mcp] [           main] m.s.c.a.McpServerModernAutoConfiguration : Registered modern tools: 3
+INFO 8851 --- [ticketing-mcp] [           main] example.variants.CatalogVariants         : Started CatalogVariants in 0.826 seconds (process running for 0.964)
+tools/list, refund_ticket : "Refunds a purchased ticket. Reserved for matches cancelled by the club."

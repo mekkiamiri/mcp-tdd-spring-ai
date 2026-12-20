@@ -11,6 +11,10 @@
   <artifactId>club-server</artifactId>
   <name>club-server: the club ticketing MCP server</name>
 
+  <properties>
+    <start-class>example.club.McpServerApplication</start-class>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>org.springframework.ai</groupId>
@@ -55,7 +59,6 @@
         <artifactId>spring-boot-maven-plugin</artifactId>
         <configuration>
           <classifier>exec</classifier>
-          <mainClass>example.club.McpServerApplication</mainClass>
         </configuration>
       </plugin>
       <plugin>

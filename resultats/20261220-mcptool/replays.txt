@@ -1,0 +1,30 @@
+# rejeux sans clé (extrait de verify.txt, ANTHROPIC_* retirées), 20/12/2026, 09efbaf
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.025 s -- in tests.r7.ClubToolChoiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.884 s -- in tests.r8.StaleCassetteTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.421 s -- in tests.r8.WireMockReplayTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.92 s -- in tests.r5.ModelViewTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.89 s -- in tests.r5.ToolsListApprovalTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.254 s -- in club.agent.AgentReplayTest
+
+# détail des cas (surefire)
+tests.r8.StaleCassetteTest: testcase name="any_change_of_the_catalog_makes_the_cassette_stale(String)[1]"
+tests.r8.StaleCassetteTest: testcase name="any_change_of_the_catalog_makes_the_cassette_stale(String)[2]"
+tests.r8.StaleCassetteTest: testcase name="any_change_of_the_catalog_makes_the_cassette_stale(String)[3]"
+tests.r8.StaleCassetteTest: testcase name="in_v1_the_11_recorded_choices_are_replayed_without_a_model"
+tests.r8.WireMockReplayTest: testcase name="trap_with_the_default_wiremock_setting_the_bait_tool_passes_silently"
+tests.r8.WireMockReplayTest: testcase name="in_v3_the_strict_replay_fails_but_without_saying_that_the_catalog_changed"
+tests.r8.WireMockReplayTest: testcase name="in_v1_the_recorded_choice_is_replayed_without_calling_the_model"
+tests.r8.WireMockReplayTest: testcase name="in_v1_1_bis_the_strict_replay_fails_too"
+tests.r7.ClubToolChoiceTest: testcase name="each_bench_request_chooses_the_expected_tool(String, String, Agent)[1]"
+tests.r7.ClubToolChoiceTest: testcase name="each_bench_request_chooses_the_expected_tool(String, String, Agent)[2]"
+tests.r7.ClubToolChoiceTest: testcase name="each_bench_request_chooses_the_expected_tool(String, String, Agent)[3]"
+tests.r7.ClubToolChoiceTest: testcase name="each_bench_request_chooses_the_expected_tool(String, String, Agent)[4]"
+tests.r7.ClubToolChoiceTest: testcase name="each_bench_request_chooses_the_expected_tool(String, String, Agent)[5]"
+tests.r7.ClubToolChoiceTest: testcase name="each_bench_request_chooses_the_expected_tool(String, String, Agent)[6]"
+tests.r7.ClubToolChoiceTest: testcase name="each_bench_request_chooses_the_expected_tool(String, String, Agent)[7]"
+tests.r7.ClubToolChoiceTest: testcase name="each_bench_request_chooses_the_expected_tool(String, String, Agent)[8]"
+tests.r7.ClubToolChoiceTest: testcase name="each_bench_request_chooses_the_expected_tool(String, String, Agent)[9]"
+tests.r7.ClubToolChoiceTest: testcase name="each_bench_request_chooses_the_expected_tool(String, String, Agent)[10]"
+tests.r7.ClubToolChoiceTest: testcase name="the_sick_fan_is_refunded(Agent)"
+club.agent.AgentReplayTest: testcase name="the_cassette_is_stale_when_a_catalog_description_changes"
+club.agent.AgentReplayTest: testcase name="the_agent_replays_its_trajectory_without_calling_the_model"
