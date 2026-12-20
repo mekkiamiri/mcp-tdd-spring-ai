@@ -2,9 +2,9 @@
 
 Plan: [`mcptool-3958-plan.md`](mcptool-3958-plan.md).
 
-- [ ] **T1 Spec delta, ADR, plan**
+- [x] **T1 Spec delta, ADR, plan**
   - Verify: relative links resolve.
-- [ ] **T2 Characterization of the 8 catalogs**
+- [x] **T2 Characterization of the 8 catalogs**
   - Acceptance: `server-tests/src/test/resources/model-view/<version>.json`, test `tests.r5.ModelViewTest`, green on the old catalog.
   - Verify: `./mvnw verify -pl club-server,tool-choice,server-tests -Dtest=ModelViewTest -Dsurefire.failIfNoSpecifiedTests=false`.
 - [ ] **T3 R2 reads structure, not sentences**

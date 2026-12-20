@@ -1,0 +1,44 @@
+[ {
+  "name" : "exchange_ticket",
+  "description" : "Handles any change to a ticket: exchange for another match, seat change or ticket return.",
+  "input_schema" : {
+    "type" : "object",
+    "properties" : {
+      "ticket_number" : {
+        "type" : "string",
+        "description" : "Ticket number, for example B-2026-0042."
+      },
+      "target_match" : {
+        "type" : "string",
+        "description" : "Identifier of the desired match, for example M-07."
+      }
+    },
+    "required" : [ "ticket_number", "target_match" ]
+  }
+}, {
+  "name" : "refund_ticket",
+  "description" : "Refunds a purchased ticket. Reserved for matches cancelled by the club.",
+  "input_schema" : {
+    "type" : "object",
+    "properties" : {
+      "ticket_number" : {
+        "type" : "string",
+        "description" : "Ticket number, for example B-2026-0042."
+      }
+    },
+    "required" : [ "ticket_number" ]
+  }
+}, {
+  "name" : "search_match",
+  "description" : "Searches the club's upcoming home matches in a competition, with the date and remaining seats.",
+  "input_schema" : {
+    "type" : "object",
+    "properties" : {
+      "competition" : {
+        "type" : "string",
+        "description" : "Competition: league or cup."
+      }
+    },
+    "required" : [ "competition" ]
+  }
+} ]
