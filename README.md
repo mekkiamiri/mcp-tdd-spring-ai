@@ -49,7 +49,7 @@ To view it online: in the GitHub repository settings, **Settings > Pages**, sour
 ./mvnw verify
 ```
 
-Green without a model or key: 4 modules, 188 tests, 1 min 35 on the development laptop on 20/12/2026 (`resultats/20261220-mcptool/verify.txt`). Tests that call a real model carry `@Tag("model")` and are excluded from `verify`.
+Green without a model, a key or network access from the tests (only Maven downloads dependencies on the first run): 4 modules, 188 tests, 1 min 35 on the development laptop on 20/12/2026 (`resultats/20261220-mcptool/verify.txt`). Tests that call a real model carry `@Tag("model")` and are excluded from `verify`.
 
 ```bash
 export ANTHROPIC_BASE_URL=...   # or ANTHROPIC_API_KEY
