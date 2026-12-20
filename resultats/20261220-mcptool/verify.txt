@@ -1,47 +1,48 @@
-# ./mvnw -B clean verify, 20/12/2026, outils @McpTool, sans clé (ANTHROPIC_* retirées de l'environnement), 09efbaf, 88 s
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in example.club.TicketingToolsTest
+# ./mvnw -B clean verify, 20/12/2026, outils @McpTool, sans clé (ANTHROPIC_* retirées de l'environnement), 7218576 + docs, 95 s
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in example.club.TicketingToolsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in example.club.TicketingConfigurationTest
 [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in example.club.domain.ReadableErrorsTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s -- in example.club.domain.DoubleCallTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in example.variants.CatalogVariantsTest
-[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.048 s -- in io.github.mekkiamiri.toolchoice.assertj.ChoiceAssertTest
-[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.415 s -- in io.github.mekkiamiri.toolchoice.junit.ToolChoiceExtensionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.100 s -- in example.club.domain.DoubleCallTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in example.variants.CatalogVariantsTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in io.github.mekkiamiri.toolchoice.assertj.ChoiceAssertTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.527 s -- in io.github.mekkiamiri.toolchoice.junit.ToolChoiceExtensionTest
 [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in io.github.mekkiamiri.toolchoice.mcp.CatalogReaderTest
-[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.139 s -- in io.github.mekkiamiri.toolchoice.mcp.WitnessServerTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in io.github.mekkiamiri.toolchoice.storage.CassetteStoreTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in io.github.mekkiamiri.toolchoice.storage.RunLogTest
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.082 s -- in io.github.mekkiamiri.toolchoice.model.SpringAiModelTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.161 s -- in io.github.mekkiamiri.toolchoice.mcp.WitnessServerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in io.github.mekkiamiri.toolchoice.storage.CassetteStoreTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in io.github.mekkiamiri.toolchoice.storage.RunLogTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.088 s -- in io.github.mekkiamiri.toolchoice.model.SpringAiModelTest
 [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in io.github.mekkiamiri.toolchoice.model.BudgetTest
 [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in io.github.mekkiamiri.toolchoice.model.PricingTest
 [INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in io.github.mekkiamiri.toolchoice.domain.CatalogFingerprintTest
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in io.github.mekkiamiri.toolchoice.domain.CassetteTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in io.github.mekkiamiri.toolchoice.domain.CassetteTest
 [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in io.github.mekkiamiri.toolchoice.domain.ModeTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in io.github.mekkiamiri.toolchoice.domain.OutcomeTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in io.github.mekkiamiri.toolchoice.domain.OutcomeTest
 [INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in io.github.mekkiamiri.toolchoice.domain.ExpectationTest
 [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in io.github.mekkiamiri.toolchoice.domain.ChoiceTest
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in io.github.mekkiamiri.toolchoice.domain.ThresholdTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in io.github.mekkiamiri.toolchoice.domain.ThresholdTest
 [INFO] Tests run: 103, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in tests.r12.CostTest
-[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.025 s -- in tests.r7.ClubToolChoiceTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.884 s -- in tests.r8.StaleCassetteTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.421 s -- in tests.r8.WireMockReplayTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in tests.r12.CostTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.310 s -- in tests.r7.ClubToolChoiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.859 s -- in tests.r8.StaleCassetteTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.473 s -- in tests.r8.WireMockReplayTest
 [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in tests.r1.TicketOfficeTest
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.330 s -- in tests.r10.OAuth2SecurityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.342 s -- in tests.r10.OAuth2SecurityTest
 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.077 s -- in tests.r10.DefaultAudienceTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.366 s -- in tests.r3.CallTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.103 s -- in tests.r4.DnsRebindingProtectionTest
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.92 s -- in tests.r5.ModelViewTest
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.89 s -- in tests.r5.ToolsListApprovalTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.376 s -- in tests.r3.CallTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.100 s -- in tests.r4.DnsRebindingProtectionTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.89 s -- in tests.r5.ModelViewTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.84 s -- in tests.r5.ToolsListApprovalTest
 [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.111 s -- in tests.r2.RegistrationTest
 [INFO] Tests run: 63, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s -- in club.agent.ToolsNodeTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.254 s -- in club.agent.AgentReplayTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.164 s -- in club.agent.AgentGraphTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s -- in club.agent.ToolsNodeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.274 s -- in club.agent.AgentReplayTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.163 s -- in club.agent.AgentGraphTest
 [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Reactor Summary for mcp-tdd-spring-ai: a Spring AI MCP server and its agent, test-first, requirement by requirement 0.1.0-SNAPSHOT:
-[INFO] mcp-tdd-spring-ai: a Spring AI MCP server and its agent, test-first, requirement by requirement SUCCESS [  0.033 s]
-[INFO] club-server: the club ticketing MCP server ......... SUCCESS [  1.936 s]
-[INFO] tool-choice: JUnit 5 extension and assertions for MCP tool choice SUCCESS [  2.279 s]
-[INFO] server-tests: the club server tests, one requirement per package SUCCESS [01:09 min]
-[INFO] agent: the LangGraph4j and Spring AI agent that calls the club server SUCCESS [  9.590 s]
+[INFO] mcp-tdd-spring-ai: a Spring AI MCP server and its agent, test-first, requirement by requirement SUCCESS [  0.087 s]
+[INFO] club-server: the club ticketing MCP server ......... SUCCESS [  4.615 s]
+[INFO] tool-choice: JUnit 5 extension and assertions for MCP tool choice SUCCESS [  2.832 s]
+[INFO] server-tests: the club server tests, one requirement per package SUCCESS [01:07 min]
+[INFO] agent: the LangGraph4j and Spring AI agent that calls the club server SUCCESS [  9.682 s]
 [INFO] BUILD SUCCESS

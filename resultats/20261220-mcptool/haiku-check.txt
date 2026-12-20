@@ -1,0 +1,5 @@
+# contrôle réel avec Haiku sur v1, 20/12/2026 : non fait
+./mvnw test -pl server-tests -Dexcluded=none -Dgroups=model -Dtest=StatisticsTest
+java.lang.IllegalArgumentException: Expected URL scheme 'http' or 'https' but no scheme was found for 
+Cause : ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN et ANTHROPIC_API_KEY vides dans la session ; aucun appel parti, 0 $.
+Preuve sans modèle que la requête au modèle est inchangée : WireMockReplayTest (égalité JSON stricte du corps de la requête enregistrée avec Haiku le 19/12) vert sur v1 ; ModelViewTest vert sur les 8 versions (replays.txt).

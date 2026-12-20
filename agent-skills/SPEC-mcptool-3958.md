@@ -1,6 +1,6 @@
 # Spec Delta: tools declared with `@McpTool`, Spring Boot idioms
 
-Status: draft, implemented on a branch, to be reviewed by the author
+Status: implemented on branch `refactor/mcptool-annotations`, to be reviewed by the author
 
 Original spec: [`SPEC.md`](SPEC.md). Decision: [`ADR-mcptool-3958`](decisions/ADR-mcptool-3958-annotations.md).
 

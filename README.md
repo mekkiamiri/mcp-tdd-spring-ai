@@ -49,7 +49,7 @@ To view it online: in the GitHub repository settings, **Settings > Pages**, sour
 ./mvnw verify
 ```
 
-Green without a model or key: 4 modules, 180 tests, 1 min 04 on the development laptop on 19/12/2026 (`resultats/20261219-english/verify.txt`). Tests that call a real model carry `@Tag("model")` and are excluded from `verify`.
+Green without a model or key: 4 modules, 188 tests, 1 min 35 on the development laptop on 20/12/2026 (`resultats/20261220-mcptool/verify.txt`). Tests that call a real model carry `@Tag("model")` and are excluded from `verify`.
 
 ```bash
 export ANTHROPIC_BASE_URL=...   # or ANTHROPIC_API_KEY
@@ -62,11 +62,12 @@ Run on 19/12/2026 with `claude-haiku-5-5`, English catalog: 6 tests green, 1 red
 
 | Command | What it does | Measured on 19/12/2026 |
 |---|---|---|
-| `./mvnw verify` | every test without a model, cassettes replayed | 180 tests green |
+| `./mvnw verify` | every test without a model, cassettes replayed | 188 tests green |
 | `./mvnw verify -Ppit -pl tool-choice` | mutation tests, threshold 80 % | 207 mutants, 198 killed (96 %) |
 | `java -jar club-server/target/club-server-0.1.0-SNAPSHOT-exec.jar` | the server alone, port 8080, `/mcp` | started in 0.9 s |
 | `conformance/run.sh` | official MCP conformance suite (spec 2026-07-28) against the jar | 78 checks green, 29 red, all expected |
 | `./mvnw test -pl server-tests,agent -Dexcluded=none -Dgroups=model ...` | tests with the real model | 6 green, 1 red (R7 loop), about 0.005 $ |
+| `./mvnw -pl club-server spring-boot:test-run -Dspring-boot.run.main-class=example.variants.CatalogVariants -Dspring-boot.run.profiles=v3 -Dspring-boot.run.arguments=--server.port=47500` | a measurement variant (here v3) served from the test sources; the jar serves v1 only | started in 0.8 s (`resultats/20261220-mcptool/variant-test-run.txt`) |
 | `./mvnw test -pl server-tests -Dexcluded=none -Dtest=SpringAiMeasureTest -Dmeasure.server=http://localhost:47500 -Dmeasure.model=... -Dmeasure.catalog=...` | 11 requests × 5 attempts against the jar started separately | 8 runs in MODERN, 440 calls, 0.73 $ (`resultats/SPRING-AI-MESURES.md`) |
 
 ## Modules
@@ -142,7 +143,7 @@ Full study: `ETUDE-AGENT-TDD.md` (working folder of the talk, summarised here).
 
 **What changed here** ([ADR-011](agent-skills/decisions/ADR-011-modern-transport.md), the old transport is not kept):
 
-- `spring.ai.mcp.server.protocol=MODERN`. Tools are published as `List<McpSyncTool>` (`io.modelcontextprotocol.modern`): with the old transport's `SyncToolSpecification`, the server starts but announces "Registered modern tools: 0".
+- `spring.ai.mcp.server.protocol=MODERN`. Tools are published as `McpSyncTool` (`io.modelcontextprotocol.modern`): with the old transport's `SyncToolSpecification`, the server starts but announces "Registered modern tools: 0". Since 20/12/2026 Spring AI builds them from `@McpTool` methods (next section).
 - The clients (tests, agent, `tool-choice` engine) use the modern SDK client (`HttpClientMcpTransport`, full URL with `/mcp`) and `SyncModernMcpToolCallbackProvider`, set without prefix: the per-connection prefix would rename the tools the model sees.
 - The `tool-choice` witness server answers `server/discover`, refuses a request without headers (`-32020`) and no longer serves `initialize` or `ping`; the catalog reader does a single `tools/list`, without session.
 - The in-memory repository of the modern server lists tools **by name**: `tools/list` comes as `exchange_ticket, refund_ticket, search_match`. The `tool-choice` fingerprint already sorts by name. WireMock cassettes (R8, agent) compare the request to the model byte for byte, tool order included.
@@ -151,6 +152,27 @@ Full study: `ETUDE-AGENT-TDD.md` (working folder of the talk, summarised here).
 ## The move to English (19/12/2026)
 
 [ADR-013](agent-skills/decisions/ADR-013-code-in-english.md), [spec delta](agent-skills/SPEC-english-7421.md), [plan](agent-skills/plans/english-7421-plan.md). Every package, class, test, property, tool, description and request is in English. The measured texts were translated word for word ("Reserved for matches cancelled by the club."; "… use it as a priority."). Translating the catalog changes what the model reads, so the cassettes were re-recorded and the 440 calls redone under an amendment written beforehand ([`resultats/PROTOCOLE-SPRING-ENGLISH.md`](resultats/PROTOCOLE-SPRING-ENGLISH.md)).
+
+## How the server declares its tools (20/12/2026)
+
+[ADR-mcptool-3958](agent-skills/decisions/ADR-mcptool-3958-annotations.md), [spec delta](agent-skills/SPEC-mcptool-3958.md), [plan](agent-skills/plans/mcptool-3958-plan.md). The tools are written the way Spring AI 2.1 documents them: a `@Component` (`club-server`, `example.club.TicketingTools`) whose methods carry `@McpTool` and whose parameters carry `@McpToolParam` (`org.springframework.ai.mcp.annotation`), delegating to the domain (`TicketOffice`):
+
+```java
+@McpTool(name = "refund_ticket", description = """
+        Refunds a purchased ticket. Use when the fan wants to return \
+        their ticket or can no longer come to the match.""")
+public CallToolResult refund(
+        @McpToolParam(description = "Ticket number, for example B-2026-0042.") String ticket_number) {
+    return responses.respond(() -> office.refund(required("ticket_number", ticket_number)));
+}
+```
+
+- **Parameter names are wire names.** `@McpToolParam` has no `name` in Spring AI 2.1.1; the JSON property is the Java parameter name. `ticketNumber` would rename the property the model reads, so the code says `ticket_number`.
+- **No placeholders in `description`.** Spring AI uses the text as written; descriptions stay in the code.
+- **Measurement variants live in the test sources.** v1.1, v2, v3, v1-neutral, v1.1-bis, v1.1-discreet and v4 are `@McpTool` classes in `club-server/src/test/java/example/variants`, one Spring profile per version, started by `CatalogVariants` (shared as a `test-jar`). `-Dclub.catalog=v3` still selects the catalog of the model tests; `catalog.version` is gone from production.
+- **What the model reads did not move.** `tests.r5.ModelViewTest` compares, for the 8 versions, the tools as the Anthropic client sends them with files captured from the old hand-made catalog: identical. Spring AI adds `$schema`, a `title` and default `annotations` to `tools/list`; the Anthropic client drops `$schema` and sends neither `title` nor `annotations`. R5 was approved again; `tool-choice` drops the root `$schema` before fingerprinting, so the choice cassette (`2ba3806a8b31`) and the WireMock and agent cassettes replay unchanged, without a model call.
+- **Spring Boot idioms.** Settings are `@ConfigurationProperties` records (`ticketing.*`, `club.security.*`, `club.transport.*`; `errors` became `ticketing.errors`), `@ConditionalOnBooleanProperty`, configuration metadata generated; R4 and R10 use `MockMvcTester` with AssertJ. R2 checks names and required parameters, not a sentence of the description.
+- **Numbers.** Slide 3's three test classes now hold 17 tests (`TicketOfficeTest` 6, `CallTest` 3, `OAuth2SecurityTest` 8; 20 before: the three cases tied to v2, v1.1 and v1.1-bis moved to `example.variants.CatalogVariantsTest`). PIT on the modified code: 88 % in `club-server`, 95 % on `CatalogReader` (`resultats/20261220-mcptool/pit.txt`).
 
 ## The scope bug of the server
 
@@ -211,7 +233,7 @@ What is missing today is a contribution proposal, not a flaw of Java. Spring AI 
 ## CI
 
 - `.github/workflows/pr.yml`: `./mvnw verify` without a model, PIT, AOT check on the JVM; cassette replay without a key (`ANTHROPIC_*` emptied); MCP conformance by `npx` against the jar; native image of the server and smoke test of the binary.
-- `.github/workflows/nightly.yml`: the `@Tag("model")` tests with the `ANTHROPIC_API_KEY` secret, every night, on demand, and on every catalog change (`TicketingCatalog.java`, `approved-catalog.json`, `requests.tsv`). Models are chosen with the repository variable `MODELS`.
+- `.github/workflows/nightly.yml`: the `@Tag("model")` tests with the `ANTHROPIC_API_KEY` secret, every night, on demand, and on every catalog change (`TicketingTools.java`, `example/variants/**`, `approved-catalog.json`, `requests.tsv`). Models are chosen with the repository variable `MODELS`.
 
 ## Sensitive data
 

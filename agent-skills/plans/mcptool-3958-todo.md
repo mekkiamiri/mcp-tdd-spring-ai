@@ -17,5 +17,6 @@ Plan: [`mcptool-3958-plan.md`](mcptool-3958-plan.md).
 - [x] **T6 `@ConfigurationProperties` records**
   - Acceptance: no `@Value` in `club-server/src/main`; `@ConditionalOnBooleanProperty`.
 - [x] **T7 `MockMvcTester` in R4 and R10**
-- [ ] **T8 Evidence and docs**
+- [x] **T8 Evidence and docs**
   - Acceptance: `resultats/20261220-mcptool/` (verify, AOT, PIT, replays, slide 3 count, Haiku check); README and `docs/SPEC-DEV.md` updated.
+  - Result: 188 tests green; PIT 88 % (club-server, modified classes), 95 % (CatalogReader); Haiku check not run, no model credentials in the session (`IMPOSSIBLE.md`).

@@ -42,17 +42,15 @@ slides/         the talk deck (French prose, English code)
 
 ## Code Style
 
-No comment, no Javadoc: the test name carries the intent. English identifiers. `LinkedHashMap` for anything that goes into `tools/list`.
+No comment, no Javadoc: the test name carries the intent. English identifiers. Tools are `@McpTool` methods on a `@Component`; parameter names are the JSON property names ([ADR-mcptool-3958](decisions/ADR-mcptool-3958-annotations.md)).
 
 ```java
 @Test
 void refunding_a_purchased_ticket_refunds_it_only_once() {
     TicketOffice office = new TicketOffice();
     office.buy(TICKET);
-    ToolService tools = new ToolService(CatalogVersion.V1, office);
 
-    assertThat(tools.call("refund_ticket", Map.of("ticket_number", TICKET)))
-            .isEqualTo(new ToolReply(false, "Ticket B-2026-0042 refunded."));
+    assertThat(office.refund(TICKET)).isEqualTo(new ToolReply(false, "Ticket B-2026-0042 refunded."));
 }
 ```
 

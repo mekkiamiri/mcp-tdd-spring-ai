@@ -54,7 +54,6 @@ Avant la première exigence, vérifier que le jar empaqueté démarre. Dans le d
 ```properties
 spring.ai.mcp.server.protocol=MODERN
 spring.ai.mcp.server.name=ticketing
-catalog.version=v1
 club.transport.origins=${MCP_ORIGINS:http://localhost:*,http://127.0.0.1:*,http://[::1]:*}
 club.transport.hosts=${MCP_HOSTS:localhost:*,127.0.0.1:*,[::1]:*}
 ```
@@ -72,17 +71,16 @@ Où : `./mvnw package -DskipTests -pl club-server && java -jar club-server/targe
 void refunding_a_purchased_ticket_refunds_it_only_once() {
     TicketOffice office = new TicketOffice();
     office.buy(TICKET);
-    ToolService tools = new ToolService(CatalogVersion.V1, office);
 
-    ToolReply first = tools.call("refund_ticket", Map.of("ticket_number", TICKET));
-    ToolReply second = tools.call("refund_ticket", Map.of("ticket_number", TICKET));
+    ToolReply first = office.refund(TICKET);
+    ToolReply second = office.refund(TICKET);
 
     assertThat(first).isEqualTo(new ToolReply(false, "Ticket B-2026-0042 refunded."));
     assertThat(second).isEqualTo(new ToolReply(true, "Ticket B-2026-0042 already refunded."));
 }
 ```
 
-**Vert** : `TicketOffice.refund` et `ToolService.call` (Java ordinaire, rien de MCP).
+**Vert** : `TicketOffice.refund` (Java ordinaire, rien de MCP).
 
 **Outil** : JUnit 5 et AssertJ, fournis par `spring-boot-starter-test`. **Où** : `./mvnw verify`, `tests.r1.TicketOfficeTest`.
 
@@ -91,8 +89,7 @@ void refunding_a_purchased_ticket_refunds_it_only_once() {
 **Rouge** : `refund_ticket` doit être listé, avec `ticket_number` obligatoire.
 
 ```java
-@SpringBootTest(classes = McpServerApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "catalog.version=v1")
+@SpringBootTest(classes = McpServerApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class RegistrationTest {
 
     @LocalServerPort
@@ -127,7 +124,19 @@ class RegistrationTest {
 }
 ```
 
-**Vert** : un bean `List<McpSyncTool>` dans `McpTools` (`McpSyncTool.of(tool(spec), (context, request) -> McpSyncResponse.result(...))`), que le dépôt en mémoire du serveur moderne lit seul. **Piège** : un bean `List<SyncToolSpecification>` de l'ancien transport compile et démarre, mais le serveur annonce « Registered modern tools: 0 » ; seul le test le voit.
+**Vert** : un `@Component` dont chaque méthode porte `@McpTool` (`org.springframework.ai.mcp.annotation`, Spring AI 2.1.1), et chaque paramètre `@McpToolParam` ; la méthode délègue au domaine :
+
+```java
+@McpTool(name = "refund_ticket", description = """
+        Refunds a purchased ticket. Use when the fan wants to return \
+        their ticket or can no longer come to the match.""")
+public CallToolResult refund(
+        @McpToolParam(description = "Ticket number, for example B-2026-0042.") String ticket_number) {
+    return responses.respond(() -> office.refund(required("ticket_number", ticket_number)));
+}
+```
+
+Avec `protocol=MODERN`, l'auto-configuration `ModernServerSpecificationFactoryAutoConfiguration` change ces méthodes en `McpSyncTool`. **Pièges** : le nom de la propriété JSON est le nom du paramètre Java (`@McpToolParam` n'a pas d'attribut `name`), d'où `ticket_number` ; `description` est lu tel quel, sans résolution de `${…}` ; un bloc de texte sans `\` en fin de ligne met un saut de ligne dans la description. Le schéma généré ajoute `$schema` et l'outil reçoit `title` : le client Anthropic de Spring AI retire `$schema` et n'envoie pas `title`, le modèle lit donc la même chose (`tests.r5.ModelViewTest`). Le test vérifie la structure (noms, paramètres obligatoires), pas la phrase : la phrase relève de R5 et de R7.
 
 **Outil** : `@SpringBootTest` + le client moderne du SDK Java MCP 2.2 (`io.modelcontextprotocol.modern.client`, transport `HttpClientMcpTransport`, URL complète avec `/mcp`). Les classes portent les mêmes noms que celles de l'ancien client (`McpSyncClient`, `McpSchema`) dans un autre paquet : vérifier les imports. Dans le SDK 2.2, `inputSchema()` est une `Map` : d'où `extractingByKey`. **Où** : `./mvnw verify`, `tests.r2.RegistrationTest`.
 
@@ -153,7 +162,7 @@ void an_unknown_tool_returns_a_json_rpc_error() {
 
 Avec `client.tool("cancel_season")`, c'est le client qui refuse, avant tout envoi (`IllegalArgumentException` : outil non listé) ; passer une définition d'outil force l'envoi, et c'est bien le serveur qui répond `Unknown tool`.
 
-**Vert** : `ToolService` vérifie les champs requis (`"Missing required field: " + field.name() + "."`) et `McpTools` rend `CallToolResult.builder().isError(reply.error())`. Le SDK ne valide pas le schéma : c'est au code du serveur de le faire.
+**Vert** : `ToolResponses.required("ticket_number", ticket_number)` rend `"Missing required field: ticket_number."`, et `ToolResponses.respond` rend `CallToolResult.builder().isError(reply.error())`. Ni le SDK ni Spring AI ne valident les arguments contre le schéma : un paramètre absent arrive à `null` dans la méthode.
 
 **Où** : `./mvnw verify`, `tests.r3.CallTest`.
 
@@ -172,13 +181,13 @@ npx --yes @modelcontextprotocol/conformance@0.2.0 server --url "http://localhost
 
 ```java
 @Test
-void a_local_page_with_localhost_host_and_origin_is_served() throws Exception {
-    discover("localhost:47691", "http://localhost:47691").andExpect(status().isOk());
+void a_local_page_with_localhost_host_and_origin_is_served() {
+    assertThat(discover("localhost:47691", "http://localhost:47691")).hasStatusOk();
 }
 
 @Test
-void a_domain_name_rebound_to_127_0_0_1_is_refused_by_the_host_header() throws Exception {
-    discover("evil.example.com", "http://evil.example.com").andExpect(status().is4xxClientError());
+void a_domain_name_rebound_to_127_0_0_1_is_refused_by_the_host_header() {
+    assertThat(discover("evil.example.com", "http://evil.example.com")).hasStatus4xxClientError();
 }
 ```
 
@@ -186,13 +195,15 @@ Le bean qui le fait passer (`club-server`, `DnsRebindingProtection`) :
 
 ```java
 @Bean
-ServerHttpHeaderValidator headerValidator(@Value("${club.transport.origins}") List<String> origins,
-        @Value("${club.transport.hosts}") List<String> hosts) {
-    return DefaultServerTransportSecurityValidator.builder().allowedOrigins(origins).allowedHosts(hosts).build();
+ServerHttpHeaderValidator headerValidator(TransportProperties transport) {
+    return DefaultServerTransportSecurityValidator.builder().allowedOrigins(transport.origins())
+            .allowedHosts(transport.hosts()).build();
 }
 ```
 
-Piège : avec des hôtes autorisés, une requête sans en-tête `Host` reçoit 421. MockMvc n'en envoie pas ; les tests MockMvc (R10) le posent à la main.
+`TransportProperties` est un record `@ConfigurationProperties("club.transport")` ; de même `club.security.*` et `ticketing.*` (`SecurityProperties`, `TicketingProperties`).
+
+Piège : avec des hôtes autorisés, une requête sans en-tête `Host` reçoit 421. MockMvc n'en envoie pas ; les tests `MockMvcTester` (R4, R10) le posent à la main.
 
 Sur l'ancien transport STATELESS, `dns-rebinding-protection` (aucune vérification de `Host` ni d'`Origin`) et `server-sse-multiple-streams` (pas de session) étaient les deux vrais écarts ; les deux passent en MODERN. Tout échec nouveau fait rougir.
 
@@ -282,8 +293,9 @@ assertThat(choices.stream().filter("refund_ticket"::equals).count()).as("good ch
 Sur un banc de demandes, l'extension `tool-choice` écrit la même chose en une ligne :
 
 ```java
-@SpringBootTest(classes = McpServerApplication.class, webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
-        properties = { "server.port=47421", "catalog.version=${club.catalog:v1}" })
+@SpringBootTest(classes = CatalogVariants.class, webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
+        properties = "server.port=47421")
+@ActiveProfiles(resolver = CatalogVariants.Selected.class)
 @ToolChoice(server = "http://localhost:47421/mcp", system = Club.SYSTEM)
 public class ClubToolChoiceTest {
 
@@ -337,7 +349,11 @@ void any_change_of_the_catalog_makes_the_cassette_stale(String version) {
 
 `replay` lance `ClubToolChoiceTest` par `EngineTestKit` avec `toolchoice.mode=replay` et un moteur qui interdit tout appel au modèle (`ForbiddenEngine`).
 
+`Club.start(version)` appelle `CatalogVariants.start(version, …)` : v1 démarre l'application de production, les autres versions sont des classes d'outils `@McpTool` des sources de test de `club-server` (paquet `example.variants`), chacune derrière un profil Spring au nom de la version, partagées par un `test-jar` ([ADR-mcptool-3958](../agent-skills/decisions/ADR-mcptool-3958-annotations.md)). Le jar de production ne sert que v1.
+
 **Vert** : la cassette `choices/ClubToolChoiceTest.json` garde, pour chaque demande, l'empreinte de `tools/list`. Si l'empreinte du serveur diffère, l'échec dit « stale cassette », pas « 404 ».
+
+**Passage à `@McpTool`, le 20/12/2026** : Spring AI ajoute `$schema` à la racine du schéma généré ; `tool-choice` l'enlève avant l'empreinte (le client Anthropic l'enlève aussi avant l'appel), donc l'empreinte `2ba3806a8b31` et la cassette restent valables, sans appel au modèle.
 
 **Passage en MODERN, le 19/12/2026** : l'empreinte trie les outils par nom, donc le nouvel ordre de `tools/list` ne la change pas (`2502d16d3f64`) et la cassette reste valable. Pour vérifier que l'ordre ne change rien au modèle, le banc a été réenregistré avec Haiku : 55 conformes sur 55, mêmes 55 choix, fichier identique. Les cassettes WireMock, elles, comparent le corps de la requête au modèle avec l'ordre des tableaux : elles ont rougi (404) et ont été réenregistrées, mêmes choix.
 
@@ -379,15 +395,15 @@ void each_production_model_refunds_the_sick_fan_4_times_out_of_5(String modelNam
 
 ```java
 @Test
-void s3_a_token_issued_for_another_service_is_refused() throws Exception {
-    call(Tokens.token(Tokens.ISSUER, "https://api.shop.club.test", "tickets:refund",
-            Instant.now().plusSeconds(600))).andExpect(status().isUnauthorized());
+void s3_a_token_issued_for_another_service_is_refused() {
+    assertThat(call(Tokens.token(Tokens.ISSUER, "https://api.shop.club.test", "tickets:refund",
+            Instant.now().plusSeconds(600)))).hasStatus(HttpStatus.UNAUTHORIZED);
 }
 
 @Test
-void s5_a_missing_scope_for_the_tool_gives_403() throws Exception {
-    call(Tokens.valid("tickets:read")).andExpect(status().isForbidden())
-            .andExpect(header().string("WWW-Authenticate", containsString("insufficient_scope")));
+void s5_a_missing_scope_for_the_tool_gives_403() {
+    assertThat(call(Tokens.valid("tickets:read"))).hasStatus(HttpStatus.FORBIDDEN).headers()
+            .satisfies(headers -> assertThat(wwwAuthenticate(headers)).contains("insufficient_scope"));
 }
 ```
 

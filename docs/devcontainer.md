@@ -8,7 +8,7 @@
 
 **Comment** : un fichier, [`.devcontainer/devcontainer.json`](../.devcontainer/devcontainer.json). Chaque clé est expliquée ci-dessous, dans l'ordre du fichier.
 
-**Exemple concret** : dans VS Code, avec l'extension Dev Containers, « Reopen in Container » ; ou sur GitHub, bouton « Code », onglet « Codespaces ». Puis `./mvnw verify` : 4 modules, 180 tests verts sur le portable de développement le 19/12/2026 (`resultats/20261219-english/verify.txt`).
+**Exemple concret** : dans VS Code, avec l'extension Dev Containers, « Reopen in Container » ; ou sur GitHub, bouton « Code », onglet « Codespaces ». Puis `./mvnw verify` : 4 modules, 188 tests verts sur le portable de développement le 20/12/2026 (`resultats/20261220-mcptool/verify.txt`).
 
 > Ce conteneur n'a pas été lancé pendant la rédaction de cette page : le poste de rédaction ne le permettait pas. Le fichier a été relu contre le pom (Java 25), la CI (GraalVM Community 25, Node 24) et la configuration du serveur (transport MODERN). Le premier lancement réel reste à faire et à noter ici.
 
@@ -159,4 +159,4 @@
 
 ## Ce qui reste à vérifier
 
-Au premier lancement réel du conteneur, noter ici : la durée de `postCreateCommand`, le résultat de `./mvnw verify` (attendu : 180 tests verts), celui de `conformance/run.sh` (attendu : 78 vertes, 29 rouges attendues) et une requête au serveur par le port renvoyé.
+Au premier lancement réel du conteneur, noter ici : la durée de `postCreateCommand`, le résultat de `./mvnw verify` (attendu : 188 tests verts), celui de `conformance/run.sh` (attendu : 78 vertes, 29 rouges attendues) et une requête au serveur par le port renvoyé.
