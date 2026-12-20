@@ -11,6 +11,7 @@ on:
       - 'club-server/src/test/java/example/variants/**'
       - 'server-tests/src/test/resources/approved-catalog.json'
       - 'server-tests/src/test/resources/requests.tsv'
+      - 'features/**'
 
 permissions:
   contents: read
@@ -53,4 +54,33 @@ jobs:
             model-results.txt
             **/target/surefire-reports/
             server-tests/target/wiremock-recording/
+          retention-days: 14
+
+  e2e:
+    name: e2e, the Gherkin scenarios played by a test agent and the real model
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      E2E_MODE: live
+      E2E_MODEL: ${{ vars.E2E_MODEL || 'claude-haiku-5-5' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          cache: maven
+      - name: build the server without tests
+        run: ./mvnw -B install -DskipTests -pl e2e -am
+      - name: e2e live (skipped with a message when the secret is missing)
+        shell: bash
+        run: ./mvnw -B test -pl e2e | tee e2e.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-results
+          path: |
+            e2e.log
+            e2e/target/surefire-reports/
           retention-days: 14

@@ -43,6 +43,36 @@ The talk deck: [`slides/index.html`](slides/index.html), a single HTML file with
 
 To view it online: in the GitHub repository settings, **Settings > Pages**, source "Deploy from a branch", branch `main`, folder `/ (root)`; it is served at `https://<account>.github.io/mcp-tdd-spring-ai/slides/`.
 
+## The tests: who runs what, and when
+
+An MCP server is a backend, so it gets the usual craft suite first. Then come the tests that look at what the model reads.
+
+```
+club-server/src/test/   unit tests, JUnit 5 + AssertJ + @SpringBootTest: the logic of each tool and the MCP call
+server-tests/           one package per requirement (tests.r1 to tests.r12), approved tools/list included (R5)
+acceptance/             Cucumber: features/ticket_office.feature played through the MCP protocol, without a model
+PIT (-Ppit)             mutation tests: do the tests above fail when the code is broken? 88 % on club-server, 96 % on tool-choice
+contract                the approved MCP contract (tools, prompts, resources) of the live server: R5 here,
+                        the `contract` module of github.com/mekkiamiri/mcp-tool-choice-test for any server
+e2e/                    the same Gherkin scenarios, played by a Spring AI test agent and a real model
+                        (ChatClient + the server tools through the MCP Java SDK client), 5 trials, threshold 4
+```
+
+| Suite | Reads | Workstation | Pull request | Night, on demand, catalog change |
+|---|---|---|---|---|
+| unit, `server-tests`, acceptance | the code | `./mvnw verify` | `./mvnw verify` | — |
+| PIT | the tests | `./mvnw verify -Ppit -pl tool-choice` | yes | — |
+| contract (R5) | `tools/list` as text | `./mvnw verify` | yes, red when a description changes | — |
+| e2e replay | the cassette, bound to `tools/list` | `./mvnw verify` (default `E2E_MODE=replay`) | yes, 0 $, no key | — |
+| e2e live | what the model reads | `E2E_MODE=live ./mvnw test -pl e2e` | — | `nightly.yml`, job `e2e` |
+| `@Tag("model")` | what the model reads | `-Dgroups=model` | — | `nightly.yml`, job `model` |
+
+Configuration comes only from environment variables: `ANTHROPIC_API_KEY` (or `ANTHROPIC_AUTH_TOKEN` with `ANTHROPIC_BASE_URL` for a gateway), `E2E_MODE` (`replay`, `live`, `record`), `E2E_MODEL` (default `claude-haiku-5-5`), `E2E_MAX_COST` (default 0.20 $, the run stops beyond). `.env` and `*.local.properties` are git-ignored. In CI the key is the `ANTHROPIC_API_KEY` secret. Without a key, `live` and `record` skip the scenarios with a message, they never fail; `./mvnw verify` is green with no variable at all.
+
+What it catches, measured on 20/12/2026 with `claude-haiku-5-5` ([`resultats/20261220-acceptance/SYNTHESE.md`](resultats/20261220-acceptance/SYNTHESE.md)): on the approved catalog, e2e is green live (15 calls out of 15, 0.0036 $) and in replay (0 $). Change only the description of `refund_ticket` to the FAQ sentence: unit tests (16) and acceptance (3 scenarios) stay green; e2e live turns red, the refund goes from 5 out of 5 to **0 out of 5** ("I can't refund ticket B-2026-0042. Refunds are only available when the club cancels a match…"), and the PR replay turns red because the cassette is stale.
+
+A trap found on the way: Spring AI 2.1.1 `AnthropicChatModel` silently replaces portable options (`ToolCallingChatOptions`, `DefaultChatOptions`) with empty `AnthropicChatOptions`: default model, no tools, no warning. Our token-counting decorator only overrode the deprecated `getDefaultOptions()`, so `ChatClient` sent portable options and the first recording held 15 answers without a tool call. Fix: the decorator overrides `getOptions()` ([`resultats/20261220-acceptance/e2e-options-perdues.txt`](resultats/20261220-acceptance/e2e-options-perdues.txt)).
+
 ## Getting started
 
 ```bash
@@ -76,6 +106,9 @@ Run on 19/12/2026 with `claude-haiku-5-5`, English catalog: 6 tests green, 1 red
 club-server/    the ticketing MCP server (Spring AI, MODERN transport 2026-07-28, optional OAuth2)
 tool-choice/    JUnit 5 extension: tool choice over N attempts, threshold, cassette bound to tools/list
 server-tests/   the server tests, one package per requirement (tests.r1 to tests.r12)
+acceptance/     Cucumber scenarios of features/, played through the MCP protocol, without a model
+e2e/            the same scenarios, played by a test agent and a real model; replay by default
+features/       the Gherkin scenarios shared by acceptance and e2e
 agent/          the LangGraph4j and Spring AI agent that calls the server (R11)
 conformance/    the official MCP suite, run by npx, and its expected failures
 resultats/      what ran, with the numbers (French)
@@ -233,11 +266,11 @@ What is missing today is a contribution proposal, not a flaw of Java. Spring AI 
 ## CI
 
 - `.github/workflows/pr.yml`: `./mvnw verify` without a model, PIT, AOT check on the JVM; cassette replay without a key (`ANTHROPIC_*` emptied); MCP conformance by `npx` against the jar; native image of the server and smoke test of the binary.
-- `.github/workflows/nightly.yml`: the `@Tag("model")` tests with the `ANTHROPIC_API_KEY` secret, every night, on demand, and on every catalog change (`TicketingTools.java`, `example/variants/**`, `approved-catalog.json`, `requests.tsv`). Models are chosen with the repository variable `MODELS`.
+- `.github/workflows/nightly.yml`: the `@Tag("model")` tests (job `model`) and the e2e scenarios live (job `e2e`) with the `ANTHROPIC_API_KEY` secret, every night, on demand, and on every catalog change (`TicketingTools.java`, `example/variants/**`, `approved-catalog.json`, `requests.tsv`, `features/**`). Models are chosen with the repository variables `MODELS` and `E2E_MODEL`.
 
 ## Sensitive data
 
-Cassettes keep only the `Content-Type` header of responses: the model gateway returns the account spend and budget in its headers. WireMock does not record request headers, hence not the token. Before each commit: `grep -r -i -E "spend|budget|authorization|x-api-key" */src/test/resources` must be empty (the run logs of `resultats/` contain `cumulative_spend_usd`, our own computed cost, not a gateway header).
+Cassettes keep only the `Content-Type` header of responses: the model gateway returns the account spend and budget in its headers. WireMock does not record request headers, hence not the token. Before each commit: `grep -r -i -E "spend|budget|authorization|x-api-key" */src/test/resources` must be empty; the e2e cassette keeps only the catalog fingerprint, the model, the date and the calls, never an HTTP header (the run logs of `resultats/` contain `cumulative_spend_usd`, our own computed cost, not a gateway header).
 
 ## En français, en bref
 
