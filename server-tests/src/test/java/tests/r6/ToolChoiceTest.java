@@ -15,16 +15,17 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import example.club.CallCounter;
-import example.club.McpServerApplication;
+import example.variants.CatalogVariants;
 import io.modelcontextprotocol.modern.client.McpSyncClient;
 import tests.common.Club;
 
 @Tag("model")
-@SpringBootTest(classes = McpServerApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "catalog.version=${club.catalog:v1}")
+@SpringBootTest(classes = CatalogVariants.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles(resolver = CatalogVariants.Selected.class)
 class ToolChoiceTest {
 
     @LocalServerPort

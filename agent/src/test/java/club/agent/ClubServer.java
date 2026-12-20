@@ -1,10 +1,9 @@
 package club.agent;
 
-import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
 import example.club.CallCounter;
-import example.club.McpServerApplication;
+import example.variants.CatalogVariants;
 
 final class ClubServer implements AutoCloseable {
 
@@ -15,9 +14,8 @@ final class ClubServer implements AutoCloseable {
     }
 
     static ClubServer start(String catalog, String... tickets) {
-        return new ClubServer(new SpringApplicationBuilder(McpServerApplication.class).run("--server.port=0",
-                "--catalog.version=" + catalog, "--ticketing.purchased=" + String.join(",", tickets),
-                "--spring.main.banner-mode=off"));
+        return new ClubServer(CatalogVariants.start(catalog, "--server.port=0",
+                "--ticketing.purchased=" + String.join(",", tickets), "--spring.main.banner-mode=off"));
     }
 
     String url() {

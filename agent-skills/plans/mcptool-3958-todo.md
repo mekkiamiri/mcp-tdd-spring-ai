@@ -11,7 +11,7 @@ Plan: [`mcptool-3958-plan.md`](mcptool-3958-plan.md).
   - Acceptance: `RegistrationTest` checks names and required parameters only.
 - [x] **T4 Fingerprint without `$schema`**
   - Acceptance: red test in `CatalogReaderTest`, then green; cassette fingerprint `2ba3806a8b31` unchanged.
-- [ ] **T5 Switch to `@McpTool`, variants in test sources**
+- [x] **T5 Switch to `@McpTool`, variants in test sources**
   - Acceptance: `TicketingTools`, `ToolResponses`; variants in `club-server/src/test/java/example/variants`; old catalog classes removed; R5 approved again; T2 test green.
   - Verify: `./mvnw clean verify` green.
 - [ ] **T6 `@ConfigurationProperties` records**

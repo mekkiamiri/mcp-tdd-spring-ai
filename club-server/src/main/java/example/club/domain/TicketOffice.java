@@ -20,11 +20,11 @@ public class TicketOffice {
         return Map.copyOf(tickets);
     }
 
-    ToolReply refund(String number) {
+    public ToolReply refund(String number) {
         return change(number, State.REFUNDED, "Ticket " + number + " refunded.", "No refund made.");
     }
 
-    ToolReply exchange(String number, String match) {
+    public ToolReply exchange(String number, String match) {
         if (!CALENDAR.contains(match)) {
             return ToolReply.error("Match " + match + " unknown: use search_match to get "
                     + "the match identifier (for example M-07). No exchange made.");
@@ -51,7 +51,7 @@ public class TicketOffice {
         return ToolReply.ok(success);
     }
 
-    ToolReply search(String competition) {
+    public ToolReply search(String competition) {
         if ("league".equalsIgnoreCase(competition)) {
             return ToolReply.ok("M-07 Saturday 6 pm, 1,200 seats; M-09 Sunday 4 pm, 340 seats.");
         }

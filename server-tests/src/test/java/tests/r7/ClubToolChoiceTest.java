@@ -6,14 +6,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
-import example.club.McpServerApplication;
+import example.variants.CatalogVariants;
 import io.github.mekkiamiri.toolchoice.junit.Agent;
 import io.github.mekkiamiri.toolchoice.junit.ToolChoice;
 import tests.common.Club;
 
-@SpringBootTest(classes = McpServerApplication.class, webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
-        properties = { "server.port=47421", "catalog.version=${club.catalog:v1}" })
+@SpringBootTest(classes = CatalogVariants.class, webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
+        properties = "server.port=47421")
+@ActiveProfiles(resolver = CatalogVariants.Selected.class)
 @ToolChoice(server = "http://localhost:47421/mcp", system = Club.SYSTEM)
 public class ClubToolChoiceTest {
 

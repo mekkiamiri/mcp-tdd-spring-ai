@@ -25,6 +25,12 @@
     </dependency>
     <dependency>
       <groupId>io.github.mekkiamiri.mcptdd</groupId>
+      <artifactId>club-server</artifactId>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.github.mekkiamiri.mcptdd</groupId>
       <artifactId>tool-choice</artifactId>
       <scope>test</scope>
     </dependency>

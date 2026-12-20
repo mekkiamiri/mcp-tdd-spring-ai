@@ -10,10 +10,9 @@ import org.springframework.ai.mcp.modern.client.McpModernConnectionInfo;
 import org.springframework.ai.mcp.modern.client.McpModernToolNamePrefixGenerator;
 import org.springframework.ai.mcp.modern.client.SyncModernMcpConnection;
 import org.springframework.ai.mcp.modern.client.SyncModernMcpToolCallbackProvider;
-import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
-import example.club.McpServerApplication;
+import example.variants.CatalogVariants;
 import io.modelcontextprotocol.modern.McpSchema;
 import io.modelcontextprotocol.modern.client.McpClient;
 import io.modelcontextprotocol.modern.client.McpSyncClient;
@@ -42,8 +41,7 @@ public final class Club {
     }
 
     public static ConfigurableApplicationContext start(String version) {
-        return new SpringApplicationBuilder(McpServerApplication.class)
-                .run("--server.port=0", "--catalog.version=" + version, "--spring.main.banner-mode=off");
+        return CatalogVariants.start(version, "--server.port=0", "--spring.main.banner-mode=off");
     }
 
     public static String url(ConfigurableApplicationContext server) {

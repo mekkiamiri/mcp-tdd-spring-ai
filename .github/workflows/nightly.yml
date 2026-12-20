@@ -7,7 +7,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'club-server/src/main/java/example/club/domain/TicketingCatalog.java'
+      - 'club-server/src/main/java/example/club/TicketingTools.java'
+      - 'club-server/src/test/java/example/variants/**'
       - 'server-tests/src/test/resources/approved-catalog.json'
       - 'server-tests/src/test/resources/requests.tsv'
 

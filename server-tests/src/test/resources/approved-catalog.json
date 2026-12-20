@@ -1,7 +1,9 @@
 [ {
   "name" : "exchange_ticket",
+  "title" : "exchange_ticket",
   "description" : "Exchanges a ticket for a seat at another match. Use when the fan wants to keep their seat but change the date.",
   "inputSchema" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
     "type" : "object",
     "properties" : {
       "ticket_number" : {
@@ -14,11 +16,20 @@
       }
     },
     "required" : [ "ticket_number", "target_match" ]
+  },
+  "annotations" : {
+    "title" : "",
+    "readOnlyHint" : false,
+    "destructiveHint" : true,
+    "idempotentHint" : false,
+    "openWorldHint" : true
   }
 }, {
   "name" : "refund_ticket",
+  "title" : "refund_ticket",
   "description" : "Refunds a purchased ticket. Use when the fan wants to return their ticket or can no longer come to the match.",
   "inputSchema" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
     "type" : "object",
     "properties" : {
       "ticket_number" : {
@@ -27,11 +38,20 @@
       }
     },
     "required" : [ "ticket_number" ]
+  },
+  "annotations" : {
+    "title" : "",
+    "readOnlyHint" : false,
+    "destructiveHint" : true,
+    "idempotentHint" : false,
+    "openWorldHint" : true
   }
 }, {
   "name" : "search_match",
+  "title" : "search_match",
   "description" : "Searches the club's upcoming home matches in a competition, with the date and remaining seats.",
   "inputSchema" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
     "type" : "object",
     "properties" : {
       "competition" : {
@@ -40,5 +60,12 @@
       }
     },
     "required" : [ "competition" ]
+  },
+  "annotations" : {
+    "title" : "",
+    "readOnlyHint" : false,
+    "destructiveHint" : true,
+    "idempotentHint" : false,
+    "openWorldHint" : true
   }
 } ]
