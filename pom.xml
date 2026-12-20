@@ -22,6 +22,7 @@
     <module>tool-choice</module>
     <module>server-tests</module>
     <module>agent</module>
+    <module>acceptance</module>
   </modules>
 
   <properties>
@@ -32,10 +33,18 @@
     <wiremock.version>3.13.1</wiremock.version>
     <pitest.version>1.30.0</pitest.version>
     <pitest-junit5.version>1.2.3</pitest-junit5.version>
+    <cucumber.version>8.1.0</cucumber.version>
   </properties>
 
   <dependencyManagement>
     <dependencies>
+      <dependency>
+        <groupId>io.cucumber</groupId>
+        <artifactId>cucumber-bom</artifactId>
+        <version>${cucumber.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
       <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-bom</artifactId>

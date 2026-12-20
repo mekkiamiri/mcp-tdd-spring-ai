@@ -1,0 +1,11 @@
+# ./mvnw -B test -pl acceptance, 20/12/2026, glue absent (TDD rouge)
+[ERROR]   AcceptanceTest.A fan exchanges a ticket » UndefinedStep The step 'ticket B-2026-0042 was purchased' and 3 other step(s) are undefined.
+[ERROR]   AcceptanceTest.A fan refunds a purchased ticket » UndefinedStep The step 'ticket B-2026-0042 was purchased' and 3 other step(s) are undefined.
+[ERROR]   AcceptanceTest.An unknown ticket is refused » UndefinedStep The step 'ticket B-2026-0042 was purchased' and 4 other step(s) are undefined.
+[ERROR] Tests run: 3, Failures: 0, Errors: 3, Skipped: 0
+[ERROR] Tests run: 3, Failures: 0, Errors: 3, Skipped: 0, Time elapsed: 3.844 s <<< FAILURE! -- in club.acceptance.AcceptanceTest
+[INFO] Building acceptance: the Gherkin scenarios played through the MCP protocol, without a model 0.1.0-SNAPSHOT
+13 steps (10 skipped, 3 undefined)
+3 scenarios (3 undefined)
+io.cucumber.junit.platform.engine.UndefinedStepException: 
+Undefined scenarios:
