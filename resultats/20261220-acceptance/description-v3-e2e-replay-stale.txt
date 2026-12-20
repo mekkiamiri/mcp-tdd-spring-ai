@@ -1,0 +1,13 @@
+# même description changée : env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN -u ANTHROPIC_BASE_URL ./mvnw -B test -pl e2e (replay, en PR)
+[INFO] Building e2e: the same Gherkin scenarios, a real model reads the fan's words and calls the server 0.1.0-SNAPSHOT
+Failed scenarios:
+           java.lang.AssertionError: stale e2e cassette for "I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042.": the tools/list read by the model changed since the recording (recorded 2ba3806a8b31, current 2d86b7cc83b7). Run the model again (E2E_MODE=live), read the trials, then record (E2E_MODE=reco
+           java.lang.AssertionError: stale e2e cassette for "Please change my ticket B-2026-0042 for match M-09.": the tools/list read by the model changed since the recording (recorded 2ba3806a8b31, current 2d86b7cc83b7). Run the model again (E2E_MODE=live), read the trials, then record (E2E_MODE=record).
+           java.lang.AssertionError: stale e2e cassette for "I can't come to the match anymore, please refund ticket B-2026-9999.": the tools/list read by the model changed since the recording (recorded 2ba3806a8b31, current 2d86b7cc83b7). Run the model again (E2E_MODE=live), read the trials, then record (E2E_MODE=record).
+3 scenarios (3 failed)
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 4.130 s <<< FAILURE! -- in club.e2e.E2eTest
+java.lang.AssertionError: stale e2e cassette for "I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042.": the tools/list read by the model changed since the recording (recorded 2ba3806a8b31, current 2d86b7cc83b7). Run the model again (E2E_MODE=live), read the trials, then record (E2E_MODE=record).
+java.lang.AssertionError: stale e2e cassette for "Please change my ticket B-2026-0042 for match M-09.": the tools/list read by the model changed since the recording (recorded 2ba3806a8b31, current 2d86b7cc83b7). Run the model again (E2E_MODE=live), read the trials, then record (E2E_MODE=record).
+java.lang.AssertionError: stale e2e cassette for "I can't come to the match anymore, please refund ticket B-2026-9999.": the tools/list read by the model changed since the recording (recorded 2ba3806a8b31, current 2d86b7cc83b7). Run the model again (E2E_MODE=live), read the trials, then record (E2E_MODE=record).
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

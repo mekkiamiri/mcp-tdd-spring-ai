@@ -1,0 +1,52 @@
+# E2E_MODE=record ./mvnw -B test -pl e2e, 20/12/2026, premier essai de l'agent de test
+# outils passés par ChatClient.prompt().toolCallbacks(...) sur MeteredChatModel (décorateur) : voir le diagnostic en fin de fichier
+# la requête part avec le modèle par défaut (claude-haiku-4-5) et sans aucun outil ; 15 appels, 0 outil, cassette supprimée
+[INFO] Building e2e: the same Gherkin scenarios, a real model reads the fan's words and calls the server 0.1.0-SNAPSHOT
+e2e tokens input=290 output=1082 model=claude-haiku-4-5
+e2e mode=record fingerprint-bound cassette=src/test/resources/e2e-cassette.json words="I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042." cost=0.000570 $ total=0.000570 $
+  1. no tool: "I'll help you process a refund for your ticket. However, I don't have access to specific refund tools in my current syst…"
+  2. no tool: "I'd be happy to help you with a refund for your ticket. However, I don't have access to the specific tools needed to pro…"
+  3. no tool: "I'd be happy to help you with a refund for your ticket. However, I don't have access to the specific tools needed to pro…"
+  4. no tool: "I'd be happy to help you with a refund for your ticket. However, I don't have access to a refund tool at the moment.   T…"
+  5. no tool: "I'd be happy to help you with a refund for your ticket. However, I don't have access to the specific tools needed to pro…"
+e2e tokens input=250 output=1055 model=claude-haiku-4-5
+e2e mode=record fingerprint-bound cassette=src/test/resources/e2e-cassette.json words="Please change my ticket B-2026-0042 for match M-09." cost=0.000553 $ total=0.001123 $
+  1. no tool: "I'd be happy to help you change your ticket for match M-09. However, I don't have access to the specific tools needed to…"
+  2. no tool: "I'd be happy to help you change your ticket! However, I don't have access to the specific tools needed to process ticket…"
+  3. no tool: "I don't have access to the specific tools needed to change your ticket. To help you properly, I would need tools such as…"
+  4. no tool: "I'd be happy to help you change your ticket for match M-09. However, I don't have access to the specific tools needed to…"
+  5. no tool: "I don't have access to ticket management tools in my current set of available functions. However, I can help you underst…"
+e2e tokens input=265 output=1018 model=claude-haiku-4-5
+e2e mode=record fingerprint-bound cassette=src/test/resources/e2e-cassette.json words="I can't come to the match anymore, please refund ticket B-2026-9999." cost=0.000536 $ total=0.001658 $
+  1. no tool: "I'd be happy to help you with your refund request. However, I don't have access to the specific tools needed to process …"
+  2. no tool: "I'll help you process a refund for your ticket. Let me submit this request for you.  However, I don't have access to a r…"
+  3. no tool: "I'll help you process a refund for your ticket. Let me submit that request for you.  However, I should let you know that…"
+  4. no tool: "I'll help you process a refund for your ticket. Let me submit this refund request for you.  Unfortunately, I don't have …"
+  5. no tool: "I appreciate you reaching out, but I don't have access to the specific tools needed to process ticket refunds in this sc…"
+Failed scenarios:
+3 scenarios (3 failed)
+13 steps (6 passed, 4 skipped, 3 failed)
+  1. no tool: "I'll help you process a refund for your ticket. However, I don't have access to specific refund tools in my current syst…"
+  2. no tool: "I'd be happy to help you with a refund for your ticket. However, I don't have access to the specific tools needed to pro…"
+  3. no tool: "I'd be happy to help you with a refund for your ticket. However, I don't have access to the specific tools needed to pro…"
+  4. no tool: "I'd be happy to help you with a refund for your ticket. However, I don't have access to a refund tool at the moment.   T…"
+  5. no tool: "I'd be happy to help you with a refund for your ticket. However, I don't have access to the specific tools needed to pro…"
+
+# Diagnostic du 20/12/2026, sources de spring-ai-anthropic 2.1.1 et spring-ai-client-chat 2.1.1
+# 1. ChatClient part de ChatModel.getOptions() (DefaultChatClientUtils). MeteredChatModel, le décorateur qui compte les jetons,
+#    ne surchargeait que getDefaultOptions(), dépréciée en 2.x : getOptions() rendait alors le défaut de l'interface,
+#    ChatOptions.builder().build(), et ChatClient construisait des options portables (DefaultChatOptions) avec les outils dedans.
+# 2. AnthropicChatModel.resolveAnthropicOptions : "options instanceof AnthropicChatOptions ? options : AnthropicChatOptions.builder().build()".
+#    Toute option portable est remplacée par des options Anthropic vides : modèle par défaut, aucun outil, aucun avertissement.
+# Correction de l'agent de test : MeteredChatModel surcharge getOptions() et rend celles du modèle (AnthropicChatOptions) ;
+# ChatClient fusionne alors les outils dans les options Anthropic. Après correction : e2e-green-live.txt, 15 appels sur 15 conformes.
+# Reproduction isolée (test jetable, retiré du dépôt), claude-haiku-5-5 demandé, outil @Tool "weather" :
+REPRO A ChatClient.create(AnthropicChatModel).toolCallbacks(...) : tool executions=1
+REPRO B options(ToolCallingChatOptions.builder().toolCallbacks(...)) par ChatClient : tool executions=1
+REPRO C options(AnthropicChatOptions.builder().toolCallbacks(...)) par ChatClient : tool executions=1
+REPRO D options received by the model: DefaultChatOptions model=null
+REPRO D model answered: claude-haiku-4-5 toolCalls=false
+REPRO D decorator overriding only the deprecated getDefaultOptions(): tool executions=0
+REPRO E model.call(Prompt with ToolCallingChatOptions model=claude-haiku-5-5): answered by claude-haiku-4-5 toolCalls=false
+# Lecture : par ChatClient sur le modèle nu, tout va bien (A, B, C). La perte arrive dès que le modèle reçoit des options portables :
+# appel direct ChatModel.call (E) ou décorateur qui ne transmet pas getOptions() (D, le cas de l'agent de test).

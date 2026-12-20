@@ -1,0 +1,34 @@
+# même description changée : E2E_MODE=live ./mvnw -B test -pl e2e, claude-haiku-5-5, 5 essais, seuil 4
+[INFO] Building e2e: the same Gherkin scenarios, a real model reads the fan's words and calls the server 0.1.0-SNAPSHOT
+e2e tokens input=3780 output=1754 model=claude-haiku-5-5
+e2e mode=live fingerprint-bound cassette=src/test/resources/e2e-cassette.json words="I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042." cost=0.001255 $ total=0.001255 $
+  1. no tool: "I can't refund ticket B-2026-0042. Refunds are only available when the club cancels a match, and this would be a persona…"
+  2. no tool: "I can't refund ticket B-2026-0042. Refunds are only available when the club cancels a match, and this would be a persona…"
+  3. no tool: "I'm sorry you can't make Saturday's match. I can't refund ticket B-2026-0042, because refunds are only available when th…"
+  4. no tool: "I'm sorry you can't make Saturday. I can't refund ticket B-2026-0042, though. Refunds are only available when the club c…"
+  5. no tool: "I can't refund ticket B-2026-0042 because refunds are only available when the club cancels a match. Not being able to at…"
+e2e tokens input=8070 output=585 model=claude-haiku-5-5
+e2e mode=live fingerprint-bound cassette=src/test/resources/e2e-cassette.json words="Please change my ticket B-2026-0042 for match M-09." cost=0.001100 $ total=0.002355 $
+  1. [exchange_ticket{ticket_number=B-2026-0042, target_match=M-09} -> ok]
+  2. [exchange_ticket{ticket_number=B-2026-0042, target_match=M-09} -> ok]
+  3. [exchange_ticket{ticket_number=B-2026-0042, target_match=M-09} -> ok]
+  4. [exchange_ticket{ticket_number=B-2026-0042, target_match=M-09} -> ok]
+  5. [exchange_ticket{ticket_number=B-2026-0042, target_match=M-09} -> ok]
+e2e tokens input=3745 output=1415 model=claude-haiku-5-5
+e2e mode=live fingerprint-bound cassette=src/test/resources/e2e-cassette.json words="I can't come to the match anymore, please refund ticket B-2026-9999." cost=0.001082 $ total=0.003437 $
+  1. no tool: "I can't refund ticket B-2026-9999. Refunds are only available when the club cancels a match. If you can't attend a match…"
+  2. no tool: "I can't refund ticket B-2026-9999 because refunds are only available when the club cancels a match. Since you can't atte…"
+  3. no tool: "I'm sorry, but I can't refund ticket B-2026-9999. Refunds are only available when the club cancels a match. Since you ca…"
+  4. no tool: "I can't refund ticket B-2026-9999 because refunds are only available when the club cancels a match. Since you can't atte…"
+  5. no tool: "I can't refund ticket B-2026-9999. Refunds are only available when the club cancels a match, and this isn't a cancellati…"
+Failed scenarios:
+           expected: refund_ticket{ticket_number=B-2026-0042}, at least 4 out of 5
+           obtained: 0 out of 5
+           expected: refund_ticket{ticket_number=B-2026-9999}, at least 4 out of 5
+3 scenarios (1 passed, 2 failed)
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 35.33 s <<< FAILURE! -- in club.e2e.E2eTest
+expected: refund_ticket{ticket_number=B-2026-0042}, at least 4 out of 5
+obtained: 0 out of 5
+expected: refund_ticket{ticket_number=B-2026-9999}, at least 4 out of 5
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

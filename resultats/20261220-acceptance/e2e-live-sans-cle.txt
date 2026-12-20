@@ -1,0 +1,7 @@
+# env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN E2E_MODE=live ./mvnw -B test -pl e2e, 20/12/2026 : sans clé, scénarios ignorés avec un message, pas en échec
+[INFO] Building e2e: the same Gherkin scenarios, a real model reads the fan's words and calls the server 0.1.0-SNAPSHOT
+3 scenarios (3 skipped)
+[WARNING] Tests run: 3, Failures: 0, Errors: 0, Skipped: 3, Time elapsed: 3.529 s -- in club.e2e.E2eTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 3
+[INFO] BUILD SUCCESS
+surefire-reports/TEST-club.e2e.E2eTest.xml : E2E_MODE=live needs a model key (ANTHROPIC_API_KEY, or ANTHROPIC_AUTH_TOKEN for a gateway): scenario skipped, not failed

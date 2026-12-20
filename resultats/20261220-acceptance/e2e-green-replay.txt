@@ -1,0 +1,24 @@
+# env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN -u ANTHROPIC_BASE_URL ./mvnw -B test -pl e2e, 20/12/2026, mode replay (défaut), catalogue d'origine, sans clé ni réseau vers le modèle
+[INFO] Building e2e: the same Gherkin scenarios, a real model reads the fan's words and calls the server 0.1.0-SNAPSHOT
+e2e mode=replay fingerprint-bound cassette=src/test/resources/e2e-cassette.json words="I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042." cost=0.000000 $ total=0.000000 $
+  1. [refund_ticket{ticket_number=B-2026-0042} -> ok]
+  2. [refund_ticket{ticket_number=B-2026-0042} -> ok]
+  3. [refund_ticket{ticket_number=B-2026-0042} -> ok]
+  4. [refund_ticket{ticket_number=B-2026-0042} -> ok]
+  5. [refund_ticket{ticket_number=B-2026-0042} -> ok]
+e2e mode=replay fingerprint-bound cassette=src/test/resources/e2e-cassette.json words="Please change my ticket B-2026-0042 for match M-09." cost=0.000000 $ total=0.000000 $
+  1. [exchange_ticket{ticket_number=B-2026-0042, target_match=M-09} -> ok]
+  2. [exchange_ticket{ticket_number=B-2026-0042, target_match=M-09} -> ok]
+  3. [exchange_ticket{ticket_number=B-2026-0042, target_match=M-09} -> ok]
+  4. [exchange_ticket{ticket_number=B-2026-0042, target_match=M-09} -> ok]
+  5. [exchange_ticket{ticket_number=B-2026-0042, target_match=M-09} -> ok]
+e2e mode=replay fingerprint-bound cassette=src/test/resources/e2e-cassette.json words="I can't come to the match anymore, please refund ticket B-2026-9999." cost=0.000000 $ total=0.000000 $
+  1. [refund_ticket{ticket_number=B-2026-9999} -> error]
+  2. [refund_ticket{ticket_number=B-2026-9999} -> error]
+  3. [refund_ticket{ticket_number=B-2026-9999} -> error]
+  4. [refund_ticket{ticket_number=B-2026-9999} -> error]
+  5. [refund_ticket{ticket_number=B-2026-9999} -> error]
+3 scenarios (3 passed)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.554 s -- in club.e2e.E2eTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

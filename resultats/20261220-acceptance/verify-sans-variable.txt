@@ -1,0 +1,15 @@
+# env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN -u ANTHROPIC_BASE_URL ./mvnw -B verify, 20/12/2026, aucune variable, e2e en replay par défaut
+[INFO] Reactor Summary for mcp-tdd-sprin
+[INFO] 
+[INFO] mcp-tdd-spring-ai: a Spring AI MC
+[INFO] club-server: the club ticketing M
+[INFO] tool-choice: JUnit 5 extension an
+[INFO] server-tests: the club server tes
+[INFO] agent: the LangGraph4j and Spring
+[INFO] acceptance: the Gherkin scenarios
+[INFO] e2e: the same Gherkin scenarios, 
+[INFO] ---------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ---------------------------------
+[INFO] Total time:  01:48 min
+Tests : club-server 16, tool-choice 103, server-tests 63, agent 6, acceptance 3, e2e 3 = 194

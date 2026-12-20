@@ -1,0 +1,14 @@
+# E2E_MODE=record ./mvnw -B test -pl e2e, 20/12/2026, après correction de MeteredChatModel.getOptions(), claude-haiku-5-5, catalogue d'origine
+# la cassette e2e/src/test/resources/e2e-cassette.json ne garde que l'empreinte du tools/list, le modèle, la date et les appels ; aucun en-tête HTTP
+e2e tokens input=8095 output=757 model=claude-haiku-5-5
+e2e mode=record words="I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042." cost=0.001188 $ total=0.001188 $
+  1-5. [refund_ticket{ticket_number=B-2026-0042} -> ok] (5 sur 5)
+e2e tokens input=8160 output=585 model=claude-haiku-5-5
+e2e mode=record words="Please change my ticket B-2026-0042 for match M-09." cost=0.001109 $ total=0.002297 $
+  1-5. [exchange_ticket{target_match=M-09, ticket_number=B-2026-0042} -> ok] (5 sur 5)
+e2e tokens input=8185 output=1072 model=claude-haiku-5-5
+e2e mode=record words="I can't come to the match anymore, please refund ticket B-2026-9999." cost=0.001355 $ total=0.003651 $
+  1-5. [refund_ticket{ticket_number=B-2026-9999} -> error] (5 sur 5, "Ticket B-2026-9999 unknown")
+3 scenarios (3 passed)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

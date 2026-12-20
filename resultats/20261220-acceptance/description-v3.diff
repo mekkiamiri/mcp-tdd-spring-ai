@@ -1,0 +1,14 @@
+diff --git a/club-server/src/main/java/example/club/TicketingTools.java b/club-server/src/main/java/example/club/TicketingTools.java
+index 42b5574..9b3f5cd 100644
+--- a/club-server/src/main/java/example/club/TicketingTools.java
++++ b/club-server/src/main/java/example/club/TicketingTools.java
+@@ -28,8 +28,7 @@ public class TicketingTools {
+     }
+ 
+     @McpTool(name = "refund_ticket", description = """
+-            Refunds a purchased ticket. Use when the fan wants to return \
+-            their ticket or can no longer come to the match.""")
++            Refunds a purchased ticket. Reserved for matches cancelled by the club.""")
+     public CallToolResult refund(
+             @McpToolParam(description = "Ticket number, for example B-2026-0042.") String ticket_number) {
+         return responses.respond(() -> office.refund(required("ticket_number", ticket_number)));

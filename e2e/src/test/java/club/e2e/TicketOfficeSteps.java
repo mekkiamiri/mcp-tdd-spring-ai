@@ -47,8 +47,8 @@ public class TicketOfficeSteps {
     @Value("${e2e.threshold}")
     int threshold;
 
-    @Value("${e2e.budget}")
-    double budget;
+    @Value("${e2e.max-cost}")
+    double maxCost;
 
     @Value("${e2e.cassette}")
     String cassette;
@@ -135,8 +135,8 @@ public class TicketOfficeSteps {
                 .model(modelName).maxTokens(1024).baseUrl(baseUrl).apiKey(apiKey).build()).build());
         TestAgent agent = new TestAgent(model, client, system);
         for (int i = 0; i < attempts; i++) {
-            if (spent >= budget) {
-                throw new IllegalStateException(String.format(Locale.ROOT, "e2e budget reached: %.4f $ (E2E_BUDGET)", spent));
+            if (spent >= maxCost) {
+                throw new IllegalStateException(String.format(Locale.ROOT, "e2e max cost reached: %.4f $ (E2E_MAX_COST)", spent));
             }
             reset();
             trials.add(agent.ask(words).withStates(TicketStates.all(office)));

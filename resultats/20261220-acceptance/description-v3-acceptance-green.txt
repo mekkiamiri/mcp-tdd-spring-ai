@@ -1,0 +1,8 @@
+# description de refund_ticket seule changée (phrase de la FAQ, diff dans description-v3.diff), 20/12/2026
+# ./mvnw -B install -DskipTests -pl club-server -q puis ./mvnw -B test -pl acceptance
+[INFO] Building acceptance: the Gherkin scenarios played through the MCP protocol, without a model 0.1.0-SNAPSHOT
+3 scenarios (3 passed)
+16 steps (16 passed)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.121 s -- in club.acceptance.AcceptanceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

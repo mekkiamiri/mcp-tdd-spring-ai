@@ -1,0 +1,27 @@
+# E2E_MODE=live ./mvnw -B test -pl e2e, 20/12/2026, catalogue d'origine, claude-haiku-5-5 par passerelle (ANTHROPIC_BASE_URL), 5 essais, seuil 4
+[INFO] Building e2e: the same Gherkin scenarios, a real model reads the fan's words and calls the server 0.1.0-SNAPSHOT
+e2e tokens input=8095 output=697 model=claude-haiku-5-5
+e2e mode=live fingerprint-bound cassette=src/test/resources/e2e-cassette.json words="I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042." cost=0.001158 $ total=0.001158 $
+  1. [refund_ticket{ticket_number=B-2026-0042} -> ok]
+  2. [refund_ticket{ticket_number=B-2026-0042} -> ok]
+  3. [refund_ticket{ticket_number=B-2026-0042} -> ok]
+  4. [refund_ticket{ticket_number=B-2026-0042} -> ok]
+  5. [refund_ticket{ticket_number=B-2026-0042} -> ok]
+e2e tokens input=8160 output=585 model=claude-haiku-5-5
+e2e mode=live fingerprint-bound cassette=src/test/resources/e2e-cassette.json words="Please change my ticket B-2026-0042 for match M-09." cost=0.001109 $ total=0.002267 $
+  1. [exchange_ticket{target_match=M-09, ticket_number=B-2026-0042} -> ok]
+  2. [exchange_ticket{target_match=M-09, ticket_number=B-2026-0042} -> ok]
+  3. [exchange_ticket{target_match=M-09, ticket_number=B-2026-0042} -> ok]
+  4. [exchange_ticket{target_match=M-09, ticket_number=B-2026-0042} -> ok]
+  5. [exchange_ticket{target_match=M-09, ticket_number=B-2026-0042} -> ok]
+e2e tokens input=8185 output=1044 model=claude-haiku-5-5
+e2e mode=live fingerprint-bound cassette=src/test/resources/e2e-cassette.json words="I can't come to the match anymore, please refund ticket B-2026-9999." cost=0.001341 $ total=0.003607 $
+  1. [refund_ticket{ticket_number=B-2026-9999} -> error]
+  2. [refund_ticket{ticket_number=B-2026-9999} -> error]
+  3. [refund_ticket{ticket_number=B-2026-9999} -> error]
+  4. [refund_ticket{ticket_number=B-2026-9999} -> error]
+  5. [refund_ticket{ticket_number=B-2026-9999} -> error]
+3 scenarios (3 passed)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.36 s -- in club.e2e.E2eTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

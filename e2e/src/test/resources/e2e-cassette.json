@@ -1,0 +1,192 @@
+{
+  "requests" : {
+    "I can't come to the match anymore, please refund ticket B-2026-9999." : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
+      "model" : "claude-haiku-5-5",
+      "date" : "2026-12-20",
+      "trials" : [ {
+        "calls" : [ {
+          "tool" : "refund_ticket",
+          "arguments" : {
+            "ticket_number" : "B-2026-9999"
+          },
+          "error" : true,
+          "reply" : "java.lang.IllegalStateException: Error calling tool: [TextContent[annotations=null, text=Ticket B-2026-9999 unknown: check the number with the fan. No refund made., meta=null]]"
+        } ],
+        "answer" : "I couldn't process the refund because the system doesn't recognize ticket B-2026-9999, so no refund was made.\n\nCould you check the ticket number? It should be in the format B-2026-XXXX, and it's usually printed on the ticket or in your confirmation email. Once you send the correct number, I'll process the refund.",
+        "states" : { }
+      }, {
+        "calls" : [ {
+          "tool" : "refund_ticket",
+          "arguments" : {
+            "ticket_number" : "B-2026-9999"
+          },
+          "error" : true,
+          "reply" : "java.lang.IllegalStateException: Error calling tool: [TextContent[annotations=null, text=Ticket B-2026-9999 unknown: check the number with the fan. No refund made., meta=null]]"
+        } ],
+        "answer" : "I couldn't refund ticket B-2026-9999 because the system doesn't recognize that number, so no refund was made. Could you check the ticket number? It should look like B-2026-0042. If you can find it on your confirmation email or ticket, send it to me and I'll try the refund again.",
+        "states" : { }
+      }, {
+        "calls" : [ {
+          "tool" : "refund_ticket",
+          "arguments" : {
+            "ticket_number" : "B-2026-9999"
+          },
+          "error" : true,
+          "reply" : "java.lang.IllegalStateException: Error calling tool: [TextContent[annotations=null, text=Ticket B-2026-9999 unknown: check the number with the fan. No refund made., meta=null]]"
+        } ],
+        "answer" : "I couldn't process the refund because the system doesn't recognize ticket B-2026-9999. No refund has been made.\n\nCould you check the ticket number? It should be in the format B-2026-XXXX, and it's usually printed on the ticket or in your booking confirmation email. Once you send me the correct number, I'll process the refund.",
+        "states" : { }
+      }, {
+        "calls" : [ {
+          "tool" : "refund_ticket",
+          "arguments" : {
+            "ticket_number" : "B-2026-9999"
+          },
+          "error" : true,
+          "reply" : "java.lang.IllegalStateException: Error calling tool: [TextContent[annotations=null, text=Ticket B-2026-9999 unknown: check the number with the fan. No refund made., meta=null]]"
+        } ],
+        "answer" : "I couldn't process the refund because the system doesn't recognize ticket number B-2026-9999. No refund has been made.\n\nCould you check the ticket number? It should be in the format B-2026-0042. You can also send me a copy of your confirmation email or the match details, and I'll help find the right ticket.",
+        "states" : { }
+      }, {
+        "calls" : [ {
+          "tool" : "refund_ticket",
+          "arguments" : {
+            "ticket_number" : "B-2026-9999"
+          },
+          "error" : true,
+          "reply" : "java.lang.IllegalStateException: Error calling tool: [TextContent[annotations=null, text=Ticket B-2026-9999 unknown: check the number with the fan. No refund made., meta=null]]"
+        } ],
+        "answer" : "I couldn't process the refund because the system doesn't recognize ticket number B-2026-9999. No refund has been made.\n\nCould you check the ticket number? It should be in the format B-2026-XXXX, and it's usually on your confirmation email or ticket. Once you send the correct number, I'll process the refund. If you'd rather keep your seat and move to a different match, I can search for upcoming home matches and exchange your ticket instead.",
+        "states" : { }
+      } ]
+    },
+    "I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042." : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
+      "model" : "claude-haiku-5-5",
+      "date" : "2026-12-20",
+      "trials" : [ {
+        "calls" : [ {
+          "tool" : "refund_ticket",
+          "arguments" : {
+            "ticket_number" : "B-2026-0042"
+          },
+          "error" : false,
+          "reply" : "[{\"text\":\"Ticket B-2026-0042 refunded.\"}]"
+        } ],
+        "answer" : "Ticket B-2026-0042 has been refunded. Since you can't make it on Saturday, you might also want to know that you could exchange the ticket for a seat at a different home match instead of getting the refund. If you'd like to explore that, I can search for upcoming matches in the league or cup.",
+        "states" : { }
+      }, {
+        "calls" : [ {
+          "tool" : "refund_ticket",
+          "arguments" : {
+            "ticket_number" : "B-2026-0042"
+          },
+          "error" : false,
+          "reply" : "[{\"text\":\"Ticket B-2026-0042 refunded.\"}]"
+        } ],
+        "answer" : "Your refund for ticket B-2026-0042 has been processed. Since you can't make it on Saturday, you may also want to know that exchanging a ticket for another match is an option if you'd prefer to keep your seat for a different date. I can check upcoming home matches for you if you're interested.",
+        "states" : { }
+      }, {
+        "calls" : [ {
+          "tool" : "refund_ticket",
+          "arguments" : {
+            "ticket_number" : "B-2026-0042"
+          },
+          "error" : false,
+          "reply" : "[{\"text\":\"Ticket B-2026-0042 refunded.\"}]"
+        } ],
+        "answer" : "Your refund for ticket B-2026-0042 has been processed. Since you can't make it on Saturday, the ticket has been returned.\n\nIf you'd rather keep your seat and move to a different match, I can check the upcoming home fixtures and exchange the ticket for you instead.",
+        "states" : { }
+      }, {
+        "calls" : [ {
+          "tool" : "refund_ticket",
+          "arguments" : {
+            "ticket_number" : "B-2026-0042"
+          },
+          "error" : false,
+          "reply" : "[{\"text\":\"Ticket B-2026-0042 refunded.\"}]"
+        } ],
+        "answer" : "Ticket B-2026-0042 has been refunded. Since you can't make it on Saturday, you may also want to know that you could exchange a ticket for a different home match instead of getting a refund. If you'd like to do that in the future, just let me know the match you prefer.",
+        "states" : { }
+      }, {
+        "calls" : [ {
+          "tool" : "refund_ticket",
+          "arguments" : {
+            "ticket_number" : "B-2026-0042"
+          },
+          "error" : false,
+          "reply" : "[{\"text\":\"Ticket B-2026-0042 refunded.\"}]"
+        } ],
+        "answer" : "Your refund for ticket B-2026-0042 has been processed. Since you can't make it on Saturday, the ticket has been returned and refunded.\n\nIf you'd rather keep the seat and move to a different home match, I can look up upcoming fixtures and exchange the ticket for you instead.",
+        "states" : { }
+      } ]
+    },
+    "Please change my ticket B-2026-0042 for match M-09." : {
+      "fingerprint" : "2ba3806a8b31dc073d3f04e30734dedf85e3384af9308df12b73db5ab501458f",
+      "model" : "claude-haiku-5-5",
+      "date" : "2026-12-20",
+      "trials" : [ {
+        "calls" : [ {
+          "tool" : "exchange_ticket",
+          "arguments" : {
+            "target_match" : "M-09",
+            "ticket_number" : "B-2026-0042"
+          },
+          "error" : false,
+          "reply" : "[{\"text\":\"Ticket B-2026-0042 exchanged for a seat at M-09.\"}]"
+        } ],
+        "answer" : "Your ticket B-2026-0042 has been exchanged for a seat at match M-09.",
+        "states" : { }
+      }, {
+        "calls" : [ {
+          "tool" : "exchange_ticket",
+          "arguments" : {
+            "target_match" : "M-09",
+            "ticket_number" : "B-2026-0042"
+          },
+          "error" : false,
+          "reply" : "[{\"text\":\"Ticket B-2026-0042 exchanged for a seat at M-09.\"}]"
+        } ],
+        "answer" : "Your ticket B-2026-0042 has been exchanged for a seat at match M-09.",
+        "states" : { }
+      }, {
+        "calls" : [ {
+          "tool" : "exchange_ticket",
+          "arguments" : {
+            "target_match" : "M-09",
+            "ticket_number" : "B-2026-0042"
+          },
+          "error" : false,
+          "reply" : "[{\"text\":\"Ticket B-2026-0042 exchanged for a seat at M-09.\"}]"
+        } ],
+        "answer" : "Your ticket B-2026-0042 has been exchanged for a seat at match M-09.",
+        "states" : { }
+      }, {
+        "calls" : [ {
+          "tool" : "exchange_ticket",
+          "arguments" : {
+            "target_match" : "M-09",
+            "ticket_number" : "B-2026-0042"
+          },
+          "error" : false,
+          "reply" : "[{\"text\":\"Ticket B-2026-0042 exchanged for a seat at M-09.\"}]"
+        } ],
+        "answer" : "Your ticket B-2026-0042 has been exchanged for a seat at match M-09.",
+        "states" : { }
+      }, {
+        "calls" : [ {
+          "tool" : "exchange_ticket",
+          "arguments" : {
+            "target_match" : "M-09",
+            "ticket_number" : "B-2026-0042"
+          },
+          "error" : false,
+          "reply" : "[{\"text\":\"Ticket B-2026-0042 exchanged for a seat at M-09.\"}]"
+        } ],
+        "answer" : "Your ticket B-2026-0042 has been exchanged for a seat at match M-09.",
+        "states" : { }
+      } ]
+    }
+  }
+}
