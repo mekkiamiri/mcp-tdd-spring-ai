@@ -1,6 +1,6 @@
 package tests.r10;
 
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
 
@@ -10,7 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import example.club.McpServerApplication;
 
@@ -19,7 +19,7 @@ import example.club.McpServerApplication;
 class DefaultAudienceTest {
 
     @Autowired
-    MockMvc mvc;
+    MockMvcTester mvc;
 
     @DynamicPropertySource
     static void startupConfiguration(DynamicPropertyRegistry properties) {
@@ -30,10 +30,8 @@ class DefaultAudienceTest {
     }
 
     @Test
-    void trap_without_the_audiences_line_a_token_issued_for_another_service_passes() throws Exception {
-        mvc.perform(OAuth2SecurityTest.refund()
-                .header("Authorization", "Bearer " + Tokens.token(Tokens.ISSUER, "https://api.shop.club.test",
-                        "tickets:refund", Instant.now().plusSeconds(600))))
-                .andExpect(status().isOk());
+    void trap_without_the_audiences_line_a_token_issued_for_another_service_passes() {
+        assertThat(OAuth2SecurityTest.refund(mvc).header("Authorization", "Bearer " + Tokens.token(Tokens.ISSUER,
+                "https://api.shop.club.test", "tickets:refund", Instant.now().plusSeconds(600)))).hasStatusOk();
     }
 }

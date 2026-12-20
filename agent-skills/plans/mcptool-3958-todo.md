@@ -16,6 +16,6 @@ Plan: [`mcptool-3958-plan.md`](mcptool-3958-plan.md).
   - Verify: `./mvnw clean verify` green.
 - [x] **T6 `@ConfigurationProperties` records**
   - Acceptance: no `@Value` in `club-server/src/main`; `@ConditionalOnBooleanProperty`.
-- [ ] **T7 `MockMvcTester` in R4 and R10**
+- [x] **T7 `MockMvcTester` in R4 and R10**
 - [ ] **T8 Evidence and docs**
   - Acceptance: `resultats/20261220-mcptool/` (verify, AOT, PIT, replays, slide 3 count, Haiku check); README and `docs/SPEC-DEV.md` updated.
