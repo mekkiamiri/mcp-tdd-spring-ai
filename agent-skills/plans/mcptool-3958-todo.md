@@ -14,7 +14,7 @@ Plan: [`mcptool-3958-plan.md`](mcptool-3958-plan.md).
 - [x] **T5 Switch to `@McpTool`, variants in test sources**
   - Acceptance: `TicketingTools`, `ToolResponses`; variants in `club-server/src/test/java/example/variants`; old catalog classes removed; R5 approved again; T2 test green.
   - Verify: `./mvnw clean verify` green.
-- [ ] **T6 `@ConfigurationProperties` records**
+- [x] **T6 `@ConfigurationProperties` records**
   - Acceptance: no `@Value` in `club-server/src/main`; `@ConditionalOnBooleanProperty`.
 - [ ] **T7 `MockMvcTester` in R4 and R10**
 - [ ] **T8 Evidence and docs**
