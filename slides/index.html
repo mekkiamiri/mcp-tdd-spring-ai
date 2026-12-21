@@ -100,6 +100,10 @@ table.box tr.now td:first-child{box-shadow:inset 8px 0 0 var(--red)}
 table.rank td.l small{display:block;font-size:.8em;color:var(--muted)}
 .mk{color:var(--red);font-weight:800;font-family:var(--font-mono)}
 table.rank small{display:block;font-size:.8em;color:var(--muted);font-weight:400}
+.liens{display:grid;grid-template-columns:1.25fr 1.4fr .7fr;gap:26px;margin-top:30px}
+.liens div{border:3px solid var(--ink);background:#fff;box-shadow:8px 8px 0 var(--ink);padding:14px 20px}
+.liens i{display:block;font-style:normal;font-family:var(--font-mono);font-size:18px;color:var(--muted);margin-bottom:4px}
+.liens b{font-family:var(--font-mono);font-size:23px;font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -118,7 +122,7 @@ table.rank small{display:block;font-size:.8em;color:var(--muted);font-weight:400
     </div>
     <div class="meta reveal d4"><div class="who">Mekki Amiri</div><div class="where"></div></div>
   </div>
-  <aside class="notes">[00:00-01:00] Bonjour. Je suis Mekki Amiri, développeur Java ; je fais du TDD depuis longtemps : le test d'abord, le code ensuite. En passant : je contribue aussi à Spring AI et à LangGraph4j, c'est en une ligne dans la boîte à outils, ce n'est pas le sujet. Le sujet : un serveur MCP écrit en TDD, avec toute la suite de tests d'un crafter, et un changement d'une seule phrase qu'aucun de ces tests ne voit. Puis ce qu'il faut ajouter pour le voir : un contrat, un test de choix, et la même méthode pour l'agent qui appelle le serveur. Le club de foot est inventé ; le code, les tests et les mesures sont réels, dans le dépôt de démo mcp-tdd-spring-ai. Transition : d'abord, le décor de la démo.</aside>
+  <aside class="notes">[00:00-01:00] Bonjour. Je suis Mekki Amiri, développeur Java ; je fais du TDD depuis longtemps : le test d'abord, le code ensuite. En passant : je contribue à Spring AI, LangGraph4j et au SDK MCP Java ; c'est en une ligne dans la boîte à outils, ce n'est pas le sujet. Le sujet : un serveur MCP écrit en TDD, avec toute la suite de tests d'un crafter, et un changement d'une seule phrase qu'aucun de ces tests ne voit. Puis ce qu'il faut ajouter pour le voir : un outil open source que j'ai créé, avec un contrat et un test de choix, et la même méthode pour l'agent qui appelle le serveur. Le club de foot est inventé ; le code, les tests et les mesures sont réels, dans le dépôt de démo mcp-tdd-spring-ai. Transition : d'abord, le décor de la démo.</aside>
 </section>
 
 <section class="slide tool">
@@ -155,25 +159,53 @@ public CallToolResult refund(
       </div>
     </div>
   </div>
-  <aside class="notes">[01:00-03:30] Transition depuis le titre : voici le décor. Contexte : un club de foot vend des billets, un agent IA répond aux supporters. L'agent ne touche pas la base : il passe par un serveur MCP, Model Context Protocol, écrit avec Spring AI 2.1.1, transport MODERN de la spec du 28/07/2026. Trois outils. Attendu : un supporter qui ne peut plus venir est remboursé. Ce qui est fait : chaque outil est une méthode Java annotée @McpTool. Lisez l'annotation en deux temps. La méthode refund délègue à TicketOffice, la classe où vit la règle du club : tout billet acheté est remboursable, une seule fois. La description, elle, n'est jamais exécutée : Spring AI la publie dans tools/list, et c'est ce texte que le modèle lit pour décider quel outil appeler, à droite. Retenez ces deux moitiés, tout le talk est là. Sources : club-server/src/main/java/example/club/TicketingTools.java (copié tel quel, retours à la ligne resserrés) ; tools/list : server-tests/src/test/resources/approved-catalog.json (extrait). Transition : ce serveur est un backend ; je le teste donc comme un backend.</aside>
+  <aside class="notes">[01:00-03:00] Transition depuis le titre : voici le décor. Contexte : un club de foot vend des billets, un agent IA répond aux supporters. L'agent ne touche pas la base : il passe par un serveur MCP, Model Context Protocol, écrit avec Spring AI 2.1.1, transport MODERN de la spec du 28/07/2026. Trois outils. Attendu : un supporter qui ne peut plus venir est remboursé. Ce qui est fait : chaque outil est une méthode Java annotée @McpTool. Lisez l'annotation en deux temps. La méthode refund délègue à TicketOffice, la classe où vit la règle du club : tout billet acheté est remboursable, une seule fois. La description, elle, n'est jamais exécutée : Spring AI la publie dans tools/list, et c'est ce texte que le modèle lit pour décider quel outil appeler, à droite. Retenez ces deux moitiés, tout le talk est là. Sources : club-server/src/main/java/example/club/TicketingTools.java (copié tel quel, retours à la ligne resserrés) ; tools/list : server-tests/src/test/resources/approved-catalog.json (extrait). Transition : ce serveur est un backend ; je le teste donc comme un backend.</aside>
 </section>
 
 <section class="slide tool">
   <div class="frame">
     <div class="kicker reveal d1"><span class="tag">2</span> LA SUITE DE CRAFT</div>
     <h2 class="reveal d2">Un serveur MCP est un backend : je lui donne toute la suite de tests d'un crafter, et tout est vert</h2>
-    <p class="ex reveal d3">L'agent appelle <code>tools/list</code> puis <code>tools/call</code> : du JSON-RPC sur HTTP, des entrées, des sorties, des erreurs. Ce n'est pas un problème de tests classiques mal faits : voici les tests, et leur qualité mesurée.</p>
-    <table class="box reveal d3">
+    <p class="ex reveal d3" style="font-size:25px;margin-top:12px">L'agent appelle <code>tools/list</code> puis <code>tools/call</code> : du JSON-RPC sur HTTP, des entrées, des sorties, des erreurs. Voici les tests, et leur qualité mesurée.</p>
+    <table class="box tight reveal d3" style="font-size:21px;margin-top:12px">
       <tr><th>famille</th><th>outil</th><th>ce qu'elle vérifie (attendu)</th><th>résultat</th></tr>
       <tr><td>unitaires</td><td>JUnit 5 + AssertJ</td><td>la règle du club : un billet acheté se rembourse une fois ; billet inconnu = erreur lisible</td><td class="green"><b>6 verts</b></td></tr>
       <tr><td>protocole</td><td>client du SDK MCP Java + <code>@SpringBootTest</code></td><td>les 3 outils sont listés avec leurs paramètres ; numéro manquant = erreur MCP propre</td><td class="green"><b>6 verts</b></td></tr>
-      <tr><td>sécurité</td><td>Spring Security 7 + <code>MockMvcTester</code></td><td>sans jeton, jeton expiré, jeton d'un autre service : refusés</td><td class="green"><b>8 verts</b></td></tr>
+      <tr class="now"><td>sécurité</td><td>Spring Security 7 + <code>MockMvcTester</code></td><td>OAuth2 : 8 scénarios de jetons, détail ci-dessous</td><td class="green"><b>8 verts</b></td></tr>
       <tr><td>acceptation</td><td>Cucumber (Gherkin) sur JUnit</td><td>les 3 scénarios métier : rembourser, échanger, billet inconnu</td><td class="green"><b>3 scénarios verts</b></td></tr>
       <tr><td>mutation</td><td>PIT 1.30</td><td>les tests rougissent quand on casse le code (condition inversée, retour vidé)</td><td class="green"><b>88 % des mutants tués</b></td></tr>
     </table>
-    <p class="legende reveal d4">runs du 20/12/2026 · <code>./mvnw verify</code> sans modèle ni clé : 194 tests verts en 1 min 48</p>
+    <div class="duo reveal d4" style="grid-template-columns:1fr 1fr;margin-top:22px">
+      <pre class="code" lang="en"><span class="c">// server-tests, OAuth2SecurityTest.java</span>
+<span class="k">@SpringBootTest</span>(classes = McpServerApplication.class)
+<span class="k">@AutoConfigureMockMvc</span>
+class OAuth2SecurityTest {
+    <span class="k">@Autowired</span> MockMvcTester mvc;
+
+    <span class="k">@Test</span>
+    void s3_a_token_issued_for_another_service_is_refused() {
+        assertThat(call(Tokens.token(Tokens.ISSUER,
+                <span class="g">"https://api.shop.club.test"</span>, <span class="g">"tickets:refund"</span>,
+                Instant.now().plusSeconds(600))))
+            .hasStatus(HttpStatus.UNAUTHORIZED);
+    }
+}
+<span class="c">// Tokens : JWT RS256 signés par une clé RSA créée pour le test</span></pre>
+      <table class="box tight" style="margin-top:0;font-size:19px">
+        <tr><th>n°</th><th>jeton envoyé sur <code>tools/call refund_ticket</code></th><th>attendu</th></tr>
+        <tr><td>1</td><td>aucun jeton</td><td>401 + adresse des métadonnées</td></tr>
+        <tr><td>2</td><td>jeton expiré</td><td>401</td></tr>
+        <tr><td>3</td><td>jeton émis pour un autre service (la boutique)</td><td>401</td></tr>
+        <tr><td>4</td><td>jeton d'un autre émetteur</td><td>401</td></tr>
+        <tr><td>5</td><td>scope manquant (<code>tickets:read</code>)</td><td>403 <code>insufficient_scope</code></td></tr>
+        <tr><td>6</td><td>jeton valide, bon scope</td><td>200, remboursé</td></tr>
+        <tr><td>7</td><td>jeton émis pour un autre serveur MCP</td><td>401</td></tr>
+        <tr><td>8</td><td>métadonnées de la ressource (<code>/.well-known/…</code>)</td><td>ressource, émetteur, scopes</td></tr>
+      </table>
+    </div>
+    <p class="legende reveal d4" style="margin-top:14px">runs du 20/12/2026 · <code>./mvnw verify</code> sans modèle ni clé : 194 tests verts en 1 min 48</p>
   </div>
-  <aside class="notes">[03:30-06:30] Transition depuis le contexte : je viens de dire « c'est un backend » ; voici donc la suite d'un backend. Contexte : un serveur MCP, vu du réseau, c'est du JSON-RPC sur HTTP. Attendu : la même exigence de craft que pour une API REST. Ce qui est fait, famille par famille. Unitaires : JUnit 5 et AssertJ sur TicketOffice, 6 tests, dont « un billet remboursé ne l'est qu'une fois ». Protocole : @SpringBootTest démarre le vrai serveur sur un port libre et le client du SDK MCP Java l'appelle ; 3 tests vérifient que les outils sont listés avec leurs paramètres obligatoires, 3 qu'un appel valide rembourse, qu'un numéro manquant rend une erreur MCP (isError) et qu'un outil inconnu rend une erreur JSON-RPC. Sécurité : Spring Security 7 et MockMvcTester, 8 scénarios OAuth2 ; le piège : sans la propriété audiences, un jeton émis pour la boutique du club ouvre le serveur MCP. Acceptation : Cucumber, 3 scénarios Gherkin, diapo suivante. Mutation : et pour qu'on ne me dise pas « tes tests sont faibles », PIT modifie le code et vérifie qu'un test rougit : 37 mutants tués sur 42, 88 %, sur le code modifié du serveur. Résultat : tout est vert, 194 tests en 1 min 48, sans clé. Sources : resultats/20261220-mcptool/verify.txt (TicketOfficeTest 6, RegistrationTest 3, CallTest 3, OAuth2SecurityTest 8) ; resultats/20261220-acceptance/acceptance-green.txt ; resultats/20261220-mcptool/pit.txt (Generated 42 mutations Killed 37 (88%)) ; resultats/20261220-acceptance/verify-sans-variable.txt (194 tests, 1 min 48). Le dépôt contient aussi un test de contrat (R5) : je le garde pour plus tard. Transition : l'acceptation est la famille la plus proche du supporter ; regardons ce qu'elle fait exactement.</aside>
+  <aside class="notes">[03:00-06:30] Transition depuis le contexte : je viens de dire « c'est un backend » ; voici donc la suite d'un backend. Contexte : un serveur MCP, vu du réseau, c'est du JSON-RPC sur HTTP. Attendu : la même exigence de craft que pour une API REST. Ce qui est fait, famille par famille. Unitaires : JUnit 5 et AssertJ sur TicketOffice, 6 tests, dont « un billet remboursé ne l'est qu'une fois ». Protocole : @SpringBootTest démarre le vrai serveur sur un port libre et le client du SDK MCP Java l'appelle ; 3 tests vérifient que les outils sont listés avec leurs paramètres obligatoires, 3 qu'un appel valide rembourse, qu'un numéro manquant rend une erreur MCP (isError) et qu'un outil inconnu rend une erreur JSON-RPC. Sécurité, en bas, parce qu'on me demande souvent comment on la teste : la classe OAuth2SecurityTest. @SpringBootTest charge le serveur avec la sécurité activée, @AutoConfigureMockMvc donne MockMvcTester, le testeur AssertJ de Spring Test : pas de port, pas de réseau. Les jetons sont de vrais JWT, signés RS256 par une paire de clés RSA générée pour le test ; un WireMock joue le serveur d'autorisation et publie la clé publique. Chaque test envoie le même tools/call refund_ticket avec un jeton différent, et vérifie le statut. Les 8 scénarios, à droite : sans jeton, 401 et l'en-tête WWW-Authenticate donne l'adresse des métadonnées ; jeton expiré ; jeton émis pour un autre service ; autre émetteur ; scope manquant, 403 ; jeton valide, 200 ; jeton émis pour un autre serveur MCP ; et les métadonnées de la ressource protégée, qui listent ressource, émetteur et scopes. L'extrait montre le scénario 3, le piège : sans la propriété audiences, un jeton émis pour la boutique du club ouvre le serveur MCP. Acceptation : Cucumber, 3 scénarios Gherkin, diapo suivante. Mutation : et pour qu'on ne me dise pas « tes tests sont faibles », PIT modifie le code et vérifie qu'un test rougit : 37 mutants tués sur 42, 88 %, sur le code modifié du serveur. Résultat : tout est vert, 194 tests en 1 min 48, sans clé. Sources : server-tests/src/test/java/tests/r10/OAuth2SecurityTest.java (extrait, méthode s3 ; imports et méthode call masqués) et Tokens.java ; resultats/20261220-mcptool/verify.txt (TicketOfficeTest 6, RegistrationTest 3, CallTest 3, OAuth2SecurityTest 8) ; resultats/20261220-acceptance/acceptance-green.txt ; resultats/20261220-mcptool/pit.txt (Generated 42 mutations Killed 37 (88%)) ; resultats/20261220-acceptance/verify-sans-variable.txt (194 tests, 1 min 48). Le dépôt contient aussi un test de contrat (R5) : je le garde pour plus tard. Transition : l'acceptation est la famille la plus proche du supporter ; regardons ce qu'elle fait exactement.</aside>
 </section>
 
 <section class="slide tool">
@@ -212,7 +244,7 @@ private void call(String name, Map&lt;String, Object&gt; arguments) {
       </div>
     </div>
   </div>
-  <aside class="notes">[06:30-09:00] Transition depuis la suite de craft : de ces cinq familles, l'acceptation est celle que le métier lit ; zoom dessus. Contexte : l'acceptation, c'est le test que le métier peut lire. Attendu : le supporter qui ne peut pas venir samedi est remboursé. Ce qui est fait : un scénario Gherkin, joué par Cucumber sur la plateforme JUnit, contre le serveur démarré par @SpringBootTest. Les mots du supporter sont dans le scénario, en doc string. Mais regardez l'étape When, à droite : elle traduit l'intention en appel, refund_ticket avec le numéro, par le client du SDK MCP Java. C'est le bon choix pour un test d'acceptation sans modèle : rapide, déterministe, 5 secondes. Résultat : 3 scénarios, 16 étapes, vert. Et retenez la limite : ici c'est le test qui choisit l'outil. En production, c'est le modèle, en lisant la description. Sources : features/ticket_office.feature (premier scénario) ; acceptance/src/test/java/club/acceptance/TicketOfficeSteps.java (étape When et méthode call, extrait) ; resultats/20261220-acceptance/acceptance-green.txt. Transition : un lundi, je change une seule phrase de ce serveur, et pas une ligne de code.</aside>
+  <aside class="notes">[06:30-08:30] Transition depuis la suite de craft : de ces cinq familles, l'acceptation est celle que le métier lit ; zoom dessus. Contexte : l'acceptation, c'est le test que le métier peut lire. Attendu : le supporter qui ne peut pas venir samedi est remboursé. Ce qui est fait : un scénario Gherkin, joué par Cucumber sur la plateforme JUnit, contre le serveur démarré par @SpringBootTest. Les mots du supporter sont dans le scénario, en doc string. Mais regardez l'étape When, à droite : elle traduit l'intention en appel, refund_ticket avec le numéro, par le client du SDK MCP Java. C'est le bon choix pour un test d'acceptation sans modèle : rapide, déterministe, 5 secondes. Résultat : 3 scénarios, 16 étapes, vert. Et retenez la limite : ici c'est le test qui choisit l'outil. En production, c'est le modèle, en lisant la description. Sources : features/ticket_office.feature (premier scénario) ; acceptance/src/test/java/club/acceptance/TicketOfficeSteps.java (étape When et méthode call, extrait) ; resultats/20261220-acceptance/acceptance-green.txt. Transition : un lundi, je change une seule phrase de ce serveur, et pas une ligne de code.</aside>
 </section>
 
 <section class="slide tool">
@@ -233,14 +265,14 @@ public CallToolResult refund(...) {
       <table class="rank sm" style="margin-top:0;font-size:26px">
         <tr><th>famille</th><th>après le changement</th></tr>
         <tr><td>unitaires club-server</td><td class="green">16 sur 16</td></tr>
-        <tr><td>unitaires, protocole, sécurité</td><td class="green">20 sur 20</td></tr>
+        <tr><td>unitaires, protocole, sécurité OAuth2</td><td class="green">20 sur 20</td></tr>
         <tr><td>acceptation Cucumber</td><td class="green">3 scénarios sur 3</td></tr>
         <tr><td>mutation PIT</td><td>code Java identique, non relancé</td></tr>
       </table>
     </div>
     <p class="verdict reveal d4">Ils testent le code. Le code n'a pas changé.</p>
   </div>
-  <aside class="notes">[09:00-12:00] Démo 1. Transition depuis l'acceptation : on vient de voir que le test choisit l'outil à la place du modèle ; voici ce que ça coûte. Contexte : quelqu'un réécrit la description de bonne foi, pour coller aux conditions de vente affichées sur le site. Le code Java ne change pas d'une ligne. Attendu, et c'est important : pour quelqu'un qui connaît MCP, le modèle doit s'aligner sur la description, pas sur le code. Donc il est normal que l'agent ne rembourse plus un supporter qui ne peut pas venir : la description dit « réservé aux matchs annulés ». Le bug n'est pas chez le modèle, il est dans notre phrase. La question est : est-ce qu'un de nos tests le voit ? Ce qui est fait : je relance tout, en direct. Résultat : unitaires du module club-server 16 sur 16 ; TicketOfficeTest, RegistrationTest, CallTest, OAuth2SecurityTest 20 sur 20 ; acceptation 3 scénarios sur 3. PIT n'a pas été relancé : le code Java est identique, ses mutants aussi. Pourquoi : tous ces tests lisent le code ; aucun ne lit ce que lit le modèle. Honnêteté : le dépôt a aussi un test de contrat (R5) qui, lui, rougit ici ; j'y reviens avec la version outillée. Sources (runs du 20/12/2026, phrase remise ensuite) : resultats/20261220-acceptance/description-v3.diff, description-v3-unit-green.txt (16), description-v3-server-tests.txt (6 + 3 + 3 + 8 = 20 ; ToolsListApprovalTest rouge), description-v3-acceptance-green.txt (16 étapes). Transition : alors j'ajoute dans la pipeline un test qui lit vraiment ce que lit le modèle : un agent de test, avec un vrai modèle.</aside>
+  <aside class="notes">[08:30-11:00] Démo 1. Transition depuis l'acceptation : on vient de voir que le test choisit l'outil à la place du modèle ; voici ce que ça coûte. Contexte : quelqu'un réécrit la description de bonne foi, pour coller aux conditions de vente affichées sur le site. Le code Java ne change pas d'une ligne. Attendu, et c'est important : pour quelqu'un qui connaît MCP, le modèle doit s'aligner sur la description, pas sur le code. Donc il est normal que l'agent ne rembourse plus un supporter qui ne peut pas venir : la description dit « réservé aux matchs annulés ». Le bug n'est pas chez le modèle, il est dans notre phrase. La question est : est-ce qu'un de nos tests le voit ? Ce qui est fait : je relance tout, en direct. Résultat : unitaires du module club-server 16 sur 16 ; TicketOfficeTest, RegistrationTest, CallTest, OAuth2SecurityTest 20 sur 20, dont les 8 scénarios de jetons de la diapo 3 : la sécurité ne lit pas non plus la description ; acceptation 3 scénarios sur 3. PIT n'a pas été relancé : le code Java est identique, ses mutants aussi. Pourquoi : tous ces tests lisent le code ; aucun ne lit ce que lit le modèle. Honnêteté : le dépôt a aussi un test de contrat (R5) qui, lui, rougit ici ; j'y reviens avec la version outillée. Sources (runs du 20/12/2026, phrase remise ensuite) : resultats/20261220-acceptance/description-v3.diff, description-v3-unit-green.txt (16), description-v3-server-tests.txt (6 + 3 + 3 + 8 = 20 ; ToolsListApprovalTest rouge), description-v3-acceptance-green.txt (16 étapes). Transition : alors j'ajoute dans la pipeline un test qui lit vraiment ce que lit le modèle : un agent de test, avec un vrai modèle.</aside>
 </section>
 
 <section class="slide tool">
@@ -301,7 +333,7 @@ public void refunded(String ticket) {
       </div>
     </div>
   </div>
-  <aside class="notes">[12:00-15:30] Transition depuis la démo 1 : aucun test ne lit la description ; il me faut un test qui lise ce que lit le modèle. Attendu : le même scénario métier, mais c'est un modèle qui choisit l'outil à partir des mots du supporter. Ce qui est fait, en suivant les repères. Repère 1 : la classe ServerContext, @SpringBootTest démarre le vrai serveur du club sur un port libre ; c'est tout ce que fait Spring Boot Test ici. Repère 2 : dans l'étape When, je crée un client MCP. Question qu'on m'a posée : vient-il de Spring Boot Test ? Non : McpClient vient du SDK MCP Java, celui que Spring AI embarque ; il lit tools/list sur le port du serveur. Repère 3 : l'agent de test. TestAgent prend un ChatClient Spring AI branché sur Haiku 5.5, et transforme les outils lus par le client en ToolCallback (SyncModernMcpToolCallbackProvider, masqué ici). L'étape When ne choisit plus l'outil : elle donne les mots du supporter, et le modèle choisit. Repère 4 : l'étape Then vérifie l'état du billet, REFUNDED, dans TicketOffice. Les fichiers Gherkin sont les mêmes que pour l'acceptation : seules les étapes changent. Ce qui n'est pas à l'écran : un modèle ne répond pas deux fois pareil, donc chaque scénario joue plusieurs essais, et j'y reviens avec le test de choix, où l'idée sert vraiment. Trois modes par variable d'environnement E2E_MODE : replay en PR, sans clé et gratuit, la cassette étant liée à l'empreinte de tools/list ; live la nuit ; record pour enregistrer. Sans clé, live et record sont ignorés avec un message, jamais en échec. Sources : e2e/src/test/java/club/e2e/ServerContext.java ; TicketOfficeSteps.java (étape When et méthode play résumées, étape Then : méthode refunded et atLeast) ; TestAgent.java (méthode ask, variable recorded renommée serverTools) ; e2e/src/test/resources/e2e.properties ; README, section « The tests: who runs what, and when ». Transition : sur la description d'origine, il est vert. Je remets la description changée.</aside>
+  <aside class="notes">[11:00-14:00] Transition depuis la démo 1 : aucun test ne lit la description ; il me faut un test qui lise ce que lit le modèle. Attendu : le même scénario métier, mais c'est un modèle qui choisit l'outil à partir des mots du supporter. Ce qui est fait, en suivant les repères. Repère 1 : la classe ServerContext, @SpringBootTest démarre le vrai serveur du club sur un port libre ; c'est tout ce que fait Spring Boot Test ici. Repère 2 : dans l'étape When, je crée un client MCP. Question qu'on m'a posée : vient-il de Spring Boot Test ? Non : McpClient vient du SDK MCP Java, celui que Spring AI embarque ; il lit tools/list sur le port du serveur. Repère 3 : l'agent de test. TestAgent prend un ChatClient Spring AI branché sur Haiku 5.5, et transforme les outils lus par le client en ToolCallback (SyncModernMcpToolCallbackProvider, masqué ici). L'étape When ne choisit plus l'outil : elle donne les mots du supporter, et le modèle choisit. Repère 4 : l'étape Then vérifie l'état du billet, REFUNDED, dans TicketOffice. Les fichiers Gherkin sont les mêmes que pour l'acceptation : seules les étapes changent. Ce qui n'est pas à l'écran : un modèle ne répond pas deux fois pareil, donc chaque scénario joue plusieurs essais, et j'y reviens avec le test de choix, où l'idée sert vraiment. Trois modes par variable d'environnement E2E_MODE : replay en PR, sans clé et gratuit, la cassette étant liée à l'empreinte de tools/list ; live la nuit ; record pour enregistrer. Sans clé, live et record sont ignorés avec un message, jamais en échec. Sources : e2e/src/test/java/club/e2e/ServerContext.java ; TicketOfficeSteps.java (étape When et méthode play résumées, étape Then : méthode refunded et atLeast) ; TestAgent.java (méthode ask, variable recorded renommée serverTools) ; e2e/src/test/resources/e2e.properties ; README, section « The tests: who runs what, and when ». Transition : sur la description d'origine, il est vert. Je remets la description changée.</aside>
 </section>
 
 <section class="slide tool">
@@ -318,11 +350,12 @@ public void refunded(String ticket) {
 expected: refund_ticket{ticket_number=B-2026-0042}, at least 4 out of 5
 obtained: 0 out of 5</span>
   1. no tool: "I can't refund ticket B-2026-0042. Refunds are only available when the club cancels a match, …"
-  3. no tool: "I'm sorry you can't make Saturday's match. I can't refund ticket B-2026-0042, because refunds are only available when th…"
-<span class="m"># PR, rejeu sans clé : stale e2e cassette … recorded 2ba3806a8b31, current 2d86b7cc83b7. Run the model again (E2E_MODE=live)</span></div>
+  3. no tool: "I'm sorry you can't make Saturday's match. I can't refund ticket B-2026-0042, because refunds are only…"
+<span class="m"># PR, rejeu sans clé : stale e2e cassette … recorded 2ba3806a8b31, current 2d86b7cc83b7.
+#   Run the model again (E2E_MODE=live)</span></div>
     <p class="legende reveal d4">runs du 20/12/2026 · coût : 0,0036 $ vert, 0,0034 $ rouge · banc complet, 7 demandes × 5 : 91 % → 0 % des remboursements (Haiku), 100 % → 0 % (Sonnet)</p>
   </div>
-  <aside class="notes">[15:30-18:30] Démo 2. Transition depuis l'e2e : même serveur, même description changée que la démo 1, mais cette fois un modèle lit. Attendu : rouge, puisque le modèle suit la description. Ce qui est fait : E2E_MODE=live, Haiku 5.5, en direct. Résultat sur la description d'origine : les trois scénarios verts, 15 appels conformes sur 15, pour 0,0036 $. Avec la description changée : le remboursement passe à 0 sur 5, le billet inconnu aussi ; l'échange, lui, reste à 5 sur 5, logique, sa description n'a pas changé. Le modèle répond : « I can't refund ticket B-2026-0042. Refunds are only available when the club cancels a match ». Lisez le message : l'attendu, l'obtenu, et les réponses du modèle. En PR, sans clé, le rejeu rougit aussi, mais pour une autre raison : la cassette est périmée, l'empreinte de tools/list a changé, et le message dit de relancer le vrai modèle. Le banc complet confirme : 7 demandes de remboursement jouées 5 fois, 32 sur 35 avant et 0 après avec Haiku, 35 puis 0 avec Sonnet. Conclusion : nos tests JUnit et Cucumber ne font pas l'affaire pour ce que lit le modèle ; il faut un test avec un agent. Sources : resultats/20261220-acceptance/e2e-green-live.txt, description-v3-e2e-live-red.txt (message copié, réponses coupées), description-v3-e2e-replay-stale.txt, SYNTHESE.md ; banc : resultats/SPRING-AI-MESURES.md, section « Catalogue anglais » (summary-v1-haiku, summary-v3-haiku, summary-v1-sonnet, summary-v3-sonnet). Transition : l'e2e voit le problème, mais il coûte, il est lent, il dit seulement « rouge » et pas quelle phrase a changé. Faisons le tableau complet : ce qu'il faut, ce que nos outils font, et le trou.</aside>
+  <aside class="notes">[14:00-16:30] Démo 2. Transition depuis l'e2e : même serveur, même description changée que la démo 1, mais cette fois un modèle lit. Attendu : rouge, puisque le modèle suit la description. Ce qui est fait : E2E_MODE=live, Haiku 5.5, en direct. Résultat sur la description d'origine : les trois scénarios verts, 15 appels conformes sur 15, pour 0,0036 $. Avec la description changée : le remboursement passe à 0 sur 5, le billet inconnu aussi ; l'échange, lui, reste à 5 sur 5, logique, sa description n'a pas changé. Le modèle répond : « I can't refund ticket B-2026-0042. Refunds are only available when the club cancels a match ». Lisez le message : l'attendu, l'obtenu, et les réponses du modèle. En PR, sans clé, le rejeu rougit aussi, mais pour une autre raison : la cassette est périmée, l'empreinte de tools/list a changé, et le message dit de relancer le vrai modèle. Le banc complet confirme : 7 demandes de remboursement jouées 5 fois, 32 sur 35 avant et 0 après avec Haiku, 35 puis 0 avec Sonnet. Conclusion : nos tests JUnit et Cucumber ne font pas l'affaire pour ce que lit le modèle ; il faut un test avec un agent. Sources : resultats/20261220-acceptance/e2e-green-live.txt, description-v3-e2e-live-red.txt (message copié, réponses coupées), description-v3-e2e-replay-stale.txt, SYNTHESE.md ; banc : resultats/SPRING-AI-MESURES.md, section « Catalogue anglais » (summary-v1-haiku, summary-v3-haiku, summary-v1-sonnet, summary-v3-sonnet). Transition : l'e2e voit le problème, mais il coûte, il est lent, il dit seulement « rouge » et pas quelle phrase a changé. Faisons le tableau complet : ce qu'il faut, ce que nos outils font, et le trou.</aside>
 </section>
 
 <section class="slide tool">
@@ -339,10 +372,38 @@ obtained: 0 out of 5</span>
       <tr><td>parcours</td><td>un vrai modèle joue le scénario</td><td>Cucumber + <code>ChatClient</code> Spring AI + client MCP</td><td class="green">aucun, à assembler</td></tr>
       <tr class="now"><td>description</td><td>un changement de texte passe en revue</td><td>rien de prêt en Java : ApprovalTests à assembler ; Pact MCP ignore les descriptions</td><td class="red">pas de contrat prêt</td></tr>
       <tr class="now"><td>choix</td><td>le modèle choisit le bon outil, 4 fois sur 5, gratuit en PR</td><td>Spring AI pose la question au modèle ; ni essais, ni seuil, ni fichier approuvé</td><td class="red">pas de test de choix</td></tr>
-      <tr class="now"><td>agent</td><td>l'agent du club qui appelle le serveur se teste sans LLM</td><td>LangGraph4j : les briques, pas de kit de test</td><td class="red">pas de kit</td></tr>
+      <tr class="now"><td>agent</td><td>l'agent de production du club, écrit avec LangGraph4j, se teste sans LLM</td><td>LangGraph4j : un nœud seul, le graphe avec un modèle scripté ; aucune assertion sur le chemin suivi</td><td class="red">pas d'assertion de chemin</td></tr>
     </table>
+    <p class="legende reveal d4" style="font-size:24px;margin-top:20px">Pour combler ces trous : un outil open source que j'ai créé, proposé à Spring AI.</p>
   </div>
-  <aside class="notes">[18:30-20:30] Transition depuis la démo 2 : on a un e2e rouge, donc on sait qu'il manque quelque chose ; maintenant, quoi exactement. La méthode, la même pour chaque ligne : l'exigence, ce qui est attendu, ce que font nos outils d'aujourd'hui, et le trou. Les six premières lignes, c'est la suite de craft plus l'e2e : JUnit, le client du SDK MCP Java, Spring Security Test, Cucumber, PIT, et l'agent de test Spring AI qu'on vient d'assembler ; pas de trou. Les trois suivantes, en rouge. La description : aucun test prêt à l'emploi en Java ne la fige ; ApprovalTests le permet si on l'assemble, et Pact MCP compare la forme des outils, pas leurs descriptions. Le choix de l'outil : Spring AI sait poser la question au modèle sans exécuter l'outil, mais pas jouer N essais, appliquer un seuil, ni garder un fichier approuvé rejoué gratuitement en PR. L'agent : de l'autre côté du protocole, le club a un agent en production, écrit avec LangGraph4j ; LangGraph4j donne les briques, pas de kit de test. Pour chacun de ces trois trous, la suite dit ce qui existe ailleurs, et ce que j'ai ajouté. Transition : premier trou, la description.</aside>
+  <aside class="notes">[16:30-18:30] Transition depuis la démo 2 : on a un e2e rouge, donc on sait qu'il manque quelque chose ; maintenant, quoi exactement. La méthode, la même pour chaque ligne : l'exigence, ce qui est attendu, ce que font nos outils d'aujourd'hui, et le trou. Les six premières lignes, c'est la suite de craft plus l'e2e : JUnit, le client du SDK MCP Java, Spring Security Test, Cucumber, PIT, et l'agent de test Spring AI qu'on vient d'assembler ; pas de trou. Les trois suivantes, en rouge. La description : aucun test prêt à l'emploi en Java ne la fige ; ApprovalTests le permet si on l'assemble, et Pact MCP compare la forme des outils, pas leurs descriptions. Le choix de l'outil : Spring AI sait poser la question au modèle sans exécuter l'outil, mais pas jouer N essais, appliquer un seuil, ni garder un fichier approuvé rejoué gratuitement en PR. L'agent : de l'autre côté du protocole, l'agent de production du club est écrit avec LangGraph4j et Spring AI ; on sait tester un nœud seul et le graphe avec un modèle scripté, mais LangGraph4j n'offre aucune assertion sur le chemin suivi. Pour chacun de ces trois trous, la suite dit ce qui existe ailleurs, et ce que j'ai ajouté. Transition : pour combler ces trous, j'ai créé un outil open source et j'ai proposé à Spring AI de l'intégrer. [lien de la proposition Spring AI à ajouter] Pour l'agent, c'est un kit proposé à LangGraph4j, on le verra à la fin.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">L'OUTIL</span> OPEN SOURCE · <span class="tag">CRÉÉ</span></div>
+    <h2 class="reveal d2">Pour combler les trous du serveur, j'ai créé <code>mcp-tool-choice-test</code> : une tranche de test Spring pour serveur MCP, comme <code>@WebMvcTest</code></h2>
+    <div class="duo reveal d3" style="grid-template-columns:1.05fr .95fr;margin-top:24px">
+      <table class="box" style="margin-top:0;font-size:24px">
+        <tr><td style="width:190px">c'est quoi</td><td>une <b>tranche de test</b> Spring : elle charge les outils MCP du contexte, sans port ni URL, comme <code>@WebMvcTest</code> charge les contrôleurs</td></tr>
+        <tr><td>pourquoi</td><td>aucun outil Java ne teste <b>ce que le modèle lit</b> : la description et le choix de l'outil</td></tr>
+        <tr><td>contenu</td><td>le <b>contrat MCP approuvé</b> : <code>McpContractTester</code><br>le <b>test de choix d'outil</b> : <code>@McpToolChoiceTest</code>, <code>ToolChoiceTester</code><br>deux modes : <code>record</code> et <code>replay</code></td></tr>
+        <tr><td>où il en est</td><td>public, <b>CI verte</b>, mutation PIT <b>99 % et plus</b> par module ; <code>0.1.0-SNAPSHOT</code>, pas encore sur Maven Central ; proposé à Spring AI</td></tr>
+      </table>
+      <div>
+        <pre class="code" lang="en" style="font-size:20px"><span class="c">// un contrôleur web : quel contrôleur répond ?</span>
+<span class="k">@WebMvcTest</span>(TicketController.class)
+  → MockMvcTester
+
+<span class="c">// un serveur MCP : quel outil le modèle choisit ?</span>
+<span class="k">@McpToolChoiceTest</span>(tools = TicketingTools.class)
+  → ToolChoiceTester      <span class="c">// diapos 11 et 12</span>
+  → McpContractTester     <span class="c">// diapo 10</span></pre>
+        <p class="def" style="font-size:24px;margin-top:26px"><b>github.com/mekkiamiri/mcp-tool-choice-test</b><br>Apache-2.0 · Java 25 · Spring Boot 4.2 · Spring AI 2.1</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">[18:30-20:30] Transition depuis le tableau : pour combler ces trous, j'ai créé un outil open source et j'ai proposé à Spring AI de l'intégrer ; le voici avant de s'en servir. [lien de la proposition Spring AI à ajouter] C'est quoi : mcp-tool-choice-test est une tranche de test Spring, comme @WebMvcTest. @WebMvcTest charge vos contrôleurs, sans serveur, et vous donne MockMvcTester pour savoir quel contrôleur répond. @McpToolChoiceTest charge vos outils MCP, ceux du contexte Spring, sans port ni URL, et vous donne ToolChoiceTester pour savoir quel outil le modèle choisit. Pourquoi : aucun outil Java ne teste ce que le modèle lit, la description et le choix de l'outil ; c'étaient les deux premières lignes rouges. Ce qu'il contient : le contrat MCP approuvé, McpContractTester, diapo suivante ; le test de choix, @McpToolChoiceTest et ToolChoiceTester, juste après ; et deux modes, record et replay, que j'explique avec le code. Où il en est : public sur GitHub, Apache-2.0, Java 25, Spring Boot 4.2, Spring AI 2.1 ; la CI est verte, avec PIT à 99 % de mutants tués sur le module core et 100 % sur les deux autres ; version 0.1.0-SNAPSHOT, pas encore sur Maven Central ; proposé à Spring AI, la discussion est en cours. Le troisième trou, l'agent, n'est pas dans cet outil : j'y reviens à la fin. Sources : README de mcp-tool-choice-test, sections « What it is », « Why », « Approved MCP contract » ; CI GitHub Actions, run du 20/12/2026 sur main (verify et PIT : 176 sur 177, 87 sur 87, 193 sur 193). Transition : premier usage de l'outil, la première ligne rouge, la description.</aside>
 </section>
 
 <section class="slide tool">
@@ -393,7 +454,7 @@ run with toolchoice.mode=record, review the diff, commit</div>
       </div>
     </div>
   </div>
-  <aside class="notes">[20:30-24:30] Trou 1. Transition depuis le tableau : la première ligne rouge, la description. Ce qui existe, honnêtement : en Python, mcp-tool-lock fige l'empreinte des définitions d'outils ; en TypeScript, mcp-lock fige tools/list ; Pact a un plugin MCP, mais il compare la forme des outils, pas leurs descriptions : notre description changée passe Pact au vert. En Java, rien de prêt, mais ApprovalTests.Java le fait en une dizaine de lignes sur tools/list ; c'est R5 dans le dépôt de démo, il a rougi à la démo 1. Attendu : quand quelqu'un change une description, la PR le montre, et un humain relit la phrase. Ce que j'ai ajouté : McpContractTester, le module contract de mcp-tool-choice-test, public sur GitHub, pas encore sur Maven Central. Il ne passe pas par HTTP : il lit dans le contexte Spring les dépôts MODERN qui répondent à tools/list, prompts/list et resources/list, écrit un JSON canonique trié, à gauche en bas, et le compare au fichier approuvé commité. Sortie réelle, à droite, sur le serveur du club de la démo, avec la même description changée : une ligne par élément changé, l'ancienne et la nouvelle phrase, et l'empreinte du catalogue, partagée avec le test de choix de la diapo suivante, qui dit quels choix approuvés deviennent périmés. En CI, il n'écrit jamais le fichier approuvé ; le fichier reçu sert à la revue. Limite, mesurée : la réécriture neutre de la description rougit aussi le contrat, alors que les remboursements restent à 32 sur 35 avec Haiku et 35 sur 35 avec Sonnet. Le contrat dit quoi, pas si. Sources : resultats/20261221-mcp-tool-choice-test/ (ClubContractTest.java, contrat.txt, mcp-contract.approved.json ; @Import abrégé : CallCounter) ; README de mcp-tool-choice-test, section « Approved MCP contract » ; README du dépôt de démo, tableau des équivalents Java (mcp-tool-lock, mcpdiff, Pact MCP 0.2.0) ; resultats/20261220-acceptance/description-v3-server-tests.txt (R5 rouge) ; resultats/20261219-english/summary-v1-neutral-haiku.txt (32), summary-v1-neutral-sonnet.txt (35). Transition : pour savoir si l'agent casse, il faut demander au modèle, plusieurs fois ; mais sans le payer à chaque PR.</aside>
+  <aside class="notes">[20:30-23:30] Trou 1. Transition depuis l'outil : premier usage, la première ligne rouge du tableau, la description. Ce qui existe, honnêtement : en Python, mcp-tool-lock fige l'empreinte des définitions d'outils ; en TypeScript, mcp-lock fige tools/list ; Pact a un plugin MCP, mais il compare la forme des outils, pas leurs descriptions : notre description changée passe Pact au vert. En Java, rien de prêt, mais ApprovalTests.Java le fait en une dizaine de lignes sur tools/list ; c'est R5 dans le dépôt de démo, il a rougi à la démo 1. Attendu : quand quelqu'un change une description, la PR le montre, et un humain relit la phrase. Ce que j'ai ajouté : McpContractTester, le module contract de l'outil qu'on vient de voir. Il ne passe pas par HTTP : il lit dans le contexte Spring les dépôts MODERN qui répondent à tools/list, prompts/list et resources/list, écrit un JSON canonique trié, à gauche en bas, et le compare au fichier approuvé commité. Sortie réelle, à droite, sur le serveur du club de la démo, avec la même description changée : une ligne par élément changé, l'ancienne et la nouvelle phrase, et l'empreinte du catalogue, partagée avec le test de choix de la diapo suivante, qui dit quels choix approuvés deviennent périmés. En CI, il n'écrit jamais le fichier approuvé ; le fichier reçu sert à la revue. Limite, mesurée : la réécriture neutre de la description rougit aussi le contrat, alors que les remboursements restent à 32 sur 35 avec Haiku et 35 sur 35 avec Sonnet. Le contrat dit quoi, pas si. Sources : resultats/20261221-mcp-tool-choice-test/ (ClubContractTest.java, contrat.txt, mcp-contract.approved.json ; @Import abrégé : CallCounter) ; README de mcp-tool-choice-test, section « Approved MCP contract » ; README du dépôt de démo, tableau des équivalents Java (mcp-tool-lock, mcpdiff, Pact MCP 0.2.0) ; resultats/20261220-acceptance/description-v3-server-tests.txt (R5 rouge) ; resultats/20261219-english/summary-v1-neutral-haiku.txt (32), summary-v1-neutral-sonnet.txt (35). Transition : pour savoir si l'agent casse, il faut demander au modèle, plusieurs fois ; mais sans le payer à chaque PR.</aside>
 </section>
 
 <section class="slide tool">
@@ -403,12 +464,12 @@ run with toolchoice.mode=record, review the diff, commit</div>
     <div class="fil reveal d3" style="grid-template-columns:1.1fr .9fr 1.2fr">
       <div><i>problème</i>Spring AI pose la question au modèle, sans essais, seuil ni fichier approuvé ; WireMock rejoue sans savoir que le catalogue a changé</div>
       <div><i>attendu</i>« au moins 4 fois sur 5 » ; 0 $ en PR ; rouge qui nomme l'outil changé</div>
-      <div><i>outil créé</i><b>mcp-tool-choice-test</b> : <code>@McpToolChoiceTest</code> comme <code>@WebMvcTest</code>, <code>ToolChoiceTester</code> comme <code>MockMvcTester</code> ; l'outil n'est jamais exécuté</div>
+      <div><i>dans l'outil</i><code>@McpToolChoiceTest</code> + <code>ToolChoiceTester</code> ; l'outil MCP n'est jamais exécuté (<code>GuardedToolCallback</code>)</div>
     </div>
     <div class="duo reveal d4">
       <div>
         <pre class="code" lang="en"><span class="c">// le club de la démo, ClubToolChoiceTest.java</span>
-<span class="k">@McpToolChoiceTest</span>(tools = TicketingTools.class,
+<span class="k">@McpToolChoiceTest</span>(tools = TicketingTools.class,                                    <span class="mk">①</span>
         properties = <span class="g">"toolchoice.system=You are the ticketing assistant…"</span>)
 <span class="k">@Import</span>({TicketingConfiguration.class, ..., TestModel.class})
 class ClubToolChoiceTest {
@@ -417,37 +478,33 @@ class ClubToolChoiceTest {
     <span class="k">@Test</span>
     void a_fan_who_cannot_come_is_refunded() {
         assertThat(toolChoice.prompt(<span class="g">"I won't be able to come on Saturday,"</span>
-                + <span class="g">" I'd like a refund for ticket B-2026-0042."</span>).trials(5))
-            .calls(<span class="g">"refund_ticket"</span>)
+                + <span class="g">" I'd like a refund for ticket B-2026-0042."</span>).trials(5))          <span class="mk">②</span>
+            .calls(<span class="g">"refund_ticket"</span>)                                                 <span class="mk">④</span>
             .withArgument(<span class="g">"ticket_number"</span>, <span class="g">"B-2026-0042"</span>)
             .atLeast(4);
     }
 }
 
-<span class="c">// TestModel.java : le ChatModel fourni par le test, utilisé en record</span>
-<span class="k">@Bean</span> ChatModel chatModel() { return AnthropicChatModel.builder().options(
-        AnthropicChatOptions.builder().model(<span class="g">"claude-haiku-5-5"</span>)...build()).build(); }</pre>
+<span class="c">// TestModel.java : le ChatModel fourni par le test</span>
+<span class="k">@Bean</span> ChatModel chatModel() { return AnthropicChatModel.builder()                   <span class="mk">③</span>
+        .options(...model(<span class="g">"claude-haiku-5-5"</span>)...).build(); }</pre>
+        <p class="legende" style="font-size:18px;margin-top:12px"><span class="mk">①</span> démarre le contexte, lit les outils · <span class="mk">②</span> la demande, 5 essais · <span class="mk">③</span> le vrai modèle, en record seulement · <span class="mk">④</span> l'assertion : au moins 4 sur 5</p>
       </div>
       <div>
-        <table class="rank sm" style="margin-top:0;font-size:21px">
-          <tr><th><code>toolchoice.mode</code></th><th>appelle le modèle</th><th>écrit</th><th>sur un changement</th></tr>
-          <tr><td><b>record</b><br><small>poste, volontairement</small></td><td>oui, <code>trials</code> fois</td><td><code>….approved.json</code>, revu dans le git diff</td><td>enregistre, puis vérifie le seuil</td></tr>
-          <tr><td><b>replay</b><br><small>défaut, partout, CI</small></td><td><b>jamais</b></td><td><code>….received.json</code> si quelque chose change</td><td>échoue et nomme l'outil</td></tr>
+        <table class="box tight" style="margin-top:0;font-size:19px">
+          <tr><th>mode</th><th style="width:55%">ce qui se passe, repère par repère</th><th>écrit</th></tr>
+          <tr><td>record<br><small style="font-weight:400;color:var(--muted)">poste, exprès</small></td><td><span class="mk">①</span> lit les outils<br><span class="mk">②</span> envoie la demande 5 fois<br><span class="mk">③</span> le <code>ChatModel</code> de <code>TestModel</code> appelle le vrai modèle<br><span class="mk">④</span> compte : au moins 4 sur 5 ?</td><td><code>….approved.json</code>, revu dans le git diff</td></tr>
+          <tr><td>replay<br><small style="font-weight:400;color:var(--muted)">défaut, CI</small></td><td><span class="mk">①</span> lit les outils, calcule leurs empreintes<br><span class="mk">②</span> rien ne part : le fichier approuvé est relu et comparé<br><span class="mk">③</span> <b>jamais appelé</b><br><span class="mk">④</span> compte sur les choix approuvés</td><td>si quelque chose a changé : <code>….received.json</code>, échec qui nomme l'outil</td></tr>
         </table>
-        <div class="term" style="margin-top:18px;font-size:17px"><span class="m"># sur le poste, avec le modèle de production</span>
+        <div class="term" style="margin-top:18px;font-size:17px"><span class="m"># sur le poste, exprès, avec le modèle de production</span>
 <span class="p">$</span> ./mvnw test -Dtest=ClubToolChoiceTest -Dtoolchoice.mode=record
 <span class="p">$</span> git diff src/test/resources/tool-choice     <span class="m"># revue, commit</span>
-
-<span class="m"># en PR : aucun modèle, aucune clé, aucun réseau</span>
-<span class="p">$</span> ./mvnw test
-
-<span class="m"># record sous CI=true : refusé au démarrage</span>
-<span class="h">record is refused under CI</span></div>
-        <p class="def" style="font-size:21px;margin-top:14px">L'outil n'est jamais exécuté : le <code>ChatClient</code> ne lance aucun appel, et chaque outil est un <code>GuardedToolCallback</code> qui fait échouer le test s'il est appelé.</p>
+<span class="p">$</span> ./mvnw test     <span class="m"># PR : aucun modèle, aucune clé, aucun réseau</span>
+<span class="m"># record sous CI=true :</span> <span class="h">record is refused under CI</span></div>
       </div>
     </div>
   </div>
-  <aside class="notes">[24:30-28:00] Trou 2. Transition depuis le contrat : le contrat dit quoi a changé ; pour savoir si le modèle choisit autrement, il faut lui demander. Mais pas à chaque PR. Problème : Spring AI sait montrer les outils au vrai modèle et rendre son choix sans exécuter l'outil, depuis la version 2 ; mais un essai ne prouve rien, et payer le modèle à chaque PR non plus. WireMock rejoue une réponse HTTP, mais avec son réglage par défaut il reste vert quand le catalogue change. Attendu : au moins 4 bons choix sur 5, gratuit en PR, et rouge dès que ce que lit le modèle change, en nommant l'outil. Outil : je l'ai créé, mcp-tool-choice-test, public sur GitHub, 0.1.0-SNAPSHOT, pas encore sur Maven Central. C'est une tranche de test Spring : comme @WebMvcTest donne MockMvcTester pour savoir quel contrôleur répond, @McpToolChoiceTest donne ToolChoiceTester pour savoir quel @McpTool le modèle choisit. Les outils viennent du contexte Spring, pas d'une URL. Question qu'on m'a posée : est-ce que l'outil appelle le vrai modèle ? Deux modes, et c'est tout. Record, sur le poste et volontairement : le test appelle le vrai modèle, le ChatModel que le test fournit, ici Haiku 5.5 dans TestModel ; il joue N essais, 5 ici, et écrit le fichier approuvé, qu'on relit dans le git diff et qu'on commite. Replay, par défaut, partout et en CI : aucun modèle, aucune clé, aucun réseau ; il compare au fichier approuvé, et s'il trouve un outil, un prompt système ou un modèle changé, il échoue en le nommant. La CI refuse record au démarrage : le fichier approuvé ne s'écrit que sur un poste. L'outil n'est jamais exécuté : le ChatClient a un vérificateur qui refuse toute exécution, et chaque outil est enveloppé dans un GuardedToolCallback qui fait échouer le test s'il est appelé. Sources : resultats/20261221-mcp-tool-choice-test/ (ClubToolChoiceTest.java, TestModel.java, prompt système abrégé) ; README de mcp-tool-choice-test, sections « Example », « Two states, approval testing », « How it works ». Transition : voyons ce que ces deux modes disent sur le club, avec la description changée.</aside>
+  <aside class="notes">[23:30-27:30] Trou 2. Transition depuis le contrat : le contrat dit quoi a changé ; pour savoir si le modèle choisit autrement, il faut lui demander. Mais pas à chaque PR. Problème : Spring AI sait montrer les outils au vrai modèle et rendre son choix sans exécuter l'outil, depuis la version 2 ; mais un essai ne prouve rien, et payer le modèle à chaque PR non plus. WireMock rejoue une réponse HTTP, mais avec son réglage par défaut il reste vert quand le catalogue change. Attendu : au moins 4 bons choix sur 5, gratuit en PR, et rouge dès que ce que lit le modèle change, en nommant l'outil. Ce qui est fait : le test de choix de l'outil présenté tout à l'heure, sur le club. Lisez le code avec les repères. Repère 1 : @McpToolChoiceTest démarre un contexte Spring réduit, comme @WebMvcTest, et lit les outils du club, ceux que tools/list publierait. Repère 2 : prompt, avec la phrase du supporter, trials 5 : la demande, cinq essais. Repère 4 : l'assertion, AssertJ : refund_ticket, avec le bon numéro, au moins 4 fois sur 5. Repère 3 : le ChatModel, fourni par le test dans TestModel, ici Haiku 5.5. Maintenant, les deux modes, à droite, repère par repère. Record, sur le poste et volontairement : 1, il lit les outils ; 2, il envoie la demande 5 fois ; 3, le ChatModel de TestModel appelle le vrai modèle ; 4, il compte, et il écrit le fichier approuvé, qu'on relit dans le git diff et qu'on commite. Replay, par défaut, partout et en CI : 1, il lit les outils et calcule leurs empreintes ; 2, la demande ne part pas : le fichier approuvé est relu et comparé, modèle, prompt système, chaque outil ; 3, le modèle n'est jamais appelé, aucune clé, aucun réseau ; 4, l'assertion compte sur les choix approuvés. Si quelque chose a changé, il écrit le fichier reçu et échoue en nommant l'outil. La CI refuse record au démarrage : le fichier approuvé ne s'écrit que sur un poste. L'outil MCP, lui, n'est jamais exécuté, même en record : le ChatClient a un vérificateur qui refuse toute exécution, et chaque outil est enveloppé dans un GuardedToolCallback qui fait échouer le test s'il est appelé. Sources : resultats/20261221-mcp-tool-choice-test/ (ClubToolChoiceTest.java, TestModel.java, prompt système et options abrégés) ; README de mcp-tool-choice-test, sections « Example », « Two states, approval testing », « How it works ». Transition : voyons ce que ces deux modes disent sur le club, avec la description changée.</aside>
 </section>
 
 <section class="slide tool">
@@ -489,60 +546,52 @@ tokens 3780 in / 1592 out</div>
       </div>
     </div>
   </div>
-  <aside class="notes">[28:00-31:00] Transition depuis les deux modes : voici les quatre runs, sur le serveur du club de la démo, le 21/12/2026. Ce qui est fait, dans l'ordre du tableau. Un : record sur la description d'origine, Haiku 5.5, 5 appels : 5 sur 5 refund_ticket, avec le bon numéro ; le fichier approuvé est écrit et je le commite. Deux : replay, même description : vert, aucun modèle appelé. Trois : je change la description, comme à la démo 1, et je relance en replay, comme le ferait la PR : rouge, 0 $, et le message nomme l'outil, refund_ticket, description ou schéma changé. C'est ce que l'e2e ne disait pas. Quatre : sur le poste, je réenregistre volontairement avec le vrai modèle : 0 sur 5, aucun outil appelé, et les réponses du modèle : « I can't refund ticket B-2026-0042. Refunds are only available when the club cancels a match ». Même chiffre que l'e2e de la démo 2, mais en un test JUnit, sans serveur démarré, sans Cucumber. L'empreinte b1516a3685cc est celle que donnait le contrat : les deux outils parlent du même catalogue. Pourquoi N essais, mesuré dans le dépôt de démo le 19/12 : le supporter malade, sans aucun changement, Haiku 2 fois sur 5, Sonnet 5 sur 5 ; un test vert sur un modèle ne dit rien d'un autre, donc enregistrez avec le modèle de production. Et lisez 4 sur 5 comme une alarme : la borne basse de Wilson est 0,38. L'e2e garde son rôle : le parcours complet, la nuit ; le test de choix vérifie chaque description, en PR. Sources : resultats/20261221-mcp-tool-choice-test/choix.txt (messages copiés, chemins abrégés, réponses 3 à 5 coupées), README.md du même dossier, approved-v1.json (5 sur 5, 3825 jetons en entrée) ; resultats/20261219-english/summary-v1-haiku.txt (2 out of 5) et summary-v1-sonnet.txt (5 out of 5) ; README de mcp-tool-choice-test, « How it works », point 3 (Wilson 0,38). Transition : jusqu'ici, on a testé le serveur. Mais le club a aussi un agent en production, qui appelle ce serveur : lui aussi se teste comme un backend.</aside>
+  <aside class="notes">[27:30-30:00] Transition depuis les deux modes : voici les quatre runs, sur le serveur du club de la démo, le 21/12/2026. Ce qui est fait, dans l'ordre du tableau. Un : record sur la description d'origine, Haiku 5.5, 5 appels : 5 sur 5 refund_ticket, avec le bon numéro ; le fichier approuvé est écrit et je le commite. Deux : replay, même description : vert, aucun modèle appelé. Trois : je change la description, comme à la démo 1, et je relance en replay, comme le ferait la PR : rouge, 0 $, et le message nomme l'outil, refund_ticket, description ou schéma changé. C'est ce que l'e2e ne disait pas. Quatre : sur le poste, je réenregistre volontairement avec le vrai modèle : 0 sur 5, aucun outil appelé, et les réponses du modèle : « I can't refund ticket B-2026-0042. Refunds are only available when the club cancels a match ». Même chiffre que l'e2e de la démo 2, mais en un test JUnit, sans serveur démarré, sans Cucumber. L'empreinte b1516a3685cc est celle que donnait le contrat : les deux outils parlent du même catalogue. Pourquoi N essais, mesuré dans le dépôt de démo le 19/12 : le supporter malade, sans aucun changement, Haiku 2 fois sur 5, Sonnet 5 sur 5 ; un test vert sur un modèle ne dit rien d'un autre, donc enregistrez avec le modèle de production. Et lisez 4 sur 5 comme une alarme : la borne basse de Wilson est 0,38. L'e2e garde son rôle : le parcours complet, la nuit ; le test de choix vérifie chaque description, en PR. Sources : resultats/20261221-mcp-tool-choice-test/choix.txt (messages copiés, chemins abrégés, réponses 3 à 5 coupées), README.md du même dossier, approved-v1.json (5 sur 5, 3825 jetons en entrée) ; resultats/20261219-english/summary-v1-haiku.txt (2 out of 5) et summary-v1-sonnet.txt (5 out of 5) ; README de mcp-tool-choice-test, « How it works », point 3 (Wilson 0,38). Transition : jusqu'ici, on a testé le serveur. Mais le club a aussi un agent en production, qui appelle ce serveur : lui aussi se teste comme un backend.</aside>
 </section>
 
 <section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><span class="tag">TROU 3</span> L'AGENT DU CLUB · <span class="tag red">PROPOSÉ</span></div>
-    <h2 class="reveal d2">Après le serveur, l'agent du club qui l'appelle (LangGraph4j) : lui aussi se teste comme un backend, sans LLM</h2>
-    <svg class="reveal d3" viewBox="0 0 1740 170" width="1740" height="150" role="img" aria-label="Deux agents différents : à gauche l'agent de test de l'e2e, ChatClient Spring AI et client MCP, qui teste notre serveur ; à droite l'agent du club en production, LangGraph4j et Spring AI, client de notre serveur, sujet de cette diapo" style="margin-top:10px;font-family:Archivo,sans-serif">
-      <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16181d"/></marker></defs>
-      <rect x="0" y="10" width="560" height="150" fill="#fff" stroke="#9a968b" stroke-width="3" stroke-dasharray="10 6"/>
-      <text x="280" y="55" text-anchor="middle" font-size="28" font-weight="800" fill="#555a63">(a) agent de test de l'e2e</text>
-      <text x="280" y="95" text-anchor="middle" font-size="22" font-family="JetBrains Mono,monospace" fill="#555a63">ChatClient + client MCP</text>
-      <text x="280" y="133" text-anchor="middle" font-size="22" fill="#555a63">teste notre serveur · diapos 6 et 7</text>
-      <rect x="640" y="10" width="460" height="150" fill="#fff" stroke="#16181d" stroke-width="3"/>
-      <text x="870" y="70" text-anchor="middle" font-size="30" font-weight="800">Serveur MCP du club</text>
-      <text x="870" y="112" text-anchor="middle" font-size="22" font-family="JetBrains Mono,monospace">@McpTool × 3</text>
-      <rect x="1180" y="10" width="560" height="150" fill="#fff" stroke="#b8321a" stroke-width="4"/>
-      <text x="1460" y="55" text-anchor="middle" font-size="28" font-weight="800">(b) agent du club, en production</text>
-      <text x="1460" y="95" text-anchor="middle" font-size="22" font-family="JetBrains Mono,monospace">LangGraph4j + Spring AI</text>
-      <text x="1460" y="133" text-anchor="middle" font-size="22" fill="#b8321a" font-weight="700">client du serveur · cette diapo</text>
-      <line x1="560" y1="85" x2="634" y2="85" stroke="#16181d" stroke-width="3" marker-end="url(#fa)"/>
-      <line x1="1180" y1="85" x2="1106" y2="85" stroke="#16181d" stroke-width="3" marker-end="url(#fa)"/>
-    </svg>
-    <div class="duo reveal d4" style="margin-top:14px">
-      <pre class="code" lang="en"><span class="c">// ① un nœud seul, JUnit pur : ToolsNodeTest</span>
-ToolsNode node = new ToolsNode(List.of(
-        new FakeTool(<span class="g">"search_match"</span>, <span class="g">"M-09 Sunday 4 pm"</span>, received)));
-Map&lt;String, Object&gt; update = node.apply(state);
-assertThat(update).containsEntry(ExchangeState.CALLS, List.of(
-        new ExecutedCall(<span class="g">"c1"</span>, <span class="g">"search_match"</span>, ARGUMENTS, <span class="g">"M-09 Sunday 4 pm"</span>)));
-
-<span class="c">// ② le graphe entier, modèle scripté, vrai serveur : AgentGraphTest</span>
+    <div class="kicker reveal d1"><span class="tag">TROU 3</span> L'AGENT DU CLUB · <span class="tag red">KIT PROPOSÉ, PAS LIVRÉ</span></div>
+    <h2 class="reveal d2">L'agent de production du club se teste déjà sans LLM ; il manque une assertion sur le chemin suivi : je la propose à LangGraph4j</h2>
+    <div class="fil reveal d3" style="grid-template-columns:1fr .85fr 1.35fr">
+      <div><i>contexte</i>l'agent du club en production : <b>LangGraph4j + Spring AI</b>, client de notre serveur MCP</div>
+      <div><i>attendu</i>demande d'échange → <code>search_match</code> puis <code>exchange_ticket</code></div>
+      <div><i>ce qui existe</i>un nœud seul en JUnit, le graphe avec un modèle scripté, sans LLM ; <span class="non">aucune assertion sur le chemin</span> (Koog, en Kotlin : <code>assertNodes</code> ; LangGraph, en Python : tests de trajectoire)</div>
+    </div>
+    <div class="duo reveal d4" style="grid-template-columns:1.12fr .88fr">
+      <div>
+        <p class="legende" style="font-size:20px;margin-top:0;margin-bottom:8px"><b>aujourd'hui</b> : AgentGraphTest, vert, le chemin parcouru à la main</p>
+        <pre class="code" lang="en"><span class="c">// modèle scripté, vrai serveur MCP, aucun LLM</span>
 ScriptedChatModel model = new ScriptedChatModel()
     .replyWithToolCall(<span class="g">"search_match"</span>, <span class="g">"{\"competition\":\"league\"}"</span>)
-    .replyWithToolCall(<span class="g">"exchange_ticket"</span>,
-        <span class="g">"{\"ticket_number\":\"B-2026-0042\",\"target_match\":\"M-09\"}"</span>)
+    .replyWithToolCall(<span class="g">"exchange_ticket"</span>, <span class="g">"{…\"target_match\":\"M-09\"}"</span>)
     .reply(<span class="g">"Your ticket is exchanged for Sunday's match."</span>);
-ExchangeState end = graph.invoke(
-        Map.of(ExchangeState.REQUEST, REQUEST), config).orElseThrow();
+ExchangeState end = graph.invoke(Map.of(REQUEST, …), config).orElseThrow();
+
+<span class="c">// le chemin : relire l'historique, le remettre dans l'ordre</span>
+List&lt;String&gt; nodes = new ArrayList&lt;&gt;(graph.getStateHistory(config)
+        .stream().map(StateSnapshot::node).toList());
+Collections.reverse(nodes);
+assertThat(nodes).containsSubsequence(<span class="g">"model"</span>, <span class="g">"tools"</span>, <span class="g">"model"</span>, <span class="g">"tools"</span>, <span class="g">"model"</span>);
+<span class="c">// les outils : une méthode écrite à la main dans ExchangeState</span>
 assertThat(end.trajectory())
-        .containsExactly(<span class="g">"search_match"</span>, <span class="g">"exchange_ticket"</span>);
-assertThat(server.toolCalls()).isEqualTo(2);</pre>
+        .containsExactly(<span class="g">"search_match"</span>, <span class="g">"exchange_ticket"</span>);</pre>
+      </div>
       <div>
-        <div class="slot" style="height:220px"><div class="ij run"><div class="bar"><span>Run: agent</span></div><div class="tree">
-          <div class="row cls"><span class="dot"></span>ToolsNodeTest <span class="mk" style="color:#e06c5a">①</span><span class="ms">75 ms</span></div>
-          <div class="row cls"><span class="dot"></span>AgentGraphTest <span class="mk" style="color:#e06c5a">②</span><span class="ms">2 s 163 ms</span></div>
-          <div class="row cls"><span class="dot"></span>AgentReplayTest<span class="ms">6 s 274 ms</span></div>
-        </div><div class="status"><b>Tests passed: 6 of 6</b><span class="t">8 s 512 ms</span></div></div></div>
-        <p class="legende">capture reconstituée à partir de verify.txt · run du 20/12/2026 · sans clé</p>
-        <p class="def" style="font-size:21px;margin-top:12px"><b>Ce qui manque</b> : LangGraph4j donne les briques (checkpoints, hooks), pas de kit. J'ai proposé <code>langgraph4j-test</code> : des assertions sur le chemin suivi dans le graphe. Esquisse, pas encore de code.</p>
+        <p class="legende" style="font-size:20px;margin-top:0;margin-bottom:8px"><b>avec le kit proposé</b> <code>langgraph4j-test</code> : esquisse, pas encore livré</p>
+        <pre class="code" lang="en"><span class="c">// même modèle scripté, même graphe</span>
+assertThat(run)
+    .visitedExactly(<span class="g">"model"</span>, <span class="g">"tools"</span>,
+                    <span class="g">"model"</span>, <span class="g">"tools"</span>, <span class="g">"model"</span>)
+    .toolCalls()
+    .containsExactly(<span class="g">"search_match"</span>,
+                     <span class="g">"exchange_ticket"</span>);</pre>
+        <p class="def" style="font-size:22px;margin-top:22px">Ce qui change : le chemin et les appels d'outils deviennent des <b>assertions AssertJ</b>, sans relire l'historique ni écrire de méthode dans l'état de chaque agent.</p>
+        <p class="legende" style="font-size:18px;margin-top:12px">aujourd'hui : 6 tests de l'agent verts en 8,5 s, sans clé · run du 20/12/2026</p>
       </div>
     </div>
   </div>
-  <aside class="notes">[31:00-35:00] Trou 3. Transition depuis le test de choix : jusqu'ici, on a testé le serveur. Attention, il y a deux agents dans ce talk, et ce ne sont pas les mêmes. À gauche, en pointillé, l'agent de test de l'e2e : un ChatClient Spring AI et le client MCP ; il n'existe que dans les tests, il sert à tester notre serveur. À droite, en rouge, l'agent du club en production : construit avec LangGraph4j et Spring AI, il reçoit la demande du supporter et appelle notre serveur ; c'est un client du serveur, donc un autre backend, et on le teste avec la même méthode. Attendu : la demande « échanger samedi contre dimanche » donne search_match puis exchange_ticket, sans clé. Ce qui est fait, en deux étages, comme pour le serveur. Repère 1 : un nœud seul, en JUnit pur : le nœud qui exécute les outils reçoit un faux outil, et on vérifie l'appel exécuté et la mise à jour de l'état ; 75 millisecondes. Repère 2 : le graphe entier, avec un modèle scripté, ScriptedChatModel, de l'incubateur Spring AI (spring-ai-agent-test 0.8.1) : il répond search_match, puis exchange_ticket, puis un texte. Le vrai serveur MCP exécute les appels ; la trajectoire se lit dans l'état du graphe, et le serveur a reçu 2 tools/call. Aucun LLM. Le troisième test, AgentReplayTest, rejoue une requête enregistrée par WireMock. 6 tests en 8,5 s. Ce qui manque : LangGraph4j donne les checkpoints et les hooks, pas de kit de test ; chaque projet réécrit ces assertions. J'ai proposé un kit, langgraph4j-test, des assertions sur le chemin suivi dans le graphe : proposé, à l'état d'esquisse, aucune ligne écrite. Sources : agent/src/test/java/club/agent/ToolsNodeTest.java et AgentGraphTest.java (extraits) ; agent/src/main/java/club/agent/ExchangeAgent.java (le graphe) ; resultats/20261220-mcptool/verify.txt (ToolsNodeTest 3, AgentReplayTest 2, AgentGraphTest 1) ; étude harness contrib-pilot agent-tdd-outils. Transition : on a fait le tour des trous ; voici la boîte à outils complète.</aside>
+  <aside class="notes">[30:00-34:00] Trou 3. Transition depuis le test de choix : jusqu'ici, on a testé le serveur ; passons de l'autre côté du protocole. Contexte : l'agent du club en production est écrit avec LangGraph4j et Spring AI ; il reçoit la demande du supporter et appelle notre serveur MCP : c'est un client de notre serveur. Attention, ce n'est pas l'agent de test de l'e2e : celui-là, un ChatClient Spring AI, n'existe que dans les tests. Attendu : pour la demande « échanger mon billet de samedi contre le match de dimanche », l'agent appelle search_match, puis exchange_ticket. Ce qui existe : on sait déjà tester cet agent sans LLM. Un nœud seul, en JUnit pur, avec un faux outil. Et le graphe entier, à gauche : un modèle scripté, ScriptedChatModel, de l'incubateur Spring AI, répond search_match, puis exchange_ticket, puis un texte ; le vrai serveur MCP exécute les appels. Le test est vert. Mais regardez comment on vérifie le chemin : on relit l'historique des checkpoints, on le remet dans l'ordre, on extrait le nom des nœuds ; et pour les outils, j'ai dû écrire une méthode trajectory dans l'état de mon agent. LangGraph4j n'offre aucune assertion sur le chemin suivi. Ailleurs, ça existe : Koog, le framework d'agents en Kotlin, a assertNodes ; LangGraph, en Python, a des tests de trajectoire. Ce que j'ajoute, à droite : un kit, langgraph4j-test, qui permet d'écrire assertThat(run).visitedExactly(...) et toolCalls().containsExactly(search_match, exchange_ticket). Soyons clairs : c'est proposé à LangGraph4j, c'est une esquisse, ce n'est pas livré ; le code de gauche, lui, tourne aujourd'hui : 6 tests de l'agent, 8,5 secondes, sans clé. Sources : agent/src/test/java/club/agent/AgentGraphTest.java (extrait : modèle scripté, getStateHistory, trajectory ; client MCP et assertions sur le modèle masqués) ; agent/src/main/java/club/agent/ExchangeState.java (méthode trajectory) ; resultats/20261220-mcptool/verify.txt (ToolsNodeTest 3, AgentReplayTest 2, AgentGraphTest 1) ; README du dépôt de démo, R11 et tableau des équivalents. Transition : on a fait le tour des trous ; voici la boîte à outils complète.</aside>
 </section>
 
 <section class="slide tool">
@@ -557,21 +606,21 @@ assertThat(server.toolCalls()).isEqualTo(2);</pre>
       <tr><td>scénario</td><td>Cucumber sur JUnit, étapes par le client MCP</td><td><span class="st sp">existe</span></td></tr>
       <tr><td>qualité</td><td>PIT, seuil 80 %</td><td><span class="st sp">existe</span></td></tr>
       <tr><td>conformité</td><td><code>@modelcontextprotocol/conformance</code>, lancée par npx</td><td><span class="st sp">existe</span></td></tr>
-      <tr><td>parcours</td><td>Cucumber + <code>ChatClient</code> Spring AI + vrai modèle, la nuit</td><td><span class="st sp">existe</span> à assembler</td></tr>
+      <tr><td>parcours</td><td><b>agent de test de l'e2e</b> : Cucumber + <code>ChatClient</code> Spring AI + vrai modèle, la nuit ; il teste notre serveur</td><td><span class="st sp">existe</span> à assembler</td></tr>
       <tr><td>description</td><td><code>McpContractTester</code>, module <code>contract</code></td><td><span class="st aj">créé : mcp-tool-choice-test</span></td></tr>
       <tr><td>choix</td><td><code>@McpToolChoiceTest</code>, <code>record</code> sur le poste, <code>replay</code> en CI</td><td><span class="st aj">créé : mcp-tool-choice-test</span></td></tr>
-      <tr><td>agent</td><td>nœud en JUnit · graphe avec <code>ScriptedChatModel</code> · kit <code>langgraph4j-test</code></td><td><span class="st sp">existe</span> · <span class="st tr">kit proposé</span></td></tr>
+      <tr><td>agent</td><td><b>agent de production du club</b> (LangGraph4j + Spring AI) : nœud en JUnit, graphe avec <code>ScriptedChatModel</code> · assertions de chemin : kit <code>langgraph4j-test</code></td><td><span class="st sp">existe</span> · <span class="st tr">kit proposé</span></td></tr>
     </table>
-    <p class="legende reveal d4" style="font-size:24px;margin-top:20px">Je contribue aussi : Spring AI (#7662, #7677), LangGraph4j (#545, #546), et une issue Spring AI, reproduction prête.</p>
+    <p class="legende reveal d4" style="font-size:24px;margin-top:20px"><code>mcp-tool-choice-test</code> est proposé à Spring AI · Je contribue à Spring AI, LangGraph4j et au SDK MCP Java.</p>
   </div>
-  <aside class="notes">[35:00-37:30] Transition depuis l'agent : on a posé trois trous, voici la boîte à outils, avec le statut honnête de chaque pièce. Ce qui existe : JUnit, AssertJ, le client du SDK MCP Java, @SpringBootTest, Spring Security, Cucumber, PIT, la suite officielle de conformité MCP lancée par npx, Spring AI pour l'agent de test de l'e2e, et ScriptedChatModel de l'incubateur Spring AI pour l'agent du club. Ce que j'ai créé : mcp-tool-choice-test, public, pas encore publié sur Maven Central, avec le contrat approuvé et le test de choix. Ce que j'ai proposé : le kit langgraph4j-test, à l'état d'esquisse. En une ligne, en bas : je contribue aussi à Spring AI, deux PR ouvertes, à LangGraph4j, deux PR ouvertes, et une issue Spring AI dont la reproduction est prête ; je ne les détaille pas, elles sont dans le dépôt. Tout est dans le dépôt mcp-tdd-spring-ai, avec les commandes et les sorties. Transition : et lundi, concrètement, dans votre pipeline ?</aside>
+  <aside class="notes">[34:00-36:30] Transition depuis l'agent : on a posé trois trous, voici la boîte à outils, avec le statut honnête de chaque pièce. Ce qui existe : JUnit, AssertJ, le client du SDK MCP Java, @SpringBootTest, Spring Security, Cucumber, PIT, la suite officielle de conformité MCP lancée par npx. Les deux agents, une dernière fois, chacun sur sa ligne : l'agent de test de l'e2e est un ChatClient Spring AI, il n'existe que dans les tests et il teste notre serveur ; l'agent de production du club est écrit avec LangGraph4j et Spring AI, c'est un client de notre serveur, et il se teste avec ScriptedChatModel de l'incubateur Spring AI. Ce que j'ai créé : mcp-tool-choice-test, public, pas encore publié sur Maven Central, avec le contrat approuvé et le test de choix, et proposé à Spring AI. Ce que j'ai proposé à LangGraph4j : le kit langgraph4j-test, à l'état d'esquisse. En une ligne, en bas : je contribue à Spring AI, LangGraph4j et au SDK MCP Java ; je ne détaille pas. Tout est dans le dépôt mcp-tdd-spring-ai, avec les commandes et les sorties. Transition : et lundi, concrètement, dans votre pipeline ?</aside>
 </section>
 
 <section class="slide close">
   <div class="frame">
     <div class="kicker reveal d1">LUNDI</div>
-    <h2 class="reveal d2">Lundi, dans votre pipeline : chaque test à sa place, sur le poste, en PR et la nuit</h2>
-    <table class="box reveal d3" style="font-size:24px">
+    <h2 class="reveal d2" style="font-size:60px">Lundi, dans votre pipeline : chaque test à sa place, sur le poste, en PR et la nuit</h2>
+    <table class="box tight reveal d3" style="font-size:22px">
       <tr><th>quand</th><th>quoi</th><th>coût mesuré</th></tr>
       <tr><td>poste · PR</td><td><code>./mvnw verify</code> sans clé : unitaires, protocole, sécurité, acceptation, contrat, replay du test de choix et de l'e2e ; PIT ; conformité par npx</td><td>194 tests, 1 min 48, 0 $</td></tr>
       <tr><td>PR</td><td>une description change : le contrat montre la phrase, le replay du test de choix nomme l'outil</td><td>0 $, aucun modèle</td></tr>
@@ -579,15 +628,20 @@ assertThat(server.toolCalls()).isEqualTo(2);</pre>
       <tr><td>nuit · catalogue changé</td><td>e2e live : les scénarios Gherkin joués par l'agent de test, avec le modèle de production</td><td>0,0036 $ (3 scénarios, Haiku)</td></tr>
       <tr><td>configuration</td><td>variables d'environnement seulement ; secret <code>ANTHROPIC_API_KEY</code> en CI ; sans clé, ignoré avec un message</td><td>—</td></tr>
     </table>
-    <p class="def reveal d4">Un serveur MCP a deux interfaces : le code, que vos tests lisent, et les descriptions, que le modèle lit. Testez les deux.</p>
+    <p class="def reveal d4" style="font-size:32px;margin-top:24px">Un serveur MCP a deux interfaces : le code, que vos tests lisent, et les descriptions, que le modèle lit. Testez les deux.</p>
+    <div class="liens reveal d5">
+      <div><i>la démo, code, tests et sorties</i><b>github.com/mekkiamiri/mcp-tdd-spring-ai</b></div>
+      <div><i>l'outil, Apache-2.0</i><b>github.com/mekkiamiri/mcp-tool-choice-test</b></div>
+      <div><i>le blog</i><b>mekkiamiri.github.io</b></div>
+    </div>
   </div>
-  <div class="foot"><span>github.com/mekkiamiri · mcp-tdd-spring-ai · mcp-tool-choice-test</span><span>Merci</span></div>
-  <aside class="notes">[37:30-40:00] Transition depuis la boîte à outils : la boîte dit quoi ; voici quand. Sur le poste et en PR, sans clé : ./mvnw verify, 194 tests en 1 min 48 sur le poste, 0 $ ; le contrat, le replay du test de choix et l'e2e y tournent sans modèle. Dans la même CI : PIT et la conformité par npx. Quand une description change, la PR le montre deux fois : le contrat affiche la phrase, le replay du test de choix nomme l'outil. Sur le poste, volontairement : record avec le modèle de production, puis on relit le git diff du fichier approuvé ; 5 appels, 3 825 jetons en entrée pour le cas du club ; la CI refuse record. La nuit, et à chaque changement du catalogue ou des scénarios : l'e2e live, 0,0036 $ pour les trois scénarios avec Haiku. Configuration : uniquement des variables d'environnement, .env ignoré par git, le secret ANTHROPIC_API_KEY en CI ; sans clé, les tests sont ignorés avec un message, jamais en échec. Le message à retenir : un serveur MCP a deux interfaces, le code et les descriptions ; vos tests lisaient la première, ajoutez un test pour la seconde ; et l'agent qui appelle le serveur se teste comme un backend. Limites : un club fictif, mes propres demandes, des modèles d'une même famille, 5 essais. Merci ; 5 minutes de questions [40:00-45:00]. Sources : resultats/20261220-acceptance/verify-sans-variable.txt, e2e-green-live.txt, e2e-live-sans-cle.txt ; resultats/20261221-mcp-tool-choice-test/ ; .github/workflows/pr.yml et nightly.yml (job e2e) ; README, section « The tests: who runs what, and when ».</aside>
+  <div class="foot"><span>Mekki Amiri</span><span>Merci</span></div>
+  <aside class="notes">[36:30-40:00] Transition depuis la boîte à outils : la boîte dit quoi ; voici quand. Sur le poste et en PR, sans clé : ./mvnw verify, 194 tests en 1 min 48 sur le poste, 0 $ ; le contrat, le replay du test de choix et l'e2e y tournent sans modèle. Dans la même CI : PIT et la conformité par npx. Quand une description change, la PR le montre deux fois : le contrat affiche la phrase, le replay du test de choix nomme l'outil. Sur le poste, volontairement : record avec le modèle de production, puis on relit le git diff du fichier approuvé ; 5 appels, 3 825 jetons en entrée pour le cas du club ; la CI refuse record. La nuit, et à chaque changement du catalogue ou des scénarios : l'e2e live, 0,0036 $ pour les trois scénarios avec Haiku. Configuration : uniquement des variables d'environnement, .env ignoré par git, le secret ANTHROPIC_API_KEY en CI ; sans clé, les tests sont ignorés avec un message, jamais en échec. Le message à retenir : un serveur MCP a deux interfaces, le code et les descriptions ; vos tests lisaient la première, ajoutez un test pour la seconde ; et l'agent qui appelle le serveur se teste comme un backend. Limites : un club fictif, mes propres demandes, des modèles d'une même famille, 5 essais. Pour lundi, trois liens, en bas : le dépôt de démo, mcp-tdd-spring-ai, avec le code, les tests et les sorties de ce talk ; l'outil, mcp-tool-choice-test ; et mon blog, mekkiamiri.github.io. Merci ; 5 minutes de questions [40:00-45:00]. Sources : resultats/20261220-acceptance/verify-sans-variable.txt, e2e-green-live.txt, e2e-live-sans-cle.txt ; resultats/20261221-mcp-tool-choice-test/ ; .github/workflows/pr.yml et nightly.yml (job e2e) ; README, section « The tests: who runs what, and when ».</aside>
 </section>
 
 </main>
 </div>
-<div class="deck-controls"><span class="counter" id="counter">1 / 14</span></div>
+<div class="deck-controls"><span class="counter" id="counter">1 / 15</span></div>
 <div class="notes-panel" id="notesPanel"><div class="t" id="notesTitle">Notes</div><div id="notesText"></div></div>
 <script src="deck.js"></script>
 </body>
