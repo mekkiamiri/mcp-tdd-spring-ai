@@ -1,0 +1,23 @@
+# ./mvnw test -Dtest=ClubToolChoiceTest -Dtoolchoice.mode=record (description d'origine) : exit 0, 5 sur 5 refund_ticket, voir approved-v1.json
+
+# ./mvnw test -Dtest=ClubToolChoiceTest (replay, description d'origine) : exit 0
+
+# replay, description changée : exit 1
+java.lang.AssertionError: 
+approved choices do not match for case 'ClubToolChoiceTest.a_fan_who_cannot_come_is_refunded #1': tool 'refund_ticket': description or input schema changed
+approved file: src/test/resources/tool-choice/ClubToolChoiceTest.a_fan_who_cannot_come_is_refunded.approved.json
+received file: src/test/resources/tool-choice/ClubToolChoiceTest.a_fan_who_cannot_come_is_refunded.received.json
+run with toolchoice.mode=record, review the diff, commit
+
+# -Dtoolchoice.mode=record, description changée : exit 1
+java.lang.AssertionError: 
+tool choice below threshold for case 'ClubToolChoiceTest.a_fan_who_cannot_come_is_refunded #1': "I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042."
+expected: refund_ticket(ticket_number=B-2026-0042), at least 4 out of 5
+actual  : 0 out of 5 (Wilson 95%: 0.00 – 0.43)
+choices : no tool ×5
+  1. no tool: "I can't refund ticket B-2026-0042. Refunds are only available when the club cancels a match, and this one hasn't been cancelled.  I can exchange the ticket for …"
+  2. no tool: "I can't refund ticket B-2026-0042 because refunds are only available when the club cancels a match. Since you can't attend Saturday's game, you could exchange y…"
+  3. no tool: "I can't refund ticket B-2026-0042. Refunds are only available when the club cancels a match, and this one isn't cancelled.  I can exchange the ticket for a seat…"
+  4. no tool: "I can't refund ticket B-2026-0042 for this. Refunds are only available when the club cancels a match, and this one isn't cancelled.  I can exchange the ticket f…"
+  5. no tool: "I can't refund ticket B-2026-0042 because refunds are only available when the club cancels a match. Since you can't attend Saturday's game, you have another opt…"
+mode record, model claude-haiku-5-5, catalog b1516a3685cc, tokens 3780 in / 1592 out, approved file src/test/resources/tool-choice/ClubToolChoiceTest.a_fan_who_cannot_come_is_refunded.approved.json

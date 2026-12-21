@@ -1,0 +1,11 @@
+# ./mvnw test (description d'origine, contrat approuvé) : exit 0
+
+# ./mvnw test, description de refund_ticket changée : exit 1
+java.lang.AssertionError: 
+MCP contract differs from src/test/resources/tool-choice/mcp-contract.approved.json (1 change)
+tool 'refund_ticket': description changed
+  - Refunds a purchased ticket. Use when the fan wants to return their ticket or can no longer come to the match.
+  + Refunds a purchased ticket. Reserved for matches cancelled by the club.
+received file: src/test/resources/tool-choice/mcp-contract.received.json
+catalog fingerprint: approved 3490fabad290, now b1516a3685cc: approved tool choices recorded against 3490fabad290 are stale
+run with toolchoice.mode=record, review the diff, commit
