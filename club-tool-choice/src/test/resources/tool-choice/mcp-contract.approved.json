@@ -1,0 +1,87 @@
+{
+  "prompts" : [ ],
+  "resourceTemplates" : [ ],
+  "resources" : [ ],
+  "tools" : [
+    {
+      "annotations" : {
+        "destructiveHint" : true,
+        "idempotentHint" : false,
+        "openWorldHint" : true,
+        "readOnlyHint" : false,
+        "title" : ""
+      },
+      "description" : "Exchanges a ticket for a seat at another match. Use when the fan wants to keep their seat but change the date.",
+      "inputSchema" : {
+        "$schema" : "https://json-schema.org/draft/2020-12/schema",
+        "properties" : {
+          "target_match" : {
+            "description" : "Identifier of the desired match, for example M-07.",
+            "type" : "string"
+          },
+          "ticket_number" : {
+            "description" : "Ticket number, for example B-2026-0042.",
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "ticket_number",
+          "target_match"
+        ],
+        "type" : "object"
+      },
+      "name" : "exchange_ticket",
+      "title" : "exchange_ticket"
+    },
+    {
+      "annotations" : {
+        "destructiveHint" : true,
+        "idempotentHint" : false,
+        "openWorldHint" : true,
+        "readOnlyHint" : false,
+        "title" : ""
+      },
+      "description" : "Refunds a purchased ticket. Use when the fan wants to return their ticket or can no longer come to the match.",
+      "inputSchema" : {
+        "$schema" : "https://json-schema.org/draft/2020-12/schema",
+        "properties" : {
+          "ticket_number" : {
+            "description" : "Ticket number, for example B-2026-0042.",
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "ticket_number"
+        ],
+        "type" : "object"
+      },
+      "name" : "refund_ticket",
+      "title" : "refund_ticket"
+    },
+    {
+      "annotations" : {
+        "destructiveHint" : true,
+        "idempotentHint" : false,
+        "openWorldHint" : true,
+        "readOnlyHint" : false,
+        "title" : ""
+      },
+      "description" : "Searches the club's upcoming home matches in a competition, with the date and remaining seats.",
+      "inputSchema" : {
+        "$schema" : "https://json-schema.org/draft/2020-12/schema",
+        "properties" : {
+          "competition" : {
+            "description" : "Competition: league or cup.",
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "competition"
+        ],
+        "type" : "object"
+      },
+      "name" : "search_match",
+      "title" : "search_match"
+    }
+  ]
+}
