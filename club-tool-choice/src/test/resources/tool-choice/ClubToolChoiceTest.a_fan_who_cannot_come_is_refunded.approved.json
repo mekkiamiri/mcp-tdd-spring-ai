@@ -1,0 +1,46 @@
+{
+  "catalog" : "3490fabad2907426ee43ab324b6e77281977422059241569a54bb8fc9d603dda",
+  "entries" : {
+    "1" : {
+      "choices" : [ {
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        },
+        "tool" : "refund_ticket"
+      }, {
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        },
+        "tool" : "refund_ticket"
+      }, {
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        },
+        "tool" : "refund_ticket"
+      }, {
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        },
+        "tool" : "refund_ticket"
+      }, {
+        "arguments" : {
+          "ticket_number" : "B-2026-0042"
+        },
+        "tool" : "refund_ticket"
+      } ],
+      "prompt" : "I won't be able to come on Saturday, I'd like a refund for ticket B-2026-0042.",
+      "usage" : {
+        "inputTokens" : 3825,
+        "outputTokens" : 300
+      }
+    }
+  },
+  "format" : 2,
+  "model" : "claude-haiku-5-5",
+  "system" : "c22af0912c73b9be59b421d3d77372300da941da6b2d53fbc5c33b40bc9058af",
+  "tools" : {
+    "exchange_ticket" : "de60117d1825956dd84c00927200187489ec4da47f233ee0e25df0d63564e354",
+    "refund_ticket" : "3b3dc30c6d0b416e5372b3994b4853b672363ba0e38066befa133cc19346c27f",
+    "search_match" : "c5dd7ff0477cddbce1c82d76f613811b1d973e296eeaa2feb0ac8e3fb92ae26b"
+  }
+}

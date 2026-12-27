@@ -1,4 +1,5 @@
 target/
+*.received.json
 *.class
 .idea/
 *.iml

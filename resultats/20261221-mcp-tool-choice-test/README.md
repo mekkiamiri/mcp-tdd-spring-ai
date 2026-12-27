@@ -8,7 +8,7 @@
 - `ClubToolChoiceTest` : `@McpToolChoiceTest` + `ToolChoiceTester`, la phrase du supporter du scénario Cucumber, 5 essais, seuil 4 ;
 - `TestModel` : le `ChatModel` Anthropic (`claude-haiku-5-5`) fourni par le test, utilisé seulement en `record`.
 
-Le module n'est pas encore sur Maven Central : ce dépôt ne le déclare donc pas en dépendance, la CI resterait rouge.
+Le 21/12, le module n'était pas encore sur Maven Central : ce dépôt ne le déclarait donc pas en dépendance. **Mise à jour du 27/12/2026** : la version 0.1.1 y est publiée, et ces deux tests tournent maintenant dans le module `club-tool-choice`.
 
 **Résultats** (`contrat.txt`, `choix.txt`) :
 

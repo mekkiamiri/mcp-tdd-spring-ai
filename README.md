@@ -54,6 +54,8 @@ acceptance/             Cucumber: features/ticket_office.feature played through 
 PIT (-Ppit)             mutation tests: do the tests above fail when the code is broken? 88 % on club-server, 96 % on tool-choice
 contract                the approved MCP contract (tools, prompts, resources) of the live server: R5 here,
                         the `contract` module of github.com/mekkiamiri/mcp-tool-choice-test for any server
+club-tool-choice/       the same club server tested with mcp-tool-choice-test 0.1.1 from Maven Central:
+                        approved contract and tool choice, replayed without a model
 e2e/                    the same Gherkin scenarios, played by a Spring AI test agent and a real model
                         (ChatClient + the server tools through the MCP Java SDK client), 5 trials, threshold 4
 ```
@@ -104,6 +106,7 @@ Run on 19/12/2026 with `claude-haiku-5-5`, English catalog: 6 tests green, 1 red
 
 ```
 club-server/    the ticketing MCP server (Spring AI, MODERN transport 2026-07-28, optional OAuth2)
+club-tool-choice/  the club server tested with mcp-tool-choice-test, as shown in the talk
 tool-choice/    JUnit 5 extension: tool choice over N attempts, threshold, cassette bound to tools/list
 server-tests/   the server tests, one package per requirement (tests.r1 to tests.r12)
 acceptance/     Cucumber scenarios of features/, played through the MCP protocol, without a model
