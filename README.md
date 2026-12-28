@@ -81,7 +81,7 @@ A trap found on the way: Spring AI 2.1.1 `AnthropicChatModel` silently replaces 
 ./mvnw verify
 ```
 
-Green without a model, a key or network access from the tests (only Maven downloads dependencies on the first run): 4 modules, 188 tests, 1 min 35 on the development laptop on 20/12/2026 (`resultats/20261220-mcptool/verify.txt`). Tests that call a real model carry `@Tag("model")` and are excluded from `verify`.
+Green without a model, a key or network access from the tests (only Maven downloads dependencies on the first run): 196 tests in 42 s on a laptop on 27/12/2026, dependencies already downloaded (`resultats/20261227-club-tool-choice/verify.txt`). Tests that call a real model carry `@Tag("model")` and are excluded from `verify`.
 
 ```bash
 export ANTHROPIC_BASE_URL=...   # or ANTHROPIC_API_KEY
@@ -94,7 +94,7 @@ Run on 19/12/2026 with `claude-haiku-5-5`, English catalog: 6 tests green, 1 red
 
 | Command | What it does | Measured on 19/12/2026 |
 |---|---|---|
-| `./mvnw verify` | every test without a model, cassettes replayed | 188 tests green |
+| `./mvnw verify` | every test without a model, cassettes replayed | 196 tests green (27/12/2026) |
 | `./mvnw verify -Ppit -pl tool-choice` | mutation tests, threshold 80 % | 207 mutants, 198 killed (96 %) |
 | `java -jar club-server/target/club-server-0.1.0-SNAPSHOT-exec.jar` | the server alone, port 8080, `/mcp` | started in 0.9 s |
 | `conformance/run.sh` | official MCP conformance suite (spec 2026-07-28) against the jar | 78 checks green, 29 red, all expected |

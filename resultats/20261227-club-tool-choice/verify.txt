@@ -1,0 +1,18 @@
+$ ./mvnw verify   (27/12/2026, sans modele, sans cle)
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 103, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 63, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] mcp-tdd-spring-ai: a Spring AI MCP server and its agent, test-first, requirement by requirement SUCCESS [  0.001 s]
+[INFO] club-server: the club ticketing MCP server ......... SUCCESS [  2.464 s]
+[INFO] club-tool-choice: the club server tested with mcp-tool-choice-test, approved contract and tool choice SUCCESS [  3.757 s]
+[INFO] tool-choice: JUnit 5 extension and assertions for MCP tool choice SUCCESS [  2.645 s]
+[INFO] server-tests: the club server tests, one requirement per package SUCCESS [ 16.414 s]
+[INFO] agent: the LangGraph4j and Spring AI agent that calls the club server SUCCESS [  6.546 s]
+[INFO] acceptance: the Gherkin scenarios played through the MCP protocol, without a model SUCCESS [  4.790 s]
+[INFO] e2e: the same Gherkin scenarios, a real model reads the fan's words and calls the server SUCCESS [  4.857 s]
+[INFO] BUILD SUCCESS
+[INFO] Total time:  42.050 s
