@@ -1,0 +1,85 @@
+name: mcp-tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: test 1, contract, no LLM
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          cache: maven
+      - name: the tool descriptions match the approved contract
+        run: >
+          ./mvnw -B test -pl club-tool-choice -am
+          -Dtest=ClubContractTest -Dsurefire.failIfNoSpecifiedTests=false
+
+  replay:
+    name: test 3, replay, LLM replaced by its approved answers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          cache: maven
+      - name: the approved choices are still valid
+        run: >
+          ./mvnw -B test -pl club-tool-choice -am
+          -Dtest=ClubToolChoiceTest -Dsurefire.failIfNoSpecifiedTests=false
+
+  record:
+    name: test 2, record, integration with the real LLM
+    if: github.event_name != 'pull_request'
+    needs: [contract, replay]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - name: key present
+        id: key
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::record skipped, the real LLM was NOT tested: secret ANTHROPIC_API_KEY missing"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.present == 'true'
+      - uses: graalvm/setup-graalvm@v1
+        if: steps.key.outputs.present == 'true'
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          cache: maven
+      - name: the real model still picks the right tool
+        if: steps.key.outputs.present == 'true'
+        run: >
+          ./mvnw -B test -pl club-tool-choice -am
+          -Dtest=ClubToolChoiceTest -Dsurefire.failIfNoSpecifiedTests=false
+          -Dtoolchoice.mode=record -Dtoolchoice.ci=false -Dtoolchoice.dir=target/tool-choice
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.key.outputs.present == 'true'
+        with:
+          name: recorded-choices
+          path: club-tool-choice/target/tool-choice/
+          retention-days: 14

@@ -47,6 +47,25 @@ To view it online: in the GitHub repository settings, **Settings > Pages**, sour
 
 An MCP server is a backend, so it gets the usual craft suite first. Then come the tests that look at what the model reads.
 
+### The three tests of the tool description
+
+| | Level | Real LLM | The question | Where |
+|---|---|---|---|---|
+| 1. **Contract**, `ClubContractTest` | isolated | never | what changed in what the model reads? | every pull request |
+| 2. **Record**, `ClubToolChoiceTest` with `toolchoice.mode=record` | integration | **yes** | does the model pick the right tool today? | workstation, then CI before each deployment |
+| 3. **Replay**, `ClubToolChoiceTest`, default mode | isolated: the LLM is replaced by its approved answers | never | are the approved choices still valid? | every pull request |
+
+**The contract is not enough**: it shows the changed sentence, not whether the model still picks the right tool. Run the three in CI: [`mcp-tests.yml`](.github/workflows/mcp-tests.yml) has one job for each. This demo deploys nothing, so `record` runs on every push to `main`; in your pipeline, put it before the deployment. Without the `ANTHROPIC_API_KEY` secret, it is skipped with a warning that says the real LLM was not tested.
+
+```bash
+./mvnw test -pl club-tool-choice -am -Dsurefire.failIfNoSpecifiedTests=false -Dtest=ClubContractTest
+./mvnw test -pl club-tool-choice -am -Dsurefire.failIfNoSpecifiedTests=false -Dtest=ClubToolChoiceTest
+./mvnw test -pl club-tool-choice -am -Dsurefire.failIfNoSpecifiedTests=false -Dtest=ClubToolChoiceTest \
+  -Dtoolchoice.mode=record -Dtoolchoice.dir=target/tool-choice   # needs a key
+```
+
+### The whole suite
+
 ```
 club-server/src/test/   unit tests, JUnit 5 + AssertJ + @SpringBootTest: the logic of each tool and the MCP call
 server-tests/           one package per requirement (tests.r1 to tests.r12), approved tools/list included (R5)
@@ -60,7 +79,7 @@ e2e/                    the same Gherkin scenarios, played by a Spring AI test a
                         (ChatClient + the server tools through the MCP Java SDK client), 5 trials, threshold 4
 ```
 
-| Suite | Reads | Workstation | Pull request | Night, on demand, catalog change |
+| Suite | Reads | Workstation | Pull request | Scheduled, on demand, catalog change |
 |---|---|---|---|---|
 | unit, `server-tests`, acceptance | the code | `./mvnw verify` | `./mvnw verify` | — |
 | PIT | the tests | `./mvnw verify -Ppit -pl tool-choice` | yes | — |
